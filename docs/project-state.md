@@ -16,7 +16,7 @@ update this file, the next session will start from a wrong premise.
 ## Current phase
 
 **C01–C06: all DONE. C07–C08: in progress** (assignment `docs/course/C07-C08.md`; C08–C11 assignments are in `docs/course/` too, none started yet;
-CP1 defence (A + C) on the exercise right after C07, not a week later). **C01: DONE.** **C02: DONE**: the team
+CP1 defence (A + C) was held on the exercise after C07 but not graded: CP1 is graded at the end of the semester). **C01: DONE.** **C02: DONE**: the team
 approved specification baselines v0.1, v0.2 and v0.3 on 2026-10-12, which
 was the last open gate. **C03: DONE**: Part A
 (AS-IS trace) and B–M (drivers → ADR-005 → TO-BE views → outbox implementation
@@ -35,7 +35,7 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C03 | **DONE** (assignment: `docs/course/C03.md`). Part A + B–L in `docs/architecture-and-decisions.md` (§ "C03 Part A", § "C03 — Architecture", ADR-005); evidence (M) in `docs/evidence-and-evolution.md` § "C03 — Architecture Evidence". Commit/tag: implementation merged to `main` in PR #71 (`da3158d`), tag `c03-architecture`. Follow-up 2026-10-08 (PR #76): waitlist accept, the one path that bypassed the Lifecycle, now goes through it (amendment at the end of `docs/architecture-and-decisions.md`). No C03 item open |
 | C04 | **Does not exist**: C03 took its place in the course (stated by the team, 2026-10-12) |
 | C06 | **DONE** (assignment: `docs/course/C06.md`). Assessed by HAH on `v4.1.0`; owner disposition (F1, F2 accepted and fixed, F3 rejected candidate) in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment"; fixes in tag `v4.1.1` |
-| C07–C08 | **IN PROGRESS** (assignment: `docs/course/C07-C08.md`). Today's part (verified C06 decisions): done, same section. B Risk Assessment: `docs/evidence-and-evolution.md` § "Risk Assessment" (6 risks, 5 categories). A Technical Design Review and C Status Report (6-slide PPTX): prepared outside the repo, reporting baseline `v4.1.2`; open until presented |
+| C07–C08 | **IN PROGRESS** (assignment: `docs/course/C07-C08.md`). Today's part (verified C06 decisions): done, same section. B Risk Assessment: `docs/evidence-and-evolution.md` § "Risk Assessment" (R-01…R-06, 5 categories; R-07, R-08 added in its "Follow-up 2026-11-29"). A Technical Design Review and C Status Report: presented from files outside the repo on baseline `v4.1.0` (`4a23dc1`, report date 2026-11-01), not `v4.1.2`; not graded, CP1 is graded at the end of the semester. What was shown, the merged register (R-01…R-08) and the presented action plan's status: § "Follow-up 2026-11-29". A and C must be rebuilt from the repo before the final CP1 grading |
 | C08 | **NOT STARTED** (assignment: `docs/course/C08.md`, added to the repo 2026-11-29): Controlled Change. No Change Request chosen yet |
 | C09 | **NOT STARTED** (assignment: `docs/course/C09.md`): implements the change decided in C08, so it waits for C08 |
 | C10 | **NOT STARTED** (assignment: `docs/course/C10.md`): operational situations and logs |
@@ -98,7 +98,10 @@ v0.2") now holds formally, not just behaviourally.
 
 ## Pending / open gates — needs human action, not more code
 
-- **C07–C08 / CP1:** the defence itself (A + C) at the next exercise, and the
+- **C07–C08 / CP1:** the graded presentation of A + C at the end of the semester
+  (rebuilt from the repo, see "Current phase"); R-07 (deadline guard for
+  `PENDING_APPROVAL`, owner Josef Glogar) is NOT VERIFIED; presented action P3
+  (reproducible build, Josef Glogar) has no evidence; and the
   risk treatment that is still NOT VERIFIED (`docs/evidence-and-evolution.md`
   § "Risk Assessment", R-01: each member's clean run + dry run, due 2026-11-16, i.e. after the defence). They are open until a team member
   does them. A session must not mark them done.

@@ -590,3 +590,65 @@ cannot finish before the defence. It moves to **2026-11-16** (owner Marek
 Tyl) and stays **NOT VERIFIED, HIGH (6)** at the defence. The status
 report says so and stays AMBER. A step of part A that its speaker hasn't
 verified is presented by Adam Vrána. The other treatments and residuals above are unchanged.
+
+### Follow-up 2026-11-29 — what the CP1 defence actually showed, and one register
+
+**Source.** Three files the team members presented at the CP1 defence (handed to
+Marek Tyl afterwards, read 2026-11-29): the filled six-slide status report
+(`SWI_C08_Project_Status_NEW_CLEAN.pptx`, report date 2026-11-01, owner Adam
+Vrána), a four-slide deck "CP1 Technical Review & Project Status" (C06 findings
+F1 and F2) and a risk-register export (`risk-register-C07-C08.md`, R-01…R-04).
+None of them is in the repository. The teacher did not grade the defences; CP1
+is graded at the end of the semester (stated by Marek Tyl, 2026-11-29). The
+defence date itself is not recorded.
+
+#### Nalezený nesoulad (presented material ↔ this repository)
+
+| What | Presented | Repository | Which source was wrong |
+|---|---|---|---|
+| Reporting baseline | `4a23dc1` = `v4.1.0`, 2026-11-01 | `v4.1.2` (§ above, `docs/project-state.md`) | The repo's claim that A and C were presented from `v4.1.2` is wrong for what was shown. The material predates `v4.1.1` (PR #95, merged 2026-11-02 00:20 UTC) |
+| F1, F2 | "VERIFIED / čeká na opravu" | closed in `v4.1.1` (§ "C06 Internal Evidence Assessment") | Neither: true on `v4.1.0`, outdated a day later. F3 (rejected candidate) is missing from the deck |
+| Tests | "486 úspěšnými testy" | 486 passed **and 1 failed** on `v4.1.0` (F2) | The slide left out the failure |
+| Risk register | R-01…R-04 (below) | R-01…R-06 (§ "Risk Assessment") | Two registers for one project; merged below |
+| CP2 date | 2026-12-24 as a "committed plan" (slide 03) | planning gap: no CP2 date in `docs/course/` | Unconfirmed: no source for the date. Stays a planning gap until the course states it |
+| Slide 02 | "občas schválí PENDING", "občasné selhání testu" | F1 failed on every Approve of a normal court's `PENDING`; F2 failed on every winter date | The slide understated both as intermittent |
+
+#### The presented register, checked against `v4.1.2` and merged into § "Risk Assessment"
+
+| Presented | Checked | Where it goes |
+|---|---|---|
+| R-01 "Approve nekontroluje výchozí stav" (L2 I3 HIGH 6) | This is defect F1, an **issue**, not a risk (B1). Closed in `v4.1.1`: the guard sits in `lifecycle.transition()` (`approval_decision` → `NOT_AWAITING_APPROVAL`), which is the register's own contingency, not the planned API check | issue F1, closed. The residual risk (more spec ↔ code gaps) is R-05 |
+| R-02 "test spoléhá na pevný UTC posun" (L3 I2 HIGH 6) | Defect F2, an **issue**. Closed in `v4.1.1`: `test_create_reservation_uses_venue_local_time_not_utc` derives the UTC instants from 07:00 Europe/Prague of the day under test | issue F2, closed. The residual risk (other date-dependent tests) is R-03 |
+| R-03 "`transition()` do `PENDING_APPROVAL` bez `submit_for_approval()` → žádost bez deadline" (L1 I3 "LOW (3)", ACCEPT, "Verified") | Score: L1 × I3 = 3 is **MEDIUM** under B4, not LOW. "Verified" is overstated: `test_only_the_lifecycle_changes_reservation_status` checks that only the Lifecycle writes `status`, and DD-T8 checks submission on a court without approval; neither checks that a request gets a deadline. Today there is exactly one call site (`approval_service.py:52`), and the worker skips rows with `approval_expires_at IS NULL` (`worker.py:76`), so such a request would block its court until someone cancels it | new **R-07** below |
+| R-04 "worker se `SKIP LOCKED` → zpoždění nebo ztráta notifikací" (L2 I2 MEDIUM 4) | `SKIP LOCKED` is real (`push_delivery.py:77`, `worker.py`). A skipped row is not lost: it stays `PENDING` and is picked up in a later cycle, so the event is delay, not loss. No test runs two workers at once | new **R-08** below |
+
+Categories: the export used "Verification & Testing" and "Concurrency &
+Background Processing", which are not in B2's list. They map to Technical /
+Quality and Release / Operation.
+
+| | R-07 | R-08 |
+|---|---|---|
+| **Category** | Technical / Quality | Release / Operation |
+| **Cause → event → consequence** | Only convention makes a request get its deadline (`submit_for_approval` is the one caller) → a new call site moves a reservation to `PENDING_APPROVAL` through `transition()` directly → the request never expires and blocks the court (BR-12) | The outbox dispatcher and the worker lock rows with `SKIP LOCKED` → two worker instances or a slow transaction keep skipping a row → a push notification arrives late |
+| **Initial L / I → priority** | L=1 (one call site, every path reviewed), I=3 (a court blocked against BR-12) → **MEDIUM (3)** | L=1 (one worker process runs today), I=2 (late, not lost; the in-app inbox still has it) → **LOW (2)**. The export's L=2 assumed loss, which the code does not allow |
+| **Strategy** | MITIGATE (cheap mechanical guard) | ACCEPT (with monitoring) |
+| **Treatment & owner / due** | DB check constraint `status <> 'PENDING_APPROVAL' OR approval_expires_at IS NOT NULL` + migration + test, or set the deadline inside `transition()` itself. Owner: Josef Glogar (owner of the presented R-03); due: with the next schema change, at the latest before CP2 | none beyond the accepted design (ADR-005). Acceptance owner: Adam Mikoláš (owner of the presented R-04) |
+| **Treatment evidence** | none yet | ADR-005; `push_delivery.py:77` |
+| **Expected residual** | L=1, I=1 → LOW (1): a violating write fails | L=1, I=2 → LOW (2) |
+| **Actual residual** | **NOT VERIFIED** (MEDIUM 3 until the guard exists) | LOW (2), accepted |
+| **Monitoring / trigger** | a diff adds a `transition(` call with `PENDING_APPROVAL`; a `PENDING_APPROVAL` row with no `approval_expires_at` | outbox rows `PENDING` older than a few cycles; a second worker process is introduced |
+
+#### The presented action plan (slide 05, due 2026-11-15)
+
+| Action | Owner | Status on 2026-11-29 | Evidence |
+|---|---|---|---|
+| P1 fix Approve | Adam Vrána | **done** 2026-11-02 (before the due date), in the Lifecycle rather than in `approve_reservation()` | `v4.1.1`, PR #95; VE-05.3 on both court kinds |
+| P2 fix the timezone test | Marek Tyl | **done** 2026-11-02, by Adam Vrána rather than the owner | `v4.1.1`, PR #95 |
+| P3 reproducible build in a new environment | Josef Glogar | **not done**, no evidence. Same treatment as R-01, which stays NOT VERIFIED | none |
+| P4 update `docs/project-state.md` | Adam Mikoláš | **done** 2026-11-02, by Adam Vrána rather than the owner | PR #96, #97 |
+
+**Consequence for CP1.** Because CP1 is graded at the end of the semester, parts A
+and C will be presented again from a newer baseline. They must then be rebuilt
+from this repository (one register: R-01…R-08 with this section's corrections;
+F1/F2 as closed issues; the CP2 date only with a source), not reused from the
+2026-11-01 files.
