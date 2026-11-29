@@ -39,7 +39,7 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C08 | **NOT STARTED** (assignment: `docs/course/C08.md`, added to the repo 2026-11-29): Controlled Change. No Change Request chosen yet |
 | C09 | **NOT STARTED** (assignment: `docs/course/C09.md`): implements the change decided in C08, so it waits for C08 |
 | C10 | **PREPARED, NOT RUN** (assignment: `docs/course/C10.md`): `docs/operations-trials.md`, four situations with commands and outcomes expected before the run. Open: run them on a local instance (needs Docker + uv on a team member's machine), then add the short record to `docs/evidence-and-evolution.md` |
-| C11 | **NOT STARTED** (assignment: `docs/course/C11.md`): prepare validation methods A–D; they are carried out in C12 |
+| C11 | **PREPARED, not reviewed** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D, all results NOT RUN until C12. Open: the team reviews the plan; the product version is filled in the day before C12 |
 | C05 | **DONE** (assignment: `docs/course/C05.md`). Detailed design of the Reservation Lifecycle (C03 R2) in `docs/architecture-and-decisions.md` § "C05 Detailed Design"; tests DD-T1…DD-T9 in `backend/tests/test_lifecycle.py`; evidence (tests, design ↔ code comparison, remaining risk) in `docs/evidence-and-evolution.md` § "C05 DD Verification Evidence". Tag `c05-detailed-design`. No C05 item open |
 
 ## Completed gates
