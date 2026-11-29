@@ -57,3 +57,43 @@ def test_an_intentional_http_exception_is_untouched_by_the_handler(
 
     assert response.status_code == 401
     assert response.json() == {"detail": "Invalid email or password"}
+
+
+def test_an_unreachable_database_is_a_logged_503_not_a_silent_hang(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """C10 situation 3: with the database down, a request must fail fast and
+    leave one diagnosable ERROR line (operation + driver error), and the
+    client gets a 503, not a generic 500. A real connection to a closed port,
+    not a mocked exception."""
+    from reservations.db import make_engine, make_session_factory
+    from reservations.deps import get_db
+
+    dead = make_session_factory(
+        make_engine("postgresql+psycopg://nobody:nothing@127.0.0.1:1/nothing")
+    )
+
+    def _dead_db():
+        db = dead()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = _dead_db
+    try:
+        with caplog.at_level(logging.ERROR, logger="reservations.api"):
+            response = TestClient(app, raise_server_exceptions=False).post(
+                "/auth/login",
+                json={"email": "quinn@example.com", "password": "supersecret"},
+            )
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Service temporarily unavailable"}
+    lines = [r.message for r in caplog.records if r.levelno == logging.ERROR]
+    # The driver error differs by OS (refused on Linux, ConnectionTimeout on
+    # Windows); both are psycopg OperationalErrors and both must be named.
+    assert any(m.startswith("Database unavailable on POST /auth/login: ") for m in lines)
+    assert not any("nothing@" in m for m in lines)  # no credentials in the log

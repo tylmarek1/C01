@@ -1,0 +1,167 @@
+# C11 — Plán validace (metody A–D)
+
+Zadání: `docs/course/C11.md`. Připraveno 2026-11-29 (Marek Tyl). **Jen příprava:**
+všechny sloupce s výsledky zůstávají prázdné / **NOT RUN** až do skutečného provedení
+v C12. Kterou metodu (nebo kombinaci) v C12 provedeme, určí cvičící.
+
+Karty označené „předat účastníkovi“ se tisknou samostatně. Všechno ostatní je interní
+protokol týmu a účastník ho nevidí: správný postup, dotazy do DB, očekávané stavy.
+
+## 0. Společný základ (platí pro A–D)
+
+| Položka | Náš údaj |
+|---|---|
+| **Produkt a verze** | Courtly, repozitář `tylmarek1/C01`. Verzi zapíšeme den před C12: tag + commit, které poběží. Plánovaná je release s C08/C09 změnou CR-01 (storno lhůta); bez ní je to `v4.1.2` (`da1c128`). Úlohy jsou navržené tak, aby platily pro obě verze, kromě scénáře C2, který CR-01 přímo ověřuje |
+| **Běžný postup spuštění** | Root `README.md` § „Run“: `docker compose up -d --wait db`, `cd backend && uv run python -m reservations.seed`, `uv run fastapi dev src/reservations/main.py`, `cd frontend && npm run dev`. Aplikace na `http://localhost:5173`. Spouští tým na svém notebooku, účastník dostane jen prohlížeč |
+| **Zamýšlený uživatel a použití** | *Hráč*: chce si zajistit kurt na konkrétní čas (trénink, zápas s kamarády), případně ho zrušit. *Správce sportoviště*: schvaluje žádosti na kurtech, které schválení vyžadují, a řeší storna |
+| **Hlavní uživatelský cíl** | Mít kurt **skutečně zajištěný**, tedy rezervaci ve stavu `CONFIRMED` (nebo na kurtu se schvalováním vědomě čekající `PENDING_APPROVAL`). Nestačí kliknout na „Rezervovat“: `PENDING` je jen 5minutová blokace (BR-06), která bez potvrzení sama vyprší |
+| **Prostředí a data** | Lokální instance s demo daty ze `seed.py`: sportoviště *Courtly Sports Club*; *Tennis Court 1* (bez schválení), *Tennis Court 2* (vyžaduje schválení), volejbalové a badmintonové kurty; ceník. Účty: pro každého účastníka předem zaregistrovaný hráčský účet `ucastnik<N>@courtly.app` (heslo na kartě); tým obsluhuje `manager@courtly.app` (správce). Konkrétní **datum `D`** = den C12 + 2 dny (uvnitř 14denního okna BR-05); časy níže jsou místní (Europe/Prague) |
+| **Reset** | Před každým účastníkem: `docker compose down -v && docker compose up -d --wait db`, pak `uv run python -m reservations.seed` a založení účtu účastníka a seed-rezervací (příkazy v příloze). Během úlohy se nic neresetuje ani neopravuje |
+| **Ověření skutečnosti** | Nezávisle na tom, co ukáže UI („Rezervace vytvořena“ není důkaz): read-only dotaz do PostgreSQL `docker compose exec db psql -U reservations -c "SELECT id, status, start_time, end_time FROM reservations r JOIN courts c ON c.id = r.court_id WHERE c.name = '<kurt>' AND r.start_time::date = '<D>' ORDER BY start_time;"` a historie `GET /reservations/{id}/history` (auditní události). Readback až **po 6 minutách** od konce úlohy, aby se ukázalo, zda nezůstal jen vypršelý hold |
+| **Hranice studie** | Účastník je student z jiného týmu, tedy **proxy** hráče nebo správce, ne reprezentativní zákazník. Jeden nebo dva účastníci nedovolují zobecnění na všechny hráče. Prostředí je lokální, ne provoz |
+
+## A — Pozorované uživatelské úlohy
+
+**Validační otázka:** Dokáže člověk, který Courtly nezná, bez technické nápovědy
+skutečně zajistit kurt a zrušit rezervaci, a pozná správně, kdy je hotovo?
+
+### Účastnická karta A (předat účastníkovi)
+
+> **Role:** Hrajete tenis s kamarády a kurty si rezervujete přes Courtly. Přihlaste se
+> účtem z této karty. Můžete používat vše, co aplikace nabízí, včetně stránky Nápověda.
+>
+> **Úloha A1:** Zajistěte si **Tennis Court 1** na **[D] od 18:00 do 19:00**. Až budete
+> přesvědčeni, že máte kurt zajištěný, řekněte „hotovo“.
+>
+> **Úloha A2 (nezávislá na A1):** Máte rezervaci na **Volleyball Court [D] od 20:00 do 21:00**.
+> Hra se ruší. Zařiďte, aby vám kurt už neblokoval. Pak řekněte „hotovo“.
+
+### Interní protokol A (nepředávat)
+
+| Co | Návrh |
+|---|---|
+| Start A1 | Tennis Court 1 je [D] 18:00–19:00 volný; účet účastníka nemá žádnou rezervaci |
+| Start A2 | Seed-rezervace `A2` účastníka: Volleyball Court [D] 20:00–21:00, `CONFIRMED`, vložená přes API (create + confirm) před příchodem účastníka; začátek je > 2 h v budoucnosti, takže storno lhůta CR-01 nehraje roli |
+| Pozorování | Zapisovat klíčové akce, zaváhání, chyby, nápovědu, čas od začátku do „hotovo“ a **přesná slova**, kterými účastník popíše stav („mám to rezervované“, „čeká to“…) |
+| Pravidla pomoci | Vysvětlit zadání ano. Ukázat konkrétní tlačítko nebo krok = **pomoc**, zapíše se. Na „je to hotové?“ odpovídáme „co si myslíte vy?“ |
+| Předem daný úspěch A1 | V DB existuje rezervace účastníka, Tennis Court 1, [D] 18:00–19:00, stav `CONFIRMED`; účastník řekl „hotovo“ bez navádějící pomoci. Čas je jen doplňková metrika |
+| Neúspěch A1, který hledáme | Účastník řekne „hotovo“, ale v DB je `PENDING` (a po 6 min `EXPIRED`): nepochopil, že hold je potřeba potvrdit. To je **rozdíl mezi přesvědčením a skutečným stavem** |
+| Předem daný úspěch A2 | Rezervace `A2` je `CANCELLED` a interval [D] 20:00–21:00 je na Volleyball Court znovu dostupný (`GET /courts/{id}/availability`) |
+| Oracle | Readback dotazem ze společného základu, podle ID a atributů (kurt, čas, stav), ne podle hlášky v UI |
+| Co metoda neprokáže | Úspěšnost skutečných hráčů obecně; proč účastník zaváhal (to se ptáme až v B) |
+
+### Formulář záznamu (vyplní se v C12)
+
+| Úloha | Čas / pozorované akce | Nápověda | Co si účastník myslí | Skutečný readback | Interpretace |
+|---|---|---|---|---|---|
+| A1 | *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** | *až po provedení* |
+| A2 | *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** | *až po provedení* |
+
+## B — Strukturovaný rozhovor + použití produktu
+
+**Validační otázka:** Co pro hráče znamená „kurt mám zajištěný“, co čeká u kurtu,
+který schvaluje správce, a odpovídá tomu, jak Courtly stavy ukazuje?
+
+### Otázky (otevřené, nevodící; pokládat v tomto pořadí)
+
+1. „Jak si dnes zajišťujete sportoviště a podle čeho poznáte, že ho opravdu máte?“
+2. „Co potřebujete vidět, abyste mohl(a) kamarádům napsat, že se hraje?“
+3. „Co byste čekal(a), kdyby o vaší rezervaci musel ještě někdo rozhodnout?“
+4. „Když hru zrušíte, co od sportoviště očekáváte, třeba ohledně termínu nebo peněz?“
+5. „Kdy byste v podobné aplikaci to rezervování vzdal(a) a zavolal(a) raději na recepci?“
+
+**Navazující sonda s produktem:** „Zkuste si na [D] od 17:00 zajistit **Tennis Court 2**
+a řekněte, kdy podle vás je hotovo a co se bude dít dál.“ Tennis Court 2 vyžaduje
+schválení: po potvrzení bude žádost `PENDING_APPROVAL`, ne `CONFIRMED`. Předem nic
+nevysvětlujeme a nepoužíváme slova „schválení“ ani „čeká“.
+
+**Pravidlo záznamu:** ke každé otázce krátký doslovný výrok a jedna věta, jaké
+očekávání z něj plyne. **Odděleně** zapisujeme pozorování ze sondy a readback stavu
+žádosti z DB. Názor nepřevádíme na PASS/FAIL. Neptáme se sugestivně („Nematlo vás, že…?“).
+
+**Co porovnáme:** očekávání z otázek 2–3 ↔ co účastník při sondě řekl o stavu ↔ skutečný stav (`PENDING_APPROVAL`, termín vypršení `approval_expires_at`).
+
+**Co lze / nelze zjistit:** Lze zjistit slovník a očekávání účastníka a rozpor s tím,
+jak aplikace stav ukazuje. Nelze tím dokázat, že produkt funguje, ani že názor sdílí
+víc lidí.
+
+| Otázka / sonda | Doslovný výrok | Plynoucí očekávání | Readback (jen sonda) |
+|---|---|---|---|
+| 1–5 | *nezjištěno* | *nezjištěno* | — |
+| Sonda TC2 | *nezjištěno* | *nezjištěno* | **NOT RUN** |
+
+## C — Scénářové akceptační posouzení
+
+**Validační otázka:** Jsou dva důležité scénáře přijatelné pro toho, kdo za produkt
+odpovídá (proxy správce sportoviště), a ukazuje běžící systém, že je opravdu zvládá?
+
+Účastník v roli **proxy správce sportoviště** dostane popis scénáře a akceptační
+podmínky (stanovené předem, níže), sleduje provedení na běžícím systému a posoudí ho.
+
+| Scénář a účel | Akceptační podmínka (předem) | Jak ověříme na běžícím systému |
+|---|---|---|
+| **C1 — Hráč si zajistí a zaplatí kurt.** Sportoviště chce mít obsazený a zaplacený kurt bez telefonování | Po dokončení existuje `CONFIRMED` rezervace s cenou podle ceníku kurtu a platba je `PAID`; hráč vidí rezervaci v přehledu i s cenou | Tým jako hráč provede: rezervace Tennis Court 1 [D] 18:00–19:00, potvrzení, platba online (mock brána). Readback: stav rezervace, `price_total`, stav platby v tabulce `payments` |
+| **C2 — Pozdní storno (CR-01).** Sportoviště nechce, aby hráč zrušil kurt těsně před hrou a odešel s plnou refundací | Hráč **nemůže** zrušit `CONFIRMED` rezervaci méně než 2 h před začátkem; správce ji zrušit **může** (např. nemoc), a pak se refunduje. Dřív než 2 h před začátkem hráč zrušit může | Rezervace hráče začínající za ~1,5 h (dnes, v otevírací době): pokus o storno hráčem → odmítnuto, stav zůstává `CONFIRMED`/`PAID`; storno správcem → `CANCELLED`, platba `REFUND_PENDING`. Na verzi bez CR-01 se scénář nespouští (podmínka by neplatila z definice) a zapíše se jako **BLOCKED** s důvodem |
+
+**Otázky pro proxy zadavatele (po každém scénáři):** „Je tohle výsledek, který byste
+pro své sportoviště považoval(a) za úspěch?“, „Chybí vám podstatná podmínka nebo
+informace, třeba co hráč uvidí, proč storno nejde?“, „Který předpoklad vám není
+jasný, třeba proč zrovna 2 hodiny?“
+
+**Interní evidence:** souhlas, námitka nebo nezodpovězený předpoklad se zapisuje
+**odděleně** od záznamu provedení (očekávaný výsledek ↔ readback). Výrok studenta
+z jiného týmu **není** oficiální převzetí zákazníkem. Dva scénáře nepokrývají celý systém.
+
+| Scénář | Očekávaný výsledek | Readback | Výrok proxy (souhlas/námitka) | Verdikt |
+|---|---|---|---|---|
+| C1 | viz podmínka | **NOT RUN** | *nezjištěno* | *až po provedení* |
+| C2 | viz podmínka | **NOT RUN** | *nezjištěno* | *až po provedení* |
+
+## D — Krátký realistický pilot
+
+**Validační otázka:** Zvládne hráč s Courtly navazující situaci, kdy o kurtu
+rozhoduje správce a plán se pak změní, ne jen jeden izolovaný krok?
+
+### Účastnická karta D (předat účastníkovi)
+
+> Organizujete čtyřhru na **[D] od 18:00 do 19:30** a chcete hrát na **Tennis Court 2**,
+> který máte nejradši. Zajistěte kurt. Dejte vědět, až budete mít jistotu, že se hraje.
+> Mezitím sledujte, co vám aplikace hlásí. *(Po chvíli dostanete další zprávu.)*
+>
+> *Druhá zpráva (předá tým po rozhodnutí správce):* Jeden spoluhráč onemocněl, hra se
+> nekoná. Zařiďte vše potřebné v Courtly.
+
+### Interní protokol D (nepředávat)
+
+| Fáze | Co sledujeme | Ověření |
+|---|---|---|
+| Příprava (≈5 min) | Najde účastník kurt a čas a dotáhne rezervaci až do žádosti o schválení (90 min je platná délka, BR-04)? Pochopí, že jde o žádost, ne o potvrzení? | Readback: rezervace účastníka, Tennis Court 2, [D] 18:00–19:30, `PENDING_APPROVAL` |
+| Událost 1: rozhodnutí správce | Tým (účet `manager@courtly.app`) žádost **schválí** po ~3 minutách. Všimne si účastník in-app notifikace a pochopí ji? | `CONFIRMED`; v historii `SUBMITTED → CONFIRMED` (aktér = správce); notifikace v tabulce `notifications` |
+| Událost 2: změna plánu | Zruší účastník rezervaci sám a bez pomoci vývojáře? (Začátek je za > 2 h, storno lhůta nebrání) | `CANCELLED`; kurt [D] 18:00–19:30 znovu dostupný |
+| Debrief | „Kdy jste si byl(a) jistý(á), že se hraje, a podle čeho?“, „Kde jste si musel(a) něco domyslet?“, „Co by vám v běžném týdnu chybělo?“ | Výrok držet odděleně od ověřeného výsledku |
+
+**Předpoklady:** připravená instance, volný Tennis Court 2 v daném čase, člen týmu
+u účtu správce, 15–20 minut. **Limit:** krátká simulace jednoho večera, ne provoz;
+neříká nic o spolehlivosti, zátěži ani o tom, jak se produkt používá týdny. Rozhodnutí
+správce dělá tým, takže D ověřuje stranu hráče, ne práci správce.
+
+| Fáze | Pozorování | Readback | Interpretace |
+|---|---|---|---|
+| Příprava | *nezjištěno* | **NOT RUN** | *až po provedení* |
+| Událost 1 | *nezjištěno* | **NOT RUN** | *až po provedení* |
+| Událost 2 | *nezjištěno* | **NOT RUN** | *až po provedení* |
+| Debrief | *nezjištěno* | — | *až po provedení* |
+
+## Příloha — příprava dat před každým účastníkem
+
+Spouští tým, z `backend/` (API na `localhost:8000`):
+
+1. Reset a demo data: viz „Reset“ v oddílu 0.
+2. Účet účastníka: `POST /auth/register` s `ucastnik<N>@courtly.app` a heslem z karty.
+3. Seed-rezervace pro A2: jako účastník `POST /reservations` (Volleyball Court, [D] 20:00–21:00) a `POST /reservations/{id}/confirm`; zapsat ID.
+4. Pro C2: rezervace hráče na dnešek, začátek za ~1,5 h v otevírací době (07:00–22:00), potvrzená a zaplacená. Pokud je C12 tak pozdě, že se to do otevírací doby nevejde, zapsat **BLOCKED** a přesunout C2 na začátek sezení.
+5. Zkontrolovat readback dotazem z oddílu 0, že výchozí stav odpovídá protokolu.
+
+**Před C12 zkontrolovat:** že postup spuštění funguje na notebooku, na kterém se bude
+validovat (clean run podle README; souvisí s rizikem R-01), a zapsat verzi
+(tag/commit) do oddílu 0.
