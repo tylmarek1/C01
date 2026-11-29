@@ -15,7 +15,7 @@ update this file, the next session will start from a wrong premise.
 
 ## Current phase
 
-**C01–C06: all DONE. C07–C08: in progress** (assignment `docs/course/C07-C08.md`;
+**C01–C06: all DONE. C07–C08: in progress** (assignment `docs/course/C07-C08.md`; C08–C11 assignments are in `docs/course/` too, none started yet;
 CP1 defence (A + C) on the exercise right after C07, not a week later). **C01: DONE.** **C02: DONE**: the team
 approved specification baselines v0.1, v0.2 and v0.3 on 2026-10-12, which
 was the last open gate. **C03: DONE**: Part A
@@ -36,6 +36,10 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C04 | **Does not exist**: C03 took its place in the course (stated by the team, 2026-10-12) |
 | C06 | **DONE** (assignment: `docs/course/C06.md`). Assessed by HAH on `v4.1.0`; owner disposition (F1, F2 accepted and fixed, F3 rejected candidate) in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment"; fixes in tag `v4.1.1` |
 | C07–C08 | **IN PROGRESS** (assignment: `docs/course/C07-C08.md`). Today's part (verified C06 decisions): done, same section. B Risk Assessment: `docs/evidence-and-evolution.md` § "Risk Assessment" (6 risks, 5 categories). A Technical Design Review and C Status Report (6-slide PPTX): prepared outside the repo, reporting baseline `v4.1.2`; open until presented |
+| C08 | **NOT STARTED** (assignment: `docs/course/C08.md`, added to the repo 2026-11-29): Controlled Change. No Change Request chosen yet |
+| C09 | **NOT STARTED** (assignment: `docs/course/C09.md`): implements the change decided in C08, so it waits for C08 |
+| C10 | **NOT STARTED** (assignment: `docs/course/C10.md`): operational situations and logs |
+| C11 | **NOT STARTED** (assignment: `docs/course/C11.md`): prepare validation methods A–D; they are carried out in C12 |
 | C05 | **DONE** (assignment: `docs/course/C05.md`). Detailed design of the Reservation Lifecycle (C03 R2) in `docs/architecture-and-decisions.md` § "C05 Detailed Design"; tests DD-T1…DD-T9 in `backend/tests/test_lifecycle.py`; evidence (tests, design ↔ code comparison, remaining risk) in `docs/evidence-and-evolution.md` § "C05 DD Verification Evidence". Tag `c05-detailed-design`. No C05 item open |
 
 ## Completed gates
