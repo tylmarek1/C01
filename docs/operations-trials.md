@@ -40,14 +40,6 @@ Pokud ji nejde bezpečně provést, je **BLOCKED** s důvodem, nikdy PASS.
 
 Každé doplnění = malý PR s testem (`test_logging.py`, `test_error_handling.py`) a opakovaný pokus. Nelogovat tokeny, hesla ani osobní údaje.
 
-## Záznam (vyplní se po provedení)
+## Záznam
 
-| Situace | Očekávaný → skutečný výsledek | Jak ověřeno | Co ukázaly logy / je log potřeba? | Verdikt |
-|---|---|---|---|---|
-| Úspěšné potvrzení | viz tabulka výše → *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** |
-| Zamítnutá kolize | → *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** |
-| Technická porucha a obnova | → *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** |
-| Restart aplikace | → *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** |
-
-Závěrečné otázky (odpovědět po provedení): Které události má smysl logovat? Co jsme
-z logů skutečně zjistili? Co jsme museli ověřit jinak?
+**Provedeno 2026-11-29.** Skutečné výsledky, logy a oprava jsou v `docs/evidence-and-evolution.md` § „C10 — Operational situations and logs (executed)“. Situace 3 dopadla jinak, než se čekalo: požadavek během výpadku visel a nenechal žádný log. Opraveno a zopakováno.

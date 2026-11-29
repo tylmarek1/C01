@@ -652,3 +652,32 @@ and C will be presented again from a newer baseline. They must then be rebuilt
 from this repository (one register: R-01…R-08 with this section's corrections;
 F1/F2 as closed issues; the CP2 date only with a source), not reused from the
 2026-11-01 files.
+
+## C10 — Operational situations and logs (executed)
+
+**Assignment:** `docs/course/C10.md`. **Protocol with outcomes written before the
+run:** `docs/operations-trials.md`. **Date:** 2026-11-29, ~19:58–20:06 UTC.
+
+**Setup:**
+- *Where:* Windows 11 PC (Marek Tyl).
+- *Database:* PostgreSQL 16 from `docker compose` on port 55432, because 5432 belongs to another project. See C09 § "Follow-up 2026-11-29".
+- *App:* `uv run fastapi run`, `LOG_FORMAT=json`.
+- *Data:* demo data from `seed.py` plus two fresh test accounts, `c10-player@example.com` and `c10-teammate@example.com`. The seeded demo player already holds 3 active reservations, so BR-07 correctly refused a fourth (409); that is why fresh accounts were used.
+- *Commits:* situations 1, 2, 4 and the first run of 3 on `9ae1d79` (branch `feat/c09-cancel-cutoff`); the repeated run of 3 on `e8847bc` (`main` + the fix below).
+
+Every request carried `X-Request-ID: c10-…`. State was checked in PostgreSQL
+(`psql` readback), not taken from the API answer or the log.
+
+| Situation | Expected → actual | How correctness was verified | What the logs show / is a log needed? |
+|---|---|---|---|
+| **Successful confirmation** (Tennis Court 1, 2026-12-02 18:00–19:00) | 201 `PENDING` → 200 `CONFIRMED` → **as expected** | `psql`: one `CONFIRMED` row for the slot; `GET /reservations/{id}/history`: `CREATED`, `CONFIRMED` | Only access lines (`POST /reservations 201`, `…/confirm 200` with request id and user id). No extra log needed: the state and the audit history are the record |
+| **Rejected collision** (second user, 18:30–19:30) | 409, no second reservation → **as expected**: 409 "This slot is currently held or booked by someone else…" | `psql`: still exactly one blocking reservation on the interval | Access line `POST /reservations 409`. **Decision:** an ordinary business rejection is not a technical error; the 409 and the access line are enough, a separate domain log would be noise. Nothing in the spec asks to audit refusals. In our domain a collision is refused at Create (a `PENDING` hold already blocks, D-01), so "confirming an overlapping reservation" cannot even be reached |
+| **Technical failure and recovery**: run 1 (`docker compose stop db`, `POST /reservations` 20:00–21:00, `docker compose start db`) | Expected 500 + an ERROR line. **Actual: different.** The request **hung** and the client gave up after 30 s; **no log line for it at all**, not even an access line. The worker logged two `ERROR "Push dispatcher failed"` with `psycopg.OperationalError` ("…the database system is shutting down") and then went silent: new connections hung too. `GET /health` → 200 `ok` throughout | After `start db`: `psql` showed **no** row for the failed attempt, so the outcome was known before retrying. The retry → 201 `PENDING` | The log told *that* the DB failed (time, `reservations.worker`, driver error) but **nothing about the user's request**. Cause: libpq had no connect timeout. **Fix** (`e8847bc`): `connect_timeout` 5 s + an `OperationalError` handler → 503 and one ERROR line with operation and driver error, no credentials; test `test_an_unreachable_database_is_a_logged_503_not_a_silent_hang` |
+| **Technical failure and recovery**: run 2, after the fix | 503 + one ERROR line → **as expected**: 503 "Service temporarily unavailable" after 10.2 s (5 s per address: `localhost` resolves to IPv6 and IPv4) | `psql`: no row written | `ERROR reservations.api "Database unavailable on POST /reservations: ConnectionTimeout: connection timeout expired"` + access `POST /reservations 503`, both `request_id=c10-s3b-during-outage`. **Remaining gap:** `/health` still answers `ok` without a database. Recorded, not fixed: it would need a DB round-trip in every health check |
+| **Application restart** (stop the process, start again, then `GET /reservations` and cancel the 20:00 reservation) | The `CONFIRMED` reservation survives; a new operation works → **as expected**: list shows 18:00 `CONFIRMED` and 20:00 `PENDING`; cancel → 200 `CANCELLED` (3 days ahead, so the cutoff does not apply) | `psql` before and after: same rows; then 20:00 `CANCELLED` | Start: uvicorn's "Started server process / Waiting for application startup". **Stop: nothing**, because on Windows the process could only be ended with `taskkill /F` (a graceful Ctrl+C can't be sent from the tool), so no shutdown line could be written. The app itself does not log worker start/stop; a graceful-shutdown log stays **NOT VERIFIED** |
+
+**Conclusion.**
+- *Worth logging:* technical failures with time, component, operation, failure type and request id. That is now true for a database outage. Request access lines are kept too: they were the only trace of the 409 and of each success.
+- *Not worth logging separately:* successes and business rejections. Their state is in the DB and in the audit history.
+- *What the logs did establish:* when the database failed and which component noticed (worker), and after the fix also which user request failed and how.
+- *What the logs did not establish:* whether the failed request wrote anything. The log showed the request's absence, not a state. That needed the `psql` readback. Whether data survived the restart also needed the database, not the log.
