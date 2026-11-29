@@ -12,7 +12,7 @@ domain model and team info.
 ## Run
 
 ```bash
-cp .env.example .env             # optional: the app falls back to the same defaults
+cp .env.example .env             # optional, and only read via `uv run --env-file .env …`: the app reads real environment variables, with the same defaults
 docker compose up -d --wait db   # from the repo root — starts PostgreSQL on localhost:5432
 uv sync                          # create .venv and install dependencies
 uv run python -m reservations.seed   # migrates the schema to head (adopting a pre-Alembic DB), then demo courts

@@ -131,7 +131,6 @@ deliberate gap rather than an oversight.
 docker compose up -d --wait db   # start PostgreSQL on localhost:5432 (from the repo root)
 
 cd backend
-cp .env.example .env             # optional: falls back to the same defaults
 uv sync                          # create .venv and install dependencies
 uv run pytest -v                 # run tests against the real database
 uv run python -m reservations.seed        # insert a few demo courts
@@ -141,6 +140,17 @@ curl localhost:8000/health       # -> {"status":"ok"}
 cd ../frontend
 npm install
 npm run dev                      # app at http://localhost:5173
+```
+
+**Port 5432 already taken** (another PostgreSQL on the machine): start the
+database on another port and point the backend at it. The backend reads only
+real environment variables; it does not load `backend/.env` by itself (use
+`uv run --env-file .env …` if you keep settings there).
+
+```bash
+POSTGRES_PORT=55432 docker compose up -d --wait db
+export DATABASE_URL=postgresql+psycopg://reservations:reservations@localhost:55432/reservations
+# PowerShell: $env:DATABASE_URL = "postgresql+psycopg://reservations:reservations@localhost:55432/reservations"
 ```
 
 Stop the database with `docker compose down` (add `-v` to wipe its data). See
