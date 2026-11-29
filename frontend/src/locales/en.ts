@@ -520,6 +520,7 @@ const en = {
   "reservationCard.checkIn": "Check in",
   "reservationCard.reschedule": "Reschedule",
   "reservationCard.cancel": "Cancel",
+  "reservationCard.cancelCutoff": "Can no longer be cancelled here: less than {hours} h to the start. Contact the venue.",
   "reservationCard.invite": "Invite",
   "reservationCard.rateIt": "Rate it",
   "reservationCard.bookAgain": "Book again",

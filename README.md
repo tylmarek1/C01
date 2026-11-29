@@ -32,8 +32,9 @@ concurrent demand (see [Architecture & decisions](#architecture--decisions)).
 - See the price of a slot before booking (the venue's rates by weekday and
   time of day), and pay online or in cash at the desk. Online payments go
   through a test gateway for now. A released booking is refunded.
-- Recurring weekly bookings, rescheduling, and cancellation any time
-  before the slot starts.
+- Recurring weekly bookings, rescheduling, and cancellation before the
+  slot starts (a confirmed booking up to 2 hours before it; the venue can
+  still cancel later).
 - A waitlist that automatically offers a slot to the next person in line
   when it frees up.
 - Social features: invite guests, open a booking to other players and

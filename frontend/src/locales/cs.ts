@@ -522,6 +522,7 @@ const cs: Record<TranslationKey, string> = {
   "reservationCard.checkIn": "Potvrdit příchod",
   "reservationCard.reschedule": "Přesunout",
   "reservationCard.cancel": "Zrušit",
+  "reservationCard.cancelCutoff": "Zrušit už tady nejde: do začátku zbývá méně než {hours} h. Kontaktujte sportoviště.",
   "reservationCard.invite": "Pozvat",
   "reservationCard.rateIt": "Ohodnotit",
   "reservationCard.bookAgain": "Rezervovat znovu",

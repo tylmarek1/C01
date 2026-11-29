@@ -50,6 +50,7 @@ import { useAuth } from "@/lib/auth-context"
 import { formatCurrency, toDateString, useFormatters } from "@/lib/format"
 import { useTranslation } from "@/lib/i18n"
 import { ONLINE_PAYABLE, SETTLED } from "@/lib/payment-status"
+import { CANCEL_CUTOFF_HOURS } from "@/lib/slots"
 import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
 import type { PlayerSearchResult, Reservation } from "@/types"
@@ -560,9 +561,16 @@ function ReservationCard({
 
   // BR-11: an approved booking on an approval-required court can't be moved without a new request.
   const canReschedule = (status === "PENDING" || (status === "CONFIRMED" && !court.requires_approval)) && Boolean(onReschedule)
-  // Mirrors BR-03: only a pending/confirmed reservation that has not started yet can be cancelled.
+  // Mirrors BR-03: only a pending/confirmed reservation that has not started yet can be cancelled,
+  // and (item 4) a CONFIRMED one only until CANCEL_CUTOFF_HOURS before start — the venue can still cancel it.
+  const insideCancelCutoff =
+    status === "CONFIRMED" && start.getTime() > now && start.getTime() - now <= CANCEL_CUTOFF_HOURS * 3_600_000
   const canCancel =
-    (status === "PENDING" || status === "PENDING_APPROVAL" || status === "CONFIRMED") && start.getTime() > now && Boolean(onCancel)
+    (status === "PENDING" || status === "PENDING_APPROVAL" || status === "CONFIRMED") &&
+    start.getTime() > now &&
+    !insideCancelCutoff &&
+    Boolean(onCancel)
+  const showCancelCutoff = insideCancelCutoff && Boolean(onCancel)
   const canInviteGuest = (status === "PENDING" || status === "CONFIRMED" || status === "CHECKED_IN") && Boolean(onInviteGuest)
   const canReview = status === "COMPLETED" && !hasReview && Boolean(onSubmitReview)
   const canBookAgain = ended && court.active
@@ -608,7 +616,7 @@ function ReservationCard({
   })()
 
   const hasMenu =
-    isPayable || canExportCalendar || canSplit || canOpenToJoin || canInviteGuest || canReschedule || canReportResult || canCancel || Boolean(onOpenDetail)
+    isPayable || canExportCalendar || canSplit || canOpenToJoin || canInviteGuest || canReschedule || canReportResult || canCancel || showCancelCutoff || Boolean(onOpenDetail)
 
   return (
     <article
@@ -753,6 +761,14 @@ function ReservationCard({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={() => onCancel?.(reservation)}>
                     <XCircle /> {t("reservationCard.cancel")}
+                  </DropdownMenuItem>
+                </>
+              )}
+              {showCancelCutoff && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem disabled className="whitespace-normal">
+                    <XCircle /> {t("reservationCard.cancelCutoff", { hours: CANCEL_CUTOFF_HOURS })}
                   </DropdownMenuItem>
                 </>
               )}

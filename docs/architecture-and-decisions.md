@@ -1263,3 +1263,25 @@ bypass it. Order is now: edge (`ILLEGAL_TRANSITION`) → decision only on a requ
 (`NOT_AWAITING_APPROVAL`) → `GUARDS`. Reject from `PENDING` still stops
 at the edge check, because `PENDING → REJECTED` is not in BR-09. Tests: DD-T4 (unit
 case), VE-05.3 on both court kinds.
+
+#### Amendment (2026-11-29): `check_cancellable` knows who is cancelling (C08 CR-01, spec v0.4)
+
+BR-03 gained item 4: a `CONFIRMED` reservation cancelled by anyone but a manager
+of its venue must be cancelled strictly before `start − rules.CANCEL_CUTOFF` (2 h).
+The decision stays with D7 `check_cancellable`; no new component and no new edge.
+The contract changes like this:
+
+- **Input:** `reservation`, `now`, and the keyword `by_manager: bool` (default
+  `False`, the stricter player rule). Who the caller is stays the caller's job
+  (BR-10). The Cancel endpoint passes `manages_venue(db, user, court.venue_id)`,
+  so the Lifecycle still never reads roles.
+- **Postcondition:** returns iff the state is `PENDING`, `PENDING_APPROVAL` or
+  `CONFIRMED`, `now < start_time`, and, for a `CONFIRMED` reservation with
+  `by_manager = False`, `now < start_time − CANCEL_CUTOFF`.
+- **Failure behaviour:** `NOT_CANCELLABLE` → `ALREADY_STARTED` →
+  `CANCEL_CUTOFF_PASSED` (new, 409, "…until 2 hours before it starts — contact
+  the venue…"), in that order. A refusal writes nothing.
+
+Alternative rejected: computing the role inside the Lifecycle. That would give D7
+a database read and a dependency on the venue model it doesn't need. Tests: DD-T5
+(now both callers), VE-04.4 (manager boundary), VE-04.9…04.12.

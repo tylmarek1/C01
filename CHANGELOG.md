@@ -9,6 +9,27 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+Planned as release 4.2.0 (backend 0.4.1 -> 0.5.0, frontend 4.1.0 -> 4.2.0):
+a behaviour change, so a minor version. The versions are bumped and the tag
+is cut when the change is merged (C09 release step).
+
+### Changed
+
+- **Cancellation cutoff (C08 CR-01, spec v0.4 BR-03 item 4):** a player can
+  no longer cancel their own `CONFIRMED` reservation in the last 2 hours
+  before it starts. The API answers 409 with the reason
+  `CANCEL_CUTOFF_PASSED`, and nothing changes: the reservation stays
+  confirmed, a payment stays paid, no refund. A venue manager of the court's
+  venue (or an admin) can still cancel until start. Withdrawing a 5-minute
+  hold or a request awaiting approval works as before. In the app the
+  reservation card replaces Cancel with a note to contact the venue.
+
+### Documentation
+
+- C08 Change Card (`docs/intent-and-change.md` § "C08 / CR-01") and evidence;
+  specification v0.4 (v0.3 frozen in `docs/specification-v0.3.md`); C05 D7
+  amendment in `docs/architecture-and-decisions.md`.
+
 ## [4.1.2] - 2026-11-02
 
 Tests, CI and docs only: backend stays 0.4.1, frontend stays 4.1.0. This
