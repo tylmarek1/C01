@@ -719,3 +719,87 @@ Another member restores the same state by running `git checkout 8ee64a2` and the
 
 The Change Card proposes **ACCEPT option A**. Peer review by a team member is
 **PENDING** (PR #100), so the C08 DoD item "peer-reviewed decision" is open.
+
+## C09 — CR-01 implemented: integration, CI and release candidate
+
+**Assignment:** `docs/course/C09.md`. **Date:** 2026-11-29. **Change:** C08 CR-01
+(cancellation cutoff), option A, decision proposed **ACCEPT** in
+`docs/intent-and-change.md` § "C08 / CR-01".
+
+### Step 0–1: decision taken over, delta
+
+**Before:** `8ee64a2` (= `v4.1.2` code + the C08 test cases); TC-C08-01/02 PASS
+on it (§ "C08 — Controlled Change evidence"). **After:** `d5ae3b7` on branch
+`feat/c09-cancel-cutoff`, PR #102.
+
+| Area | Changes | Stays the same |
+|---|---|---|
+| Rule | `rules.CANCEL_CUTOFF` = 2 h (A-07) | every other constant |
+| Lifecycle (C05 D7) | `check_cancellable(..., by_manager=False)`, new `Rejection.CANCEL_CUTOFF_PASSED` (409) | `transition()`, edges, guards (BR-09 unchanged) |
+| API | Cancel passes `manages_venue(...)` | endpoint, response shape, status codes (409 as before) |
+| Data / schema | N/A: nothing stored, Alembic head stays `0006_payment_notifications` | all rows; no migration, so no data rollback question |
+| Payments | N/A: no code change; a refused cancel leaves the payment `PAID` | refund after a permitted cancel |
+| Frontend | the card hides Cancel inside the cutoff, with a cs/en note; `CANCEL_CUTOFF_HOURS` in `lib/slots.ts` | the admin reservations tab (managers) |
+| Spec / DD | spec v0.4 (v0.3 frozen), D7 amendment, READMEs, CHANGELOG | — |
+
+### Step 3: review and tests
+
+**Code review by a team member:** **PENDING** (PR #102, checklist in the PR).
+The Change Card's peer review (PR #100) is pending too.
+
+Tests derived from the C08 acceptance conditions; expected written in the card
+before the code, actual from the CI run below:
+
+| Test | AC | Expected | Actual |
+|---|---|---|---|
+| VE-04.9 (unit) | AC-01, AC-03 | `start − 2 h − 1 s` allowed; `start − 2 h` → `CANCEL_CUTOFF_PASSED`, 409 | as expected |
+| VE-04.9 (API, real Postgres) | AC-01 | paid booking, cancel 2 h 10 min before start → 200, `CANCELLED`, nothing blocks, payment `REFUND_PENDING` | as expected |
+| VE-04.10 (API) | AC-02 | paid booking, owner cancels 1 h before → 409 naming the 2 h; still `CONFIRMED`, `PAID`, 1 blocking, no new audit event | as expected |
+| VE-04.11 (API) | AC-04 | the venue's manager cancels the same 1 h before → 200, `CANCELLED`, `REFUND_PENDING` | as expected |
+| VE-04.12 (API, ×2) | AC-05 | owner withdraws `PENDING` and `PENDING_APPROVAL` 1 h before → 200, `CANCELLED` | as expected |
+| TC-C08-02 (re-run, new oracle) | AC-02 | 1 h before → 409; `CONFIRMED`, 1 blocking, `PAID` | as expected; on `8ee64a2` the same steps gave 200 + refund |
+| TC-C08-01 (regression) | AC-06 | unchanged | PASS |
+| DD-T5 (×9 states × 2 callers) | AC-04 | the cutoff only for a player on `CONFIRMED` | as expected |
+| VE-04.1…04.8, all other suites | AC-06 | unchanged | PASS |
+
+Every API test reads the committed rows in a fresh session (state, overlap count,
+payment status), not the HTTP answer alone.
+
+### Step 4: automation (CI)
+
+GitHub Actions run **46300982046** on `d5ae3b7` (PR #102), 2026-11-29 ~19:27–19:32 UTC:
+- **backend:** `uv sync --locked` + `uv run pytest -q` against a PostgreSQL 16 service → exit 0, **515 passed** (500 before + 9 new DD-T5 cases + 6 new VE tests);
+- **frontend:** `npm ci && npm run build && npm run lint` → success.
+
+The command is the same on a laptop: root `README.md` § "Run". A green CI shows
+only that these checks ran and passed. It is not an approval to release.
+
+### Step 5: clean checkout by another member
+
+**NOT RUN.** It needs a team member other than the author to clone `d5ae3b7` into an
+empty directory, follow only `README.md`, and record OS, commands and result.
+This is also the open treatment of R-01 and of the CP1 action P3.
+
+### Step 6: release candidate identity
+
+| Item | Value |
+|---|---|
+| Commit | `d5ae3b7` (code); the docs-only evidence commit follows it |
+| Planned release | `v4.2.0`: backend 0.4.1 → 0.5.0, frontend 4.1.0 → 4.2.0, bumped together with the tag after the merge (`CHANGELOG.md` § Unreleased) |
+| Runtime | Python 3.12 (`uv`), Node 20 (CI), PostgreSQL 16 |
+| Locked dependencies | `backend/uv.lock` sha256 `09ae7d5e25d90046…`, `frontend/package-lock.json` sha256 `dd611064d365e766…` (both unchanged by this change) |
+| Schema | Alembic head `0006_payment_notifications`, unchanged |
+| Non-secret config | none new; `CANCEL_CUTOFF_HOURS` is a code constant |
+| Rollback | revert the merge. Nothing is migrated or stored differently, so there is no data to restore. Reservations cancelled by managers in the meantime stay cancelled, which is correct under both versions |
+| Known limitations | the boundary instant is checked at unit level (injected `now`); the API tests use ±margins of minutes, not a moved clock. The reminder fires at the same 2 h mark (A-07 note). No grandfathering (D-22) |
+
+### Step 7: decision
+
+**HOLD** (owner: Marek Tyl, 2026-11-29). The new and regression tests pass in a
+real integration run. The following are still missing, and without them the
+candidate is not READY:
+- a team member's review of the decision (#100) and of the diff (#102);
+- the clean checkout by another member;
+- the team's approval of spec v0.4 (§11).
+
+Changes HOLD → READY: the three items above done and recorded, then merge, then the `v4.2.0` tag.
