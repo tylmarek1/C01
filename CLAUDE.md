@@ -96,7 +96,8 @@ table is how a short prompt actually finds one.
 |---|---|
 | "dokonči C02" / "finish C02" / picking up course work | `docs/project-state.md` first (which phase, which gates are open), then whichever of `c01.md` / `c02-baseline.md` / `c02-change.md` that phase points to |
 | "implementuj change z C02" / a new requirement change | `.claude/workflows/c02-change.md` |
-| "C07/C08", "status report", "risk assessment", "obhajoba CP1" | `docs/course/C07-C08.md`, then `docs/project-state.md` (reporting baseline) and `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment" / § "Risk Assessment" — update those in place, don't start a new document |
+| "C08 change", "change request", "C09", "C10", "C11" | `docs/course/C08.md` … `C11.md` (one per exercise; "C08" alone means the Controlled Change, not the CP1 package below), then `docs/project-state.md` |
+| "C07/C08" (CP1), "status report", "risk assessment", "obhajoba CP1" | `docs/course/C07-C08.md`, then `docs/project-state.md` (reporting baseline) and `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment" / § "Risk Assessment" — update those in place, don't start a new document |
 | "připrav mě na C03" | `docs/course/C03.md` if it exists yet (load it the same way as C01/C02); if it doesn't, say so explicitly and work from `docs/project-state.md`'s architectural-drivers list instead of guessing at C03's scope |
 | "přidej X" / "add X" / "improve reservations" | `.claude/workflows/feature.md` |
 | "oprav X" / "fix X" | `.claude/workflows/bug-fix.md` |
