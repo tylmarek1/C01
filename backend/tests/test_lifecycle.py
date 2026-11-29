@@ -29,7 +29,7 @@ from test_spec_baseline import (
     status_of,
 )
 
-from reservations import approval_service
+from reservations import approval_service, rules
 from reservations.lifecycle import (
     ALLOWED_TRANSITIONS,
     GUARDS,
@@ -264,19 +264,32 @@ def test_dd_t4_only_a_live_manager_decision_ends_an_approval_request() -> None:
     # the request is still decidable — no approval-flag guard on these edges.
 
 
+@pytest.mark.parametrize("by_manager", [False, True], ids=["player", "manager"])
 @pytest.mark.parametrize("state", list(S))
-def test_dd_t5_cancel_policy_by_state_and_time(state: ReservationStatus) -> None:
+def test_dd_t5_cancel_policy_by_state_and_time(
+    state: ReservationStatus, by_manager: bool
+) -> None:
     reservation = unsaved(state)
     start = reservation.start_time
 
     if state in (S.PENDING, S.PENDING_APPROVAL, S.CONFIRMED):
-        check_cancellable(reservation, now=start - TICK)  # does not raise
+        if state == S.CONFIRMED and not by_manager:
+            # BR-03 item 4 (spec v0.4, C08 CR-01): a player's CONFIRMED
+            # booking is cancellable strictly before start - CANCEL_CUTOFF.
+            check_cancellable(reservation, now=start - rules.CANCEL_CUTOFF - TICK)
+            with pytest.raises(TransitionRejected) as cutoff:
+                check_cancellable(reservation, now=start - rules.CANCEL_CUTOFF)
+            assert cutoff.value.reason == Rejection.CANCEL_CUTOFF_PASSED
+        else:
+            check_cancellable(reservation, now=start - TICK, by_manager=by_manager)
         with pytest.raises(TransitionRejected) as started:
-            check_cancellable(reservation, now=start)
+            check_cancellable(reservation, now=start, by_manager=by_manager)
         assert started.value.reason == Rejection.ALREADY_STARTED
     else:
         with pytest.raises(TransitionRejected) as refused:
-            check_cancellable(reservation, now=start - timedelta(days=1))
+            check_cancellable(
+                reservation, now=start - timedelta(days=1), by_manager=by_manager
+            )
         assert refused.value.reason == Rejection.NOT_CANCELLABLE
 
 
