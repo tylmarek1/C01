@@ -652,3 +652,70 @@ and C will be presented again from a newer baseline. They must then be rebuilt
 from this repository (one register: R-01…R-08 with this section's corrections;
 F1/F2 as closed issues; the CP2 date only with a source), not reused from the
 2026-11-01 files.
+
+## C08 — Controlled Change evidence
+
+**Assignment:** `docs/course/C08.md`. **Change Card:** `docs/intent-and-change.md`
+§ "C08 / CR-01" (cancellation cutoff). **Date:** 2026-11-29.
+
+### Before baseline (step 0)
+
+`baseline=v4.1.2 (da1c128) code; run on 8ee64a2 = v4.1.2 + docs + the two test cases below;
+spec=BR-03/OP-04/REQ-06@v0.3 (docs/specification.md); DD=C05 D7 check_cancellable;
+schema=0006_payment_notifications; runtime=Python 3.12 (uv, uv.lock), PostgreSQL 16.16;
+testDB=reservations_test, truncated after each test (backend/tests/conftest.py);
+command=cd backend && uv run pytest -q; CI=.github/workflows/ci.yml; no secrets stored.`
+
+Another member restores the same state by running `git checkout 8ee64a2` and then following root
+`README.md` § "Run" (database + `uv sync`) and `uv run pytest -q tests/test_c08_cancel_baseline.py`.
+
+### TC-C08-01 — a cancel well before start frees the slot for another player
+
+- **Test basis:** BR-03, BR-02, OP-04/REQ-06 @ v0.3. Risk: none (regression check for CR-01).
+- **Baseline:** above. Automated as `backend/tests/test_c08_cancel_baseline.py::test_tc_c08_01_cancel_well_before_start_frees_the_slot_for_another_player`.
+- **Preconditions:**
+  - Empty test DB.
+  - Court R1 is active and needs no approval.
+  - Players A and B exist.
+  - B1 is A's reservation, `CONFIRMED` on R1 at `[18:00, 19:00)` Europe/Prague, 3 days ahead.
+- **Data:** half-open intervals (BR-01), stored as UTC instants, built from venue-local 18:00 in 3 days (`at(18)`).
+
+| # | Action / input | Expected BEFORE execution | Actual AFTER execution | Evidence |
+|---|---|---|---|---|
+| 1 | Insert R1, A, B, B1 | B1 `CONFIRMED`, the only reservation | as expected | CI run below |
+| 2 | Independent read: count blocking reservations overlapping `[18,19)` on R1; `GET /courts/R1/availability` | 1; `available: false` | 1; `false` | assertions passed |
+| 3 | `POST /reservations/B1/cancel` as A | 200, `CANCELLED` (`now < start`, owner) | 200, `CANCELLED` | |
+| 4 | Fresh-session read of B1 + overlap count | B1 `CANCELLED` (row kept); 0 blocking | `CANCELLED`; 0 | |
+| 5 | B: `POST /reservations` + `/confirm` for `[18,19)`, then overlap count | 201, 200, B2 `CONFIRMED`; exactly 1 blocking (BR-02) | 201, 200, `CONFIRMED`; 1 | |
+
+- **Final postcondition (independent persisted-state oracle):** B1 `CANCELLED`, B2 `CONFIRMED`, one blocking reservation on the interval.
+- **Verdict:** **PASS**. GitHub Actions run 46300237471 on `8ee64a2`, 2026-11-29 19:19–19:23 UTC, PostgreSQL 16.16: `500 passed` (the 498 of `v4.1.2` + these two).
+- **Not covered:** two concurrent cancels or a cancel racing a confirm (REQ-07, covered by DD-T9 and the persistence spike, not here); the waitlist offer after the cancel.
+
+### TC-C08-02 — a paid booking cancelled 1 h before start
+
+- **Test basis:** BR-03 @ v0.3 (`now < start` is the only time limit), ADR-010 (`REFUNDED_ON`). This is the observable limitation CR-01 addresses.
+- **Baseline:** above. Automated as `test_tc_c08_02_paid_cancel_one_hour_before_start_is_allowed_and_refunded` (name at `8ee64a2`).
+- **Preconditions:**
+  - Empty test DB, the mock payment gateway.
+  - B1 is A's `CONFIRMED` reservation on R1, starting `now + 1 h` (UTC, whole seconds), 1 h long.
+  - B1 has `price_total = 400` and has been paid online.
+- **Data:** inserted directly, because Create would apply the slot-shape and opening-hour rules (BR-04) to "now + 1 h", which depends on when the suite runs.
+
+| # | Action / input | Expected BEFORE execution | Actual AFTER execution | Evidence |
+|---|---|---|---|---|
+| 1 | Insert B1; `POST /reservations/B1/payments` as A | 201, one payment | 201 | CI run below |
+| 2 | Independent read | B1 `CONFIRMED`; payments = [`PAID`] | as expected | |
+| 3 | `POST /reservations/B1/cancel` as A, 1 h before start | 200 (BR-03 v0.3) | 200 | |
+| 4 | Fresh-session read | B1 `CANCELLED`; 0 blocking on the interval; payments = [`REFUND_PENDING`] | as expected | |
+
+- **Final postcondition:** a late cancel releases the court and owes the full refund.
+- **Verdict:** **PASS** against the v0.3 oracle, same CI run. On the before baseline a player can cancel a paid booking 1 h before start and get all the money back. That is exactly the limitation the venue reported, now reproduced, not assumed.
+- **Not covered:**
+  - the refund itself, i.e. the worker turning `REFUND_PENDING` into `REFUNDED` (covered by `test_payments_api.py`);
+  - cash payments, which are taken at the desk and not affected.
+
+### Decision status
+
+The Change Card proposes **ACCEPT option A**. Peer review by a team member is
+**PENDING** (PR #100), so the C08 DoD item "peer-reviewed decision" is open.
