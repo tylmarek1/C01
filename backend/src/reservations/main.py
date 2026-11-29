@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import OperationalError
 
 from reservations.api import (
     activity,
@@ -107,6 +108,25 @@ app.include_router(teams.router)
 app.include_router(ratings.router)
 app.include_router(challenges.router)
 app.include_router(activity.router)
+
+
+@app.exception_handler(OperationalError)
+async def database_unavailable(request: Request, exc: OperationalError) -> JSONResponse:
+    """The database could not be reached or dropped the connection: an
+    outage of a dependency, not a bug, so a 503 and one ERROR line naming the
+    operation and the driver's error (its text has host and port, never the
+    password), without a traceback. Found missing in C10 situation 3."""
+    reason = str(exc.orig).strip().splitlines()[0] if exc.orig else str(exc)
+    logger.error(
+        "Database unavailable on %s %s: %s: %s",
+        request.method,
+        request.url.path,
+        type(exc.orig or exc).__name__,
+        reason,
+    )
+    return JSONResponse(
+        status_code=503, content={"detail": "Service temporarily unavailable"}
+    )
 
 
 @app.exception_handler(Exception)

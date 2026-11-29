@@ -16,8 +16,17 @@ class Base(DeclarativeBase):
     pass
 
 
+# Seconds libpq waits to open a connection. Without it a request made while
+# the database is down can hang indefinitely and leave no log line at all
+# (found in C10, docs/operations-trials.md situation 3).
+CONNECT_TIMEOUT_SECONDS = 5
+
+
 def make_engine(url: str | None = None) -> Engine:
-    return create_engine(url or settings.database_url)
+    return create_engine(
+        url or settings.database_url,
+        connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
+    )
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:
