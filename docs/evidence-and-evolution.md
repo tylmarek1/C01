@@ -803,3 +803,30 @@ candidate is not READY:
 - the team's approval of spec v0.4 (§11).
 
 Changes HOLD → READY: the three items above done and recorded, then merge, then the `v4.2.0` tag.
+
+### Follow-up 2026-11-29 — clean checkout on a second machine (C09 step 5)
+
+**Who / where:** Marek Tyl, the author of the change (with Claude Code), on a
+Windows 11 PC where the project had never run before. Toolchain: Docker 28.3.2,
+uv 0.11.24 (Python 3.12 installed by uv), Node 22.16.0 / npm 10.9.2. The machine
+already runs another PostgreSQL on port 5432. Fresh `git clone` into an empty
+directory; only `README.md` was followed. This is **not** a run by a member other
+than the author, which C09 step 5 asks for; that one is still open.
+
+| # | Command (from README) | Result | Action |
+|---|---|---|---|
+| 1 | `git clone …; git checkout feat/c09-cancel-cutoff` (`86184cb`); `docker compose up -d --wait db` | **FAIL**: "Bind for 127.0.0.1:5432 failed: port is already allocated". The README's `cp .env.example .env` would not have helped either: the backend never loads `.env` (no dotenv; it reads only real environment variables) | `c5632bf`: compose port `${POSTGRES_PORT:-5432}`; README section "Port 5432 already taken" (`POSTGRES_PORT=55432`, `DATABASE_URL`); backend README says how `.env` is read (`uv run --env-file`) |
+| 2 | re-clone at `c5632bf`; `POSTGRES_PORT=55432 docker compose up -d --wait db`; `export DATABASE_URL=…:55432/…`; `cd backend && uv sync && uv run pytest -q` | **3 failed, 512 passed**: the three rules in `test_architecture.py` crashed with `UnicodeDecodeError: 'charmap' codec…`. `Path.read_text()` uses the locale encoding on Windows (cp1252), and a source file contains a Czech character. CI (Linux) and macOS default to UTF-8, so it never showed there | `9ae1d79`: `read_text(encoding="utf-8")` |
+| 3 | `git pull` (`9ae1d79`); `uv run pytest -q` | **PASS**: `515 passed` in 298 s, exit 0 (log kept outside the repo) | — |
+| 4 | `cd frontend && npm ci && npm run build && npm run lint` | **PASS**: 431 packages, build OK, lint exit 0 with only the known `only-export-components` warnings | — |
+
+Both obstacles were real defects of the "runs anywhere from the README" claim,
+not local fixes. Each was fixed in the repository and the run repeated, as C09
+step 5 requires.
+
+**Effect on the C09 decision:** the candidate moves to `9ae1d79` (the two fixes
+above, docs and test only, no behaviour change); CI re-runs on it in PR #102.
+The decision stays **HOLD** until a team member reviews #100/#102 and the team
+approves spec v0.4. After that it becomes **CONDITIONAL**: a clean checkout by a
+member other than the author is still missing, which is C09 step 5 in the
+strict sense.
