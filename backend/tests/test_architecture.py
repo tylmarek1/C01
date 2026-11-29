@@ -14,7 +14,7 @@ ALLOWED = {SRC / "push_delivery.py"}
 
 
 def _imported_modules(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text(), filename=str(path))
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     modules = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -91,7 +91,7 @@ def _is_reservation_status(node: ast.AST) -> bool:
 
 
 def _lifecycle_violations(path: Path, root: Path = SRC) -> list[str]:
-    tree = ast.parse(path.read_text(), filename=str(path))
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     found = []
     for node in ast.walk(tree):
         if (
