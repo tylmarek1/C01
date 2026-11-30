@@ -720,6 +720,117 @@ Another member restores the same state by running `git checkout 8ee64a2` and the
 The Change Card proposes **ACCEPT option A**. Peer review by a team member is
 **PENDING** (PR #100), so the C08 DoD item "peer-reviewed decision" is open.
 
+## C09 — CR-01 implemented: integration, CI and release candidate
+
+**Assignment:** `docs/course/C09.md`. **Date:** 2026-11-29. **Change:** C08 CR-01
+(cancellation cutoff), option A, decision proposed **ACCEPT** in
+`docs/intent-and-change.md` § "C08 / CR-01".
+
+### Step 0–1: decision taken over, delta
+
+**Before:** `8ee64a2` (= `v4.1.2` code + the C08 test cases); TC-C08-01/02 PASS
+on it (§ "C08 — Controlled Change evidence"). **After:** `d5ae3b7` on branch
+`feat/c09-cancel-cutoff`, PR #102.
+
+| Area | Changes | Stays the same |
+|---|---|---|
+| Rule | `rules.CANCEL_CUTOFF` = 2 h (A-07) | every other constant |
+| Lifecycle (C05 D7) | `check_cancellable(..., by_manager=False)`, new `Rejection.CANCEL_CUTOFF_PASSED` (409) | `transition()`, edges, guards (BR-09 unchanged) |
+| API | Cancel passes `manages_venue(...)` | endpoint, response shape, status codes (409 as before) |
+| Data / schema | N/A: nothing stored, Alembic head stays `0006_payment_notifications` | all rows; no migration, so no data rollback question |
+| Payments | N/A: no code change; a refused cancel leaves the payment `PAID` | refund after a permitted cancel |
+| Frontend | the card hides Cancel inside the cutoff, with a cs/en note; `CANCEL_CUTOFF_HOURS` in `lib/slots.ts` | the admin reservations tab (managers) |
+| Spec / DD | spec v0.4 (v0.3 frozen), D7 amendment, READMEs, CHANGELOG | — |
+
+### Step 3: review and tests
+
+**Code review by a team member:** **PENDING** (PR #102, checklist in the PR).
+The Change Card's peer review (PR #100) is pending too.
+
+Tests derived from the C08 acceptance conditions; expected written in the card
+before the code, actual from the CI run below:
+
+| Test | AC | Expected | Actual |
+|---|---|---|---|
+| VE-04.9 (unit) | AC-01, AC-03 | `start − 2 h − 1 s` allowed; `start − 2 h` → `CANCEL_CUTOFF_PASSED`, 409 | as expected |
+| VE-04.9 (API, real Postgres) | AC-01 | paid booking, cancel 2 h 10 min before start → 200, `CANCELLED`, nothing blocks, payment `REFUND_PENDING` | as expected |
+| VE-04.10 (API) | AC-02 | paid booking, owner cancels 1 h before → 409 naming the 2 h; still `CONFIRMED`, `PAID`, 1 blocking, no new audit event | as expected |
+| VE-04.11 (API) | AC-04 | the venue's manager cancels the same 1 h before → 200, `CANCELLED`, `REFUND_PENDING` | as expected |
+| VE-04.12 (API, ×2) | AC-05 | owner withdraws `PENDING` and `PENDING_APPROVAL` 1 h before → 200, `CANCELLED` | as expected |
+| TC-C08-02 (re-run, new oracle) | AC-02 | 1 h before → 409; `CONFIRMED`, 1 blocking, `PAID` | as expected; on `8ee64a2` the same steps gave 200 + refund |
+| TC-C08-01 (regression) | AC-06 | unchanged | PASS |
+| DD-T5 (×9 states × 2 callers) | AC-04 | the cutoff only for a player on `CONFIRMED` | as expected |
+| VE-04.1…04.8, all other suites | AC-06 | unchanged | PASS |
+
+Every API test reads the committed rows in a fresh session (state, overlap count,
+payment status), not the HTTP answer alone.
+
+### Step 4: automation (CI)
+
+GitHub Actions run **46300982046** on `d5ae3b7` (PR #102), 2026-11-29 ~19:27–19:32 UTC:
+- **backend:** `uv sync --locked` + `uv run pytest -q` against a PostgreSQL 16 service → exit 0, **515 passed** (500 before + 9 new DD-T5 cases + 6 new VE tests);
+- **frontend:** `npm ci && npm run build && npm run lint` → success.
+
+The command is the same on a laptop: root `README.md` § "Run". A green CI shows
+only that these checks ran and passed. It is not an approval to release.
+
+### Step 5: clean checkout by another member
+
+**NOT RUN.** It needs a team member other than the author to clone `d5ae3b7` into an
+empty directory, follow only `README.md`, and record OS, commands and result.
+This is also the open treatment of R-01 and of the CP1 action P3.
+
+### Step 6: release candidate identity
+
+| Item | Value |
+|---|---|
+| Commit | `d5ae3b7` (code); the docs-only evidence commit follows it |
+| Planned release | `v4.2.0`: backend 0.4.1 → 0.5.0, frontend 4.1.0 → 4.2.0, bumped together with the tag after the merge (`CHANGELOG.md` § Unreleased) |
+| Runtime | Python 3.12 (`uv`), Node 20 (CI), PostgreSQL 16 |
+| Locked dependencies | `backend/uv.lock` sha256 `09ae7d5e25d90046…`, `frontend/package-lock.json` sha256 `dd611064d365e766…` (both unchanged by this change) |
+| Schema | Alembic head `0006_payment_notifications`, unchanged |
+| Non-secret config | none new; `CANCEL_CUTOFF_HOURS` is a code constant |
+| Rollback | revert the merge. Nothing is migrated or stored differently, so there is no data to restore. Reservations cancelled by managers in the meantime stay cancelled, which is correct under both versions |
+| Known limitations | the boundary instant is checked at unit level (injected `now`); the API tests use ±margins of minutes, not a moved clock. The reminder fires at the same 2 h mark (A-07 note). No grandfathering (D-22) |
+
+### Step 7: decision
+
+**HOLD** (owner: Marek Tyl, 2026-11-29). The new and regression tests pass in a
+real integration run. The following are still missing, and without them the
+candidate is not READY:
+- a team member's review of the decision (#100) and of the diff (#102);
+- the clean checkout by another member;
+- the team's approval of spec v0.4 (§11).
+
+Changes HOLD → READY: the three items above done and recorded, then merge, then the `v4.2.0` tag.
+
+### Follow-up 2026-11-29 — clean checkout on a second machine (C09 step 5)
+
+**Who / where:** Marek Tyl, the author of the change (with Claude Code), on a
+Windows 11 PC where the project had never run before. Toolchain: Docker 28.3.2,
+uv 0.11.24 (Python 3.12 installed by uv), Node 22.16.0 / npm 10.9.2. The machine
+already runs another PostgreSQL on port 5432. Fresh `git clone` into an empty
+directory; only `README.md` was followed. This is **not** a run by a member other
+than the author, which C09 step 5 asks for; that one is still open.
+
+| # | Command (from README) | Result | Action |
+|---|---|---|---|
+| 1 | `git clone …; git checkout feat/c09-cancel-cutoff` (`86184cb`); `docker compose up -d --wait db` | **FAIL**: "Bind for 127.0.0.1:5432 failed: port is already allocated". The README's `cp .env.example .env` would not have helped either: the backend never loads `.env` (no dotenv; it reads only real environment variables) | `c5632bf`: compose port `${POSTGRES_PORT:-5432}`; README section "Port 5432 already taken" (`POSTGRES_PORT=55432`, `DATABASE_URL`); backend README says how `.env` is read (`uv run --env-file`) |
+| 2 | re-clone at `c5632bf`; `POSTGRES_PORT=55432 docker compose up -d --wait db`; `export DATABASE_URL=…:55432/…`; `cd backend && uv sync && uv run pytest -q` | **3 failed, 512 passed**: the three rules in `test_architecture.py` crashed with `UnicodeDecodeError: 'charmap' codec…`. `Path.read_text()` uses the locale encoding on Windows (cp1252), and a source file contains a Czech character. CI (Linux) and macOS default to UTF-8, so it never showed there | `9ae1d79`: `read_text(encoding="utf-8")` |
+| 3 | `git pull` (`9ae1d79`); `uv run pytest -q` | **PASS**: `515 passed` in 298 s, exit 0 (log kept outside the repo) | — |
+| 4 | `cd frontend && npm ci && npm run build && npm run lint` | **PASS**: 431 packages, build OK, lint exit 0 with only the known `only-export-components` warnings | — |
+
+Both obstacles were real defects of the "runs anywhere from the README" claim,
+not local fixes. Each was fixed in the repository and the run repeated, as C09
+step 5 requires.
+
+**Effect on the C09 decision:** the candidate moves to `9ae1d79` (the two fixes
+above, docs and test only, no behaviour change); CI re-runs on it in PR #102.
+The decision stays **HOLD** until a team member reviews #100/#102 and the team
+approves spec v0.4. After that it becomes **CONDITIONAL**: a clean checkout by a
+member other than the author is still missing, which is C09 step 5 in the
+strict sense.
+
 ## C10 — Operational situations and logs (executed)
 
 **Assignment:** `docs/course/C10.md`. **Protocol with outcomes written before the

@@ -27,6 +27,12 @@ HOLD_DURATION = timedelta(minutes=HOLD_MINUTES)
 APPROVAL_WINDOW_HOURS = 24
 APPROVAL_WINDOW = timedelta(hours=APPROVAL_WINDOW_HOURS)
 
+# A player can't cancel their CONFIRMED booking this close to its start (BR-03
+# item 4, C08 CR-01); a venue manager still can. No external source for 2 h:
+# assumption A-07 in docs/specification.md.
+CANCEL_CUTOFF_HOURS = 2
+CANCEL_CUTOFF = timedelta(hours=CANCEL_CUTOFF_HOURS)
+
 # How long before start_time a reminder notification fires (once).
 REMINDER_LEAD = timedelta(hours=2)
 

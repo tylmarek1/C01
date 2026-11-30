@@ -5,6 +5,8 @@ import type { BusySlot, CourtAvailability } from "@/types"
 // would reject, but the backend stays the only real enforcement (known pitfall #3).
 export const MIN_LEAD_MINUTES = 15
 export const MAX_ADVANCE_DAYS = 14
+// BR-03 item 4 (C08 CR-01): a player can't cancel a CONFIRMED booking this close to its start.
+export const CANCEL_CUTOFF_HOURS = 2
 const SLOT_STEP_MINUTES = 30
 // DEFAULT_CLOSING_HOUR is used only to skip a "today" that has no bookable start
 // left; availability is the real source.

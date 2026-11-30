@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from reservations import payments
+from reservations import payments, rules
 from reservations.models import (
     Reservation,
     ReservationEvent,
@@ -92,6 +92,7 @@ class Rejection(enum.StrEnum):
     APPROVAL_NOT_EXPIRED = "APPROVAL_NOT_EXPIRED"
     NOT_CANCELLABLE = "NOT_CANCELLABLE"
     ALREADY_STARTED = "ALREADY_STARTED"
+    CANCEL_CUTOFF_PASSED = "CANCEL_CUTOFF_PASSED"
 
 
 _MESSAGES: dict[Rejection, str] = {
@@ -106,6 +107,10 @@ _MESSAGES: dict[Rejection, str] = {
     Rejection.APPROVAL_NOT_EXPIRED: "This approval request has not expired yet",
     Rejection.ALREADY_STARTED: (
         "This reservation has already started and can no longer be cancelled"
+    ),
+    Rejection.CANCEL_CUTOFF_PASSED: (
+        f"A confirmed reservation can be cancelled until {rules.CANCEL_CUTOFF_HOURS} hours"
+        " before it starts — contact the venue to cancel it now"
     ),
 }
 
@@ -227,9 +232,18 @@ def check_transition(
             raise TransitionRejected(reason)
 
 
-def check_cancellable(reservation: Reservation, now: datetime | None = None) -> None:
+def check_cancellable(
+    reservation: Reservation,
+    now: datetime | None = None,
+    *,
+    by_manager: bool = False,
+) -> None:
     """BR-03 (state + time part): cancellable only while PENDING,
-    PENDING_APPROVAL or CONFIRMED and strictly before the start instant. Ownership is checked by the caller."""
+    PENDING_APPROVAL or CONFIRMED and strictly before the start instant; a
+    CONFIRMED booking cancelled by anyone but a manager of its venue also only
+    strictly before `start - CANCEL_CUTOFF` (item 4, C08 CR-01). Who the
+    caller is — owner or manager — is checked by the caller and passed in as
+    `by_manager`; the default is the stricter player rule."""
     now = now or datetime.now(timezone.utc)
     if reservation.status not in CANCELLABLE_STATUSES:
         raise TransitionRejected(
@@ -238,6 +252,12 @@ def check_cancellable(reservation: Reservation, now: datetime | None = None) -> 
         )
     if now >= reservation.start_time:
         raise TransitionRejected(Rejection.ALREADY_STARTED)
+    if (
+        not by_manager
+        and reservation.status == ReservationStatus.CONFIRMED
+        and now >= reservation.start_time - rules.CANCEL_CUTOFF
+    ):
+        raise TransitionRejected(Rejection.CANCEL_CUTOFF_PASSED)
 
 
 def transition(

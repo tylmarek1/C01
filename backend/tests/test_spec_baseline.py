@@ -795,6 +795,9 @@ def test_ve_04_3_started_or_fulfilling_reservations_cannot_be_cancelled(
 
 
 def test_ve_04_4_cancellation_boundary_is_strictly_before_start() -> None:
+    """Since spec v0.4 the `now < start` boundary is the whole time rule only
+    for a venue manager (and for PENDING / PENDING_APPROVAL); a player's
+    CONFIRMED booking also has the cutoff of BR-03 item 4 (VE-04.9)."""
     from reservations.lifecycle import check_cancellable
 
     start = datetime(2030, 1, 1, 18, 0, tzinfo=timezone.utc)
@@ -805,10 +808,10 @@ def test_ve_04_4_cancellation_boundary_is_strictly_before_start() -> None:
     )
 
     check_cancellable(
-        reservation, now=start - timedelta(microseconds=1)
+        reservation, now=start - timedelta(microseconds=1), by_manager=True
     )  # allowed: does not raise
     with pytest.raises(HTTPException) as exc_info:
-        check_cancellable(reservation, now=start)
+        check_cancellable(reservation, now=start, by_manager=True)
     assert exc_info.value.status_code == 409
 
 

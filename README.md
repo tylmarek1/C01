@@ -32,8 +32,9 @@ concurrent demand (see [Architecture & decisions](#architecture--decisions)).
 - See the price of a slot before booking (the venue's rates by weekday and
   time of day), and pay online or in cash at the desk. Online payments go
   through a test gateway for now. A released booking is refunded.
-- Recurring weekly bookings, rescheduling, and cancellation any time
-  before the slot starts.
+- Recurring weekly bookings, rescheduling, and cancellation before the
+  slot starts (a confirmed booking up to 2 hours before it; the venue can
+  still cancel later).
 - A waitlist that automatically offers a slot to the next person in line
   when it frees up.
 - Social features: invite guests, open a booking to other players and
@@ -130,7 +131,6 @@ deliberate gap rather than an oversight.
 docker compose up -d --wait db   # start PostgreSQL on localhost:5432 (from the repo root)
 
 cd backend
-cp .env.example .env             # optional: falls back to the same defaults
 uv sync                          # create .venv and install dependencies
 uv run pytest -v                 # run tests against the real database
 uv run python -m reservations.seed        # insert a few demo courts
@@ -140,6 +140,17 @@ curl localhost:8000/health       # -> {"status":"ok"}
 cd ../frontend
 npm install
 npm run dev                      # app at http://localhost:5173
+```
+
+**Port 5432 already taken** (another PostgreSQL on the machine): start the
+database on another port and point the backend at it. The backend reads only
+real environment variables; it does not load `backend/.env` by itself (use
+`uv run --env-file .env …` if you keep settings there).
+
+```bash
+POSTGRES_PORT=55432 docker compose up -d --wait db
+export DATABASE_URL=postgresql+psycopg://reservations:reservations@localhost:55432/reservations
+# PowerShell: $env:DATABASE_URL = "postgresql+psycopg://reservations:reservations@localhost:55432/reservations"
 ```
 
 Stop the database with `docker compose down` (add `-v` to wipe its data). See

@@ -12,7 +12,7 @@ domain model and team info.
 ## Run
 
 ```bash
-cp .env.example .env             # optional: the app falls back to the same defaults
+cp .env.example .env             # optional, and only read via `uv run --env-file .env …`: the app reads real environment variables, with the same defaults
 docker compose up -d --wait db   # from the repo root — starts PostgreSQL on localhost:5432
 uv sync                          # create .venv and install dependencies
 uv run python -m reservations.seed   # migrates the schema to head (adopting a pre-Alembic DB), then demo courts
@@ -61,7 +61,7 @@ run while the dev server is up.
 | `POST /reservations/{id}/confirm` | Bearer | `PENDING` → `CONFIRMED`; on a court with `requires_approval` → `PENDING_APPROVAL` instead (409 if the hold expired or the court was deactivated) |
 | `POST /reservations/{id}/approve` | Manager of the court's venue, or admin | `PENDING_APPROVAL` → `CONFIRMED` |
 | `POST /reservations/{id}/reject` | Manager of the court's venue, or admin | `PENDING_APPROVAL` → `REJECTED`, releases the slot |
-| `POST /reservations/{id}/cancel` | Bearer | `PENDING`/`PENDING_APPROVAL`/`CONFIRMED` → `CANCELLED`, only before the start time (409 otherwise) |
+| `POST /reservations/{id}/cancel` | Bearer | `PENDING`/`PENDING_APPROVAL`/`CONFIRMED` → `CANCELLED`, only before the start time; a player's `CONFIRMED` booking only until 2 h before it (BR-03 item 4; a venue manager is exempt). 409 otherwise |
 
 That's the core reservation lifecycle. The API has grown well past it:
 check-in, reschedule, guests/cost-split, join requests and

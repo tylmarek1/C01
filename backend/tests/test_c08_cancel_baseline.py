@@ -1,6 +1,8 @@
 """C08 TC-C08-01 / TC-C08-02: the *before* behaviour of Cancel (OP-04,
 BR-03 in specification v0.3) that the C08 change request CR-01 (cancellation
-cutoff, `docs/intent-and-change.md` § "C08 / CR-01") starts from.
+cutoff, `docs/intent-and-change.md` § "C08 / CR-01") starts from. C09
+implemented CR-01: TC-C08-01 is unchanged (a regression check), TC-C08-02
+now carries the AC-02 oracle (see its docstring).
 
 Each oracle comes from the accepted rule, not from what the code returns:
 BR-03 v0.3 allows a cancel while `now < start`, by the owner or a venue
@@ -122,9 +124,13 @@ def test_tc_c08_01_cancel_well_before_start_frees_the_slot_for_another_player(
     assert blocking_overlaps(session_factory, court_id, start, end) == 1
 
 
-def test_tc_c08_02_paid_cancel_one_hour_before_start_is_allowed_and_refunded(
+def test_tc_c08_02_paid_cancel_one_hour_before_start_is_refused(
     session_factory: sessionmaker,
 ) -> None:
+    """C09 re-run with the AC-02 oracle (spec v0.4, BR-03 item 4). On the
+    before baseline (`v4.1.2`) the same steps ended CANCELLED with a full
+    refund, which was the limitation CR-01 removes: that result is recorded
+    in `docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"."""
     client = TestClient(app)
     # 1. Prepare: A's CONFIRMED B1 starting in 1 h, priced 400 and paid online.
     #    Inserted directly: Create would apply the slot-shape and opening-hour
@@ -148,11 +154,11 @@ def test_tc_c08_02_paid_cancel_one_hour_before_start_is_allowed_and_refunded(
     assert status_of(session_factory, b1) == ReservationStatus.CONFIRMED
     assert payment_statuses(session_factory, b1) == [PaymentStatus.PAID]
 
-    # 3. A cancels 1 h before start. BR-03 v0.3: `now < start` is the only time limit.
+    # 3. A cancels 1 h before start: inside the 2 h cutoff (BR-03 item 4).
     response = cancel(client, a_token, b1)
-    assert response.status_code == 200
+    assert response.status_code == 409
 
-    # 4. Committed state: CANCELLED, the slot is free, the whole payment is owed back.
-    assert status_of(session_factory, b1) == ReservationStatus.CANCELLED
-    assert blocking_overlaps(session_factory, court_id, start, end) == 0
-    assert payment_statuses(session_factory, b1) == [PaymentStatus.REFUND_PENDING]
+    # 4. Committed state unchanged: CONFIRMED, the slot still blocked, still PAID.
+    assert status_of(session_factory, b1) == ReservationStatus.CONFIRMED
+    assert blocking_overlaps(session_factory, court_id, start, end) == 1
+    assert payment_statuses(session_factory, b1) == [PaymentStatus.PAID]

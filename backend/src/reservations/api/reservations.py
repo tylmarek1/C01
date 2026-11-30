@@ -603,7 +603,11 @@ def cancel_reservation(
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
     reservation = _get_owned_reservation(db, current_user, reservation_id, lock=True)
-    check_cancellable(reservation)
+    # BR-03 item 4: the cancellation cutoff binds the player, not the venue.
+    check_cancellable(
+        reservation,
+        by_manager=manages_venue(db, current_user, reservation.court.venue_id),
+    )
     court_id, start_time, end_time = (
         reservation.court_id,
         reservation.start_time,
