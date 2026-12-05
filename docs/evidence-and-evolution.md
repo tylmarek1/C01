@@ -1042,11 +1042,31 @@ runs cited in this file are kept in `docs/logs/ci-runs-summary.md`.
   `test_audit_log_api.py::test_a_status_change_outside_a_request_is_audited_without_an_actor`
   found **0** audit rows where it expects 2.
 - The next two commits changed only `docker-compose.yml`, READMEs and
-  `test_architecture.py`, and every later run passed.
-- *Reproduction attempt.* The test file was run 25 times locally: **25 × 7 passed**. Not
-  reproduced; cause unknown.
-- *Classification.* An **open issue** (it happened), not a fixed defect. Trigger: if it fails
-  again, keep the database state and investigate before re-running.
+  `test_architecture.py`, and every later run passed. The test file run 25 times locally:
+  **25 × 7 passed**.
+- *It happened again* on this release's PR #108, first push (run 47525017906:
+  `1 failed, 521 passed`, the same test, the same 0 rows). That met the trigger written above
+  ("if it fails again, investigate"), so it was investigated instead of re-run.
+
+**Defect: the audit listener was sometimes not installed (found and fixed).**
+- *Cause.* `audit.install(factory)` skipped factories for which
+  `event.contains(factory, "after_flush", …)` was true. SQLAlchemy keys that registry by
+  `id(factory)`. The test fixture creates a new `sessionmaker` for every test. When the previous
+  one is freed, the next one can get the same `id`, while the previous one's Session subclass
+  (a reference cycle) still waits for the cyclic garbage collector. `contains()` then answered
+  "already installed" for a factory that had **no** listener, so that test's changes were not
+  audited at all.
+- *Reproduction.* With cyclic GC paused, a new factory reusing a freed factory's `id` had no
+  `after_flush` listener. That is now the regression test
+  `test_every_new_session_factory_gets_the_audit_listener`: **failed** without the fix,
+  **passed** with it.
+- *Fix.* `install()` marks the factory itself (`_audit_installed`) instead of asking the
+  registry.
+- *Production impact.* None found. The API creates its session factory once, at import, so the
+  `id` can't be reused while the app runs. It affected only code that creates several factories:
+  the tests, and in principle a script built on `make_session_factory`.
+- *What this shows.* The single red run was a real defect, not chance. Re-running until green
+  would have hidden it.
 
 ### Risk register at `v4.2.2` (2026-12-05) — the one current register
 
@@ -1057,7 +1077,7 @@ ratings and history stay as written.
 | Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Actual residual | Owner, next step |
 |---|---|---|---|---|---|---|
 | R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | One of three members has run the clean checkout: Marek Tyl on a second machine, 2026-11-29 (§ "Follow-up 2026-11-29 — clean checkout"). Josef Glogar and Adam Mikoláš have not. Commit share still uneven: `git shortlog -sn --no-merges` = 101 of 137 by Adam Vrána | **NOT VERIFIED, HIGH (6)**. The treatment is overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.2` and records the result before the `final-submission` tag. The same run closes C09 step 5 and action P3 |
-| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02; 37 of 38 runs green, the red one investigated above | **LOW (2)** | Adam Vrána. Trigger: any red run is recorded here, not re-run silently |
+| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02. The only red runs (2) were traced to a real defect and fixed above | **LOW (2)** | Adam Vrána. Trigger: any red run is recorded here, not re-run silently |
 | R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | Summer-clock run (2026-11-02); the two-clock defect found and fixed above, with regression tests; full suite 520/520 on a machine whose database clock drifts | **LOW (2)** | Adam Vrána. Trigger: a failing test with an empty diff; the DST change 2027-03-28 |
 | R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site since `v4.1.2`: 13 `transition(` calls in `backend/src` then and now. DD-T9 keeps the race test | **MEDIUM (3)**, accepted | Adam Vrána. Trigger: a diff adds a call site |
 | R-05 spec ↔ code precondition gaps | Scope / Requirements | MEDIUM (4) | MITIGATE | OP-01…06 sweep (2026-11-02); CR-01 added VE-04.9…04.12 with the spec change (C09) | **LOW (2)** | Marek Tyl. Trigger: a VE test that covers one court kind only |
@@ -1070,7 +1090,7 @@ ratings and history stay as written.
 - I-1: the peer review of the CR-01 Change Card is PENDING (PR #100; `docs/intent-and-change.md` § "C08 / CR-01").
 - I-2: Josef Glogar's and Adam Mikoláš's approval of spec v0.4 is verbal only.
 - I-3: no clean checkout by a member other than the author (C09 step 5); this is R-01's treatment.
-- I-4: the single unexplained CI failure (run 46301567301, above).
+- I-4: *closed in `v4.2.2`*: the intermittent CI failure (runs 46301567301, 47525017906) was the audit-listener defect above.
 - I-5: `/health` does not check the database (C10, accepted).
 
 ### Follow-up 2026-12-05 (2) — further corrections to earlier entries

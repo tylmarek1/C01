@@ -154,5 +154,13 @@ def _record_changes(session: Session, _flush_context: Any) -> None:
 
 
 def install(factory: sessionmaker) -> None:
-    if not event.contains(factory, "after_flush", _record_changes):
-        event.listen(factory, "after_flush", _record_changes)
+    # A flag on the factory itself, not event.contains(factory, ...): SQLAlchemy
+    # keys that registry by id(factory). A freed factory's id can be reused by
+    # the next one while the old Session class still awaits garbage collection,
+    # and contains() then answered "already installed" for a factory that had
+    # no listener, so its changes were never audited. Seen as a rare CI failure
+    # of test_a_status_change_outside_a_request_is_audited_without_an_actor.
+    if getattr(factory, "_audit_installed", False):
+        return
+    event.listen(factory, "after_flush", _record_changes)
+    factory._audit_installed = True  # type: ignore[attr-defined]

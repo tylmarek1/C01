@@ -23,6 +23,12 @@ stays `0007`. The release the final submission is built on.
   with PostgreSQL in a Docker VM on Windows) delayed new pushes by one
   dispatcher cycle and left a just-read message counted as unread.
   Regression tests: `backend/tests/test_one_clock.py`.
+- **Audit listener sometimes missing on a new session factory:** the
+  "already installed?" check asked SQLAlchemy's registry, which is keyed by
+  `id(factory)`, so a factory reusing a freed one's id got no audit listener.
+  This was the cause of the rare CI failure of
+  `test_a_status_change_outside_a_request_is_audited_without_an_actor`. The
+  API's single factory was not affected.
 
 ### Added
 
