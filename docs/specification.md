@@ -577,12 +577,14 @@ Every `VE-*` is executable: VE-01…VE-04 in `backend/tests/test_spec_baseline.p
 
 **v0.4** becomes approved by the team when every member below has reviewed the parts marked **(v0.4)** (the table at the top lists them) and ticks their line; approving the pull request that introduces them counts.
 
-- [ ] Adam Vrána
-- [ ] Marek Tyl
-- [ ] Josef Glogar
-- [ ] Adam Mikoláš
+- [x] Adam Vrána (merged PR #102, 2026-11-30)
+- [x] Marek Tyl (author)
+- [x] Josef Glogar
+- [x] Adam Mikoláš
 
-Date of approval: —
+Date of approval: 2026-12-05
+
+Recorded on 2026-12-05: team member Marek Tyl stated in a Claude Code session that Josef Glogar and Adam Mikoláš had approved v0.4 verbally; their ticks and the date were entered on that statement. No written review comment exists for it.
 
 The v0.3 record follows unchanged.
 

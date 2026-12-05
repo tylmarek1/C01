@@ -859,3 +859,37 @@ Every request carried `X-Request-ID: c10-…`. State was checked in PostgreSQL
 - *Not worth logging separately:* successes and business rejections. Their state is in the DB and in the audit history.
 - *What the logs did establish:* when the database failed and which component noticed (worker), and after the fix also which user request failed and how.
 - *What the logs did not establish:* whether the failed request wrote anything. The log showed the request's absence, not a state. That needed the `psql` readback. Whether data survived the restart also needed the database, not the log.
+
+### Follow-up 2026-11-30 — review, merge and release `v4.2.0` (C09 step 7)
+
+**Review and integration.** Each PR was merged by a team member other than the
+author (Marek Tyl):
+- PR #103 (C10 + the database-outage fix): Adam Mikoláš (`M1ko20`), 2026-11-29 20:49 UTC;
+- PR #100 (the C08 Change Card): Josef Glogar (`Pepanoss`), 2026-11-30 07:17 UTC;
+- PR #102 (the CR-01 implementation, spec v0.4): Adam Vrána (`adam-vrana`), 2026-11-30 09:04 UTC.
+
+None of the three left review comments or a formal "Approve". So the evidence of
+peer review is a non-author's merge after a green CI, not a recorded challenge
+of the card's assumptions (2 h, no grandfathering, `CONFIRMED` only). We say so
+rather than call it a review.
+
+**Spec v0.4 approval (§11):** ticked for Adam Vrána (he merged #102, which
+introduces v0.4) and for Marek Tyl (author). Josef Glogar and Adam Mikoláš
+approved it verbally; recorded on 2026-12-05 on Marek Tyl's statement, so
+there is no written trace of their review.
+
+**Release.** `main` at the merge of #102 (`2d1dcab`) plus the version bump in this
+release commit: backend 0.5.0, frontend 4.2.0, `CHANGELOG.md` § [4.2.0], tag
+`v4.2.0`. The release commit and the tag were made on 2026-12-05. Release identity:
+- dependencies locked in `backend/uv.lock` and `frontend/package-lock.json`;
+- Alembic head `0006_payment_notifications`;
+- no new configuration besides the optional `POSTGRES_PORT`.
+
+**Decision: CONDITIONAL** (owner: Marek Tyl). The accepted change and its
+regression run green in CI and on a second machine (Windows, clean clone,
+515 passed). Conditions that remain:
+- a clean checkout by a member other than the author: NOT RUN;
+- no recorded review comments.
+
+None of these blocks running or demonstrating the release. They limit how
+strongly "independently verified" can be claimed.

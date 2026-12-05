@@ -9,9 +9,24 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
-Planned as release 4.2.0 (backend 0.4.1 -> 0.5.0, frontend 4.1.0 -> 4.2.0):
-a behaviour change, so a minor version. The versions are bumped and the tag
-is cut when the change is merged (C09 release step).
+## [4.2.0] - 2026-12-05
+
+Backend 0.4.1 -> 0.5.0, frontend 4.1.0 -> 4.2.0: a behaviour change
+(C08 CR-01), so a minor version. This is the C09 release; PRs #100, #102 and
+#103 were merged by team members other than the author.
+
+### Fixed
+
+- **Database outage (found in C10):** with PostgreSQL down, a request hung
+  until the client gave up and left no log line. The engine now has a 5 s
+  connect timeout, and the API answers 503 "Service temporarily unavailable"
+  with one ERROR log line naming the operation and the driver error.
+- **Windows (found by the C09 clean checkout):** the architecture tests read
+  source files in the locale encoding and crashed on cp1252; they now read
+  UTF-8.
+- **README:** the database port is configurable (`POSTGRES_PORT`), and the
+  README says that the backend reads real environment variables, not
+  `backend/.env` on its own.
 
 ### Changed
 
