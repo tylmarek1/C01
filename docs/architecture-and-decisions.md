@@ -1302,3 +1302,26 @@ the gap in code too, but it moves an Approval Workflow responsibility (C03 G2,
 C05 D) into the Lifecycle. Evidence: `docs/evidence-and-evolution.md`
 § "Follow-up 2026-12-05 — R-07 treated"; tests
 `backend/tests/test_r07_approval_deadline.py`.
+
+### Amendment (2026-12-05): `check_cancellable` has a second caller, Reschedule (C08 CR-01a)
+
+The table D row D7 said "Called by the Cancel operation". Since `v4.2.3` it is also called by
+Reschedule (`api/reservations.py` `reschedule_reservation`), for the slot being left: moving a
+booking gives that slot up, as a cancel does. The contract does not change:
+- same parameters (`reservation`, `now`, `by_manager`);
+- same `Rejection` reasons;
+- still a read-only check and not a guard on any edge, because a reschedule keeps the status
+  (`CONFIRMED` stays `CONFIRMED`) and does not go through `transition()`.
+
+Only the message is the caller's own: the API maps the reason to "can no longer be moved"
+instead of "cancelled".
+
+*Why the specification stays v0.4.* Reschedule is outside the specification baseline (§9). The
+rule applied is BR-03 item 4 as written, the cancellation cutoff for the reservation being
+given up. So this needs no spec change and no new VE id. The tests are named CR-01a.
+
+*Alternative rejected:* a separate reschedule rule in `rules.py`. It would duplicate the cutoff
+and could drift from it, which is the gap CR-01a closed.
+
+*Evidence:* `backend/tests/test_reschedule_cutoff.py` (CR-01a-1…3); Change Card amendment in
+`docs/intent-and-change.md`; `docs/evidence-and-evolution.md` § "Follow-up 2026-12-05 (3)".

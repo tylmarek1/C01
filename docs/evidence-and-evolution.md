@@ -1070,6 +1070,8 @@ runs cited in this file are kept in `docs/logs/ci-runs-summary.md`.
 
 ### Risk register at `v4.2.2` (2026-12-05) — the one current register
 
+*Superseded the same day by § "Risk register at `v4.2.3`" at the end of this file. This table is kept as history.*
+
 Same scale (B3/B4) and rule as above: an actual residual only where the treatment was carried out
 and checked. This table replaces the residual columns of the earlier registers. Their initial
 ratings and history stay as written.
@@ -1232,3 +1234,58 @@ Patch on top of `v4.2.2`: CR-01a (§ "Follow-up 2026-12-05 (3)"), plus the corre
 tree = `35848d7` + the release-record commit). Backend **526 passed**, frontend build + lint green.
 The `main` run 47529231765 was green too. Both are in `docs/logs/ci-runs-summary.md`. PR #109 was
 merged by its author (Marek Tyl) with no review, like #108.
+
+### Risk register at `v4.2.3` (2026-12-05) — the one current register
+
+This table replaces the `v4.2.2` register and the register changes in § "Follow-up 2026-12-05
+(3)". Earlier tables stay as written, as history. Same scale (B3/B4) and rule: an actual residual
+is given only where the treatment was carried out and checked.
+
+Top three by actual residual:
+- R-01 and R-09, both HIGH (6), NOT VERIFIED;
+- R-05, MEDIUM (4).
+
+| Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Actual residual | Owner, next step |
+|---|---|---|---|---|---|---|
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Planned treatment (2026-11-02): a clean run **and** a dry run by every member. The dry run was dropped with the oral defence (§ "Follow-up 2026-12-05 (3)"); what remains is the clean run. One of three other-than-author runs done: Marek Tyl on a second machine, 2026-11-29. Josef Glogar and Adam Mikoláš have not. Commit share (`git shortlog -sn --no-merges v4.2.3`): Adam Vrána 101 of 142, Marek Tyl 32 (two identities), Adam Mikoláš 9, Josef Glogar 0 | **NOT VERIFIED, HIGH (6)**. Overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.3` and records the result before the `final-submission` tag. The same run closes C09 step 5 and action P3 |
+| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02. The only red runs (2) were traced to a real defect and fixed above | **LOW (2)** | Adam Vrána. Trigger: any red run is recorded here, not re-run silently |
+| R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | Summer-clock run (2026-11-02); the two-clock defect found and fixed above, with regression tests; full suite 526/526 on `v4.2.3` code on a machine whose database clock drifts | **LOW (2)** | Adam Vrána. Trigger: a failing test with an empty diff; the DST change 2027-03-28 |
+| R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site since `v4.1.2`: 12 `transition(` calls in `backend/src` plus one docstring line, then and now (CR-01a added a `check_cancellable` call, which reads and does not write). DD-T9 keeps the race test | **MEDIUM (3)**, accepted | Adam Vrána. Trigger: a diff adds a call site |
+| R-05 spec ↔ code gaps (preconditions, other doors) | Scope / Requirements | MEDIUM (4) | MITIGATE | OP-01…06 sweep (2026-11-02); CR-01 added VE-04.9…04.12 (C09). The risk occurred once more: CR-01a, reschedule bypassed the cutoff, fixed in `v4.2.3`. The paths that free a slot were then listed and checked (§ "Follow-up 2026-12-05 (3)") | **MEDIUM (4)** until someone other than the author has reviewed that list | Marek Tyl. Trigger: a new endpoint that moves, frees or ends a reservation; a VE test that covers one court kind only |
+| R-06 push service during a demo | External dependency | LOW (2) | ACCEPT | In-app inbox as contingency | **LOW (2)**, accepted | Adam Vrána |
+| R-07 approval request without a deadline | Technical / Quality | MEDIUM (3) | MITIGATE | Check constraint + migration `0007` + 4 tests (`v4.2.1`, § "Follow-up 2026-12-05 — R-07 treated") | **LOW (1)** | Josef Glogar. Trigger: an `IntegrityError` naming `reservation_pending_approval_has_deadline` |
+| R-08 late push behind `SKIP LOCKED` | Release / Operation | LOW (2) | ACCEPT | ADR-005 design; one worker process | **LOW (2)**, accepted | Adam Mikoláš. Trigger: a second worker process |
+| **R-09** C12 cannot be run in time | External dependency / Schedule | **HIGH (6)**: L=2 (no participant outside the team booked on 2026-12-05), I=3 (C12 is part of the graded final submission) | MITIGATE | Protocol, data kit and readback ready and piloted end to end with an AI agent on 2026-12-05 (`docs/validation-plan.md`, `docs/c12/`). A session needs one member and one participant for about 25 minutes | **NOT VERIFIED, HIGH (6)** until a session is recorded | Marek Tyl. Contingency: if no session happens, C12 is reported as NOT RUN with the pilot as the only evidence; the pilot is not presented as validation |
+
+**Open issues (they already happened; not risks):**
+- I-1: the peer review is PENDING for the CR-01 Change Card (PR #100) and its amendment CR-01a
+  (PR #109). No PR from #100 on has a formal GitHub review.
+- I-2: Josef Glogar's and Adam Mikoláš's approval of spec v0.4 is verbal only.
+- I-3: no clean checkout by a member other than the author (C09 step 5); this is R-01's
+  treatment.
+- I-4: closed in `v4.2.2` (the audit-listener defect).
+- I-5: `/health` does not check the database (C10, accepted).
+- I-6: the contributions are uneven. Josef Glogar has no commit of his own in the repository, and
+  his work (reviews, approvals, the C06 assessment of another team) is outside git. This is
+  recorded, not treated: it cannot be changed after the fact.
+
+### Follow-up 2026-12-05 (4) — after the `v4.2.3` review (documentation only)
+
+A third read-only review of `v4.2.3` found no defect in the code. It confirmed that CR-01a is
+complete: it found no other player path that frees a `CONFIRMED` slot. It found the following
+documentation inconsistencies, now corrected on `main` (no code change, so no new release):
+- One register: § "Risk register at `v4.2.3`" above consolidates the `v4.2.2` table and the
+  changes from Follow-up (3). Every pointer now names it.
+- DD: § "Amendment (2026-12-05): `check_cancellable` has a second caller" in
+  `docs/architecture-and-decisions.md` (D7 said "Called by the Cancel operation").
+- Status report:
+  - Slide 04 showed R-03 (actual LOW) among the top three. It now shows R-05, actual MEDIUM (4).
+    The top three by actual residual are R-01, R-09 and R-05.
+  - On slide 03, "Verification gap closure" was planned for Josef Glogar by 14.11. It was done
+    by Adam Vrána (2.11.) and Marek Tyl (5.12.), so it is now AMBER, not GREEN.
+  - Slide 05 P2 targets `v4.2.3`.
+- Part A:
+  - the exception is `TransitionRejected`, not `TransitionError`;
+  - step 4 was re-run on `v4.2.3` code: 143 passed (`docs/logs/cp1-confirm-thread-v4.2.3.txt`).
+- `SUBMISSION.md` and `docs/project-state.md` lead with the `v4.2.3` tag run (526 passed). The C02
+  test counts 43/38 are dated to when C02 closed; both files have 48 tests at `v4.2.3`.

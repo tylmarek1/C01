@@ -34,7 +34,7 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C03 | **DONE** (assignment: `docs/course/C03.md`). Part A + B–L in `docs/architecture-and-decisions.md` (§ "C03 Part A", § "C03 — Architecture", ADR-005); evidence (M) in `docs/evidence-and-evolution.md` § "C03 — Architecture Evidence". Commit/tag: implementation merged to `main` in PR #71 (`da3158d`), tag `c03-architecture`. Follow-up 2026-10-08 (PR #76): waitlist accept, the one path that bypassed the Lifecycle, now goes through it (amendment at the end of `docs/architecture-and-decisions.md`). No C03 item open |
 | C04 | **Does not exist**: C03 took its place in the course (stated by the team, 2026-10-12) |
 | C06 | **DONE** (assignment: `docs/course/C06.md`). Assessed by HAH on `v4.1.0`; owner disposition (F1, F2 accepted and fixed, F3 rejected candidate) in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment"; fixes in tag `v4.1.1` |
-| C07–C08 | **DONE, refreshed for the final submission** (assignment: `docs/course/C07-C08.md`). Presented 2026-11-01 on `v4.1.0` from files outside the repo (kept unchanged in `docs/cp1-presented-2026-11-01/`; what they got wrong: `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29"). CP1 is graded from the final submission (no defence), so A and C were rebuilt on `v4.2.2` in `docs/cp1-final-2026-12/` (the code change of `v4.2.3`, CR-01a, is recorded in the register and the Change Card) (A written, five steps; C the six-slide template). B: the one current register R-01…R-09 + open issues, § "Risk register at `v4.2.2`" |
+| C07–C08 | **DONE, refreshed for the final submission** (assignment: `docs/course/C07-C08.md`). Presented 2026-11-01 on `v4.1.0` from files outside the repo (kept unchanged in `docs/cp1-presented-2026-11-01/`; what they got wrong: `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29"). CP1 is graded from the final submission (no defence), so A and C were rebuilt on `v4.2.3` in `docs/cp1-final-2026-12/` (A written, five steps; C the six-slide template). B: the one current register R-01…R-09 + open issues, § "Risk register at `v4.2.3`" |
 | C08 | **DONE except the peer review, which is PENDING** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card `docs/intent-and-change.md` § "C08 / CR-01" (ACCEPT A); TC-C08-01/02 PASS on the before baseline (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). PR #100 merged by Josef Glogar (non-author) 2026-11-30, without review comments; the Change Card's peer review (C08 DoD) is still PENDING |
 | C09 | **DONE, release decision CONDITIONAL** (assignment: `docs/course/C09.md`): CR-01 in PR #102 (merged by Adam Vrána), release `v4.2.0`. CI green; clean clone on a second machine (Windows) found and fixed two portability defects, then 515 passed. Spec v0.4 approved by all four (2026-12-05). Open: a clean checkout by a member other than the author. Record: `docs/evidence-and-evolution.md` § "C09" and its follow-ups |
 | C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gap: `/health` does not check the database (accepted). The graceful-shutdown log, NOT VERIFIED on 2026-11-29, was run on 2026-12-05 with the app now logging its worker start/stop (`docs/logs/c10-restart-windows-2026-12-05.log`, evidence § "Follow-up 2026-12-05 (2)") |
@@ -64,7 +64,7 @@ is tracked here, not duplicated in the product README.)
 1–11):** complete. Evidence: `docs/specification-v0.1.md` §1–10 (all four operations fully
 specified, §6 requirement acceptance review, §7 consistency review, §5
 use-case/state/activity diagrams); `backend/tests/test_spec_baseline.py`
-(43 tests, all VE-01…VE-04); `docs/evidence-and-evolution.md`'s "Evidence
+(43 tests when C02 was closed, all VE-01…VE-04; 48 at `v4.2.3` after the C06 and C08 additions); `docs/evidence-and-evolution.md`'s "Evidence
 C02" section (success + negative/boundary run of all four operations,
 commit `76c99ba`).
 
@@ -73,7 +73,7 @@ complete. Evidence: `docs/change-c02-impact.md` (impact analysis, written
 *before* the spec edit — item 10 — with affected/unaffected parts
 explicit — item 11); `docs/specification.md` §4 OP-05/OP-06 (fully
 specified — item 12), §5.1/§5.2 (updated diagrams — item 13);
-`backend/tests/test_approval_api.py` (38 tests, VE-05…VE-08 — 37 from the
+`backend/tests/test_approval_api.py` (38 tests when C02 was closed, 48 at `v4.2.3`; VE-05…VE-08 — 37 from the
 v0.2 change plus VE-06.2, added in this repository's own governance pass
 to close a spec↔test gap);
 `docs/evidence-and-evolution.md`'s "Evidence C02" section (live run,
@@ -104,7 +104,7 @@ v0.2") now holds formally, not just behaviourally.
 - **Risks still open:** presented action P3
   (reproducible build, Josef Glogar) has no evidence; and the
   risk treatment that is still NOT VERIFIED (`docs/evidence-and-evolution.md`
-  § "Risk register at `v4.2.2`": R-01, overdue since 2026-11-16, and R-09, C12 without a participant). They are open until a team member
+  § "Risk register at `v4.2.3`": R-01, overdue since 2026-11-16, and R-09, C12 without a participant). They are open until a team member
   does them. A session must not mark them done.
 - R-07 (deadline guard for `PENDING_APPROVAL`) was treated on 2026-12-05: check
   constraint + migration 0007 + tests, residual LOW (1)
@@ -142,7 +142,7 @@ where, so a session doesn't have to search for them.
   PostgreSQL 16 runs in CI on every PR, push to `main` and tag
   (`.github/workflows/ci.yml`; summaries kept in `docs/logs/ci-runs-summary.md`). The count and
   the run ids for the tag are in `docs/evidence-and-evolution.md` § "Release `v4.2.3`".
-  `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
+  `v4.2.3`: **526 passed** (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
   runs in the same CI. Lint shows only the known `only-export-components` warnings.
 - Locally on Windows (Docker PostgreSQL on port 55432): `docs/logs/pytest-local-windows-2026-12-05.txt`.
 - History of the counts, each true only for its tag and date:
@@ -161,7 +161,7 @@ where, so a session doesn't have to search for them.
 points to it. Newest sections:
 - "Follow-up 2026-12-05 (2)": one clock per comparison, the audit-listener defect, the C10
   restart, CI history;
-- "Risk register at `v4.2.2`": R-01…R-09 + open issues;
+- "Risk register at `v4.2.3`": R-01…R-09 + open issues;
 - "Release `v4.2.2`" and "Release `v4.2.3`".
 
 Earlier sections cover C01 … C10 in course order. The C08 Change Card and its amendment

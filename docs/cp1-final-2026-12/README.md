@@ -10,8 +10,8 @@ CP1 defence actually showed".
 
 | Part | File | Note |
 |---|---|---|
-| A Technical Design Review | `A-technical-design-review.md` | The five steps of `docs/course/C07-C08.md` § A as one written line (Confirm Reservation + BR-02), each with its evidence locator; the step 4 run is in `docs/logs/cp1-confirm-thread-2026-12-05.txt` |
-| B Risk Assessment | `docs/evidence-and-evolution.md` § "Risk register at `v4.2.2` (2026-12-05) — the one current register" with the changes in § "Follow-up 2026-12-05 (3)" (R-05, R-01) | R-01…R-09 + open issues. Not copied here, so that only one register exists |
+| A Technical Design Review | `A-technical-design-review.md` | The five steps of `docs/course/C07-C08.md` § A as one written line (Confirm Reservation + BR-02), each with its evidence locator; the step 4 run on `v4.2.3` is in `docs/logs/cp1-confirm-thread-v4.2.3.txt` |
+| B Risk Assessment | `docs/evidence-and-evolution.md` § "Risk register at `v4.2.3` (2026-12-05) — the one current register" | R-01…R-09 + open issues. Not copied here, so that only one register exists |
 | C Six-slide Status Report | `C-status-report.pptx` | The team's filled course template (`SWI_C08_Project_Status_NEW_CLEAN.pptx`) with the same layout; every text updated to `v4.2.3`, report date 2026-12-05 |
 
 The owners of actions P1–P4 on slide 05 are the team's proposal on 2026-12-05. There is no
