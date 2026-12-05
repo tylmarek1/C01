@@ -15,8 +15,7 @@ update this file, the next session will start from a wrong premise.
 
 ## Current phase
 
-**C01–C06: all DONE. C07–C08: in progress** (assignment `docs/course/C07-C08.md`; C08–C11 assignments are in `docs/course/` too, none started yet;
-CP1 defence (A + C) was held on the exercise after C07 but not graded: CP1 is graded at the end of the semester). **C01: DONE.** **C02: DONE**: the team
+**C01–C11: DONE (C07–C08 graded with the final submission). C12: prepared, NOT RUN. Final submission: in preparation** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
 approved specification baselines v0.1, v0.2 and v0.3 on 2026-10-12, which
 was the last open gate. **C03: DONE**: Part A
 (AS-IS trace) and B–M (drivers → ADR-005 → TO-BE views → outbox implementation
@@ -41,7 +40,7 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gaps: `/health` does not check the database; a graceful-shutdown log line NOT VERIFIED (the Windows run could only hard-kill) |
 | C11 | **DONE** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D (merged PR #101) |
 | C12 | **NOT RUN** (assignment: `docs/course/C12.md`): the method choice and protocol amendments are written before execution in `docs/validation-plan.md` § "C12". A pilot run of the protocol with an AI agent (not a C12 participant) on 2026-12-05 showed the kit and readback work (`docs/c12/`). Open: a session with one person outside the team, then the record |
-| Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): `SUBMISSION.md` in the repo root (student IDs filled; C12 and the submitted tag marked DOPLNIT). Exercise group: C/04 (S. Štolfa, Monday 9:00). Open: student IDs, C12, then the ZIP |
+| Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): `SUBMISSION.md` in the repo root (student IDs filled; the C12 record and the final snapshot tag still to come). Exercise group: C/04 (S. Štolfa, Monday 9:00). Open: C12, then the ZIP |
 | C05 | **DONE** (assignment: `docs/course/C05.md`). Detailed design of the Reservation Lifecycle (C03 R2) in `docs/architecture-and-decisions.md` § "C05 Detailed Design"; tests DD-T1…DD-T9 in `backend/tests/test_lifecycle.py`; evidence (tests, design ↔ code comparison, remaining risk) in `docs/evidence-and-evolution.md` § "C05 DD Verification Evidence". Tag `c05-detailed-design`. No C05 item open |
 
 ## Completed gates
@@ -167,7 +166,7 @@ section just points to it.
 
 ## Latest relevant commit
 
-Release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
+Release **v4.2.1** (2026-12-05): backend 0.5.1 (R-07 guard, schema `0007`), frontend 4.2.0; the final submission is built on it (`docs/evidence-and-evolution.md` § "Release `v4.2.1`"). Before it, release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
 (the C09 release of C08 CR-01, plus the C10 database-outage fix; see
 `CHANGELOG.md`). Before it, release **v4.1.2** (2026-11-02) was the C07–C08
 reporting baseline. `v4.1.1` holds the C06 fixes. The C06 assessed baseline was `v4.1.0` (`4a23dc1`).

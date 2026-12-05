@@ -9,6 +9,11 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-05
+
+Backend-only patch: backend 0.5.0 -> 0.5.1, frontend stays 4.2.0. Schema
+head `0007`. The release the final submission is built on.
+
 ### Fixed
 
 - **A request awaiting approval always has its deadline (risk R-07):** the
@@ -16,6 +21,13 @@ when the team cuts a release; each release has a git tag of the same name
   `approval_expires_at` (check constraint, migration `0007`). Before, a code
   path that forgot the deadline would have left a request the worker never
   expires, blocking the court.
+
+### Documentation
+
+- `SUBMISSION.md` (final-submission index), C12 kit and session checklist
+  (`docs/c12/`), pilot run of the validation protocol; consistency fixes
+  across README, specification header, project state and evidence
+  (§ "Follow-up 2026-12-05 — corrections"); `docs/git-history.txt`.
 
 ## [4.2.0] - 2026-12-05
 

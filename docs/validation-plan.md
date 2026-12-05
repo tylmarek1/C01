@@ -2,7 +2,7 @@
 
 Zadání: `docs/course/C11.md`. Připraveno 2026-11-29 (Marek Tyl). **Jen příprava:**
 všechny sloupce s výsledky zůstávají prázdné / **NOT RUN** až do skutečného provedení
-v C12. Kterou metodu (nebo kombinaci) v C12 provedeme, určí cvičící.
+v C12. Kterou metodu (nebo kombinaci) v C12 provedeme, vybírá tým podle otázky (`docs/course/C12.md` §1); výběr je v § „C12“.
 
 Karty označené „předat účastníkovi“ se tisknou samostatně. Všechno ostatní je interní
 protokol týmu a účastník ho nevidí: správný postup, dotazy do DB, očekávané stavy.
@@ -11,7 +11,7 @@ protokol týmu a účastník ho nevidí: správný postup, dotazy do DB, očeká
 
 | Položka | Náš údaj |
 |---|---|
-| **Produkt a verze** | Courtly, repozitář `tylmarek1/C01`. Verzi zapíšeme den před C12: tag + commit, které poběží. Plánovaná je release s C08/C09 změnou CR-01 (storno lhůta); bez ní je to `v4.1.2` (`da1c128`). Úlohy jsou navržené tak, aby platily pro obě verze, kromě scénáře C2, který CR-01 přímo ověřuje |
+| **Produkt a verze** | Courtly, repozitář `tylmarek1/C01`. Verzi zapíšeme den před C12: tag + commit, které poběží. Plánovaná je release s C08/C09 změnou CR-01 (storno lhůta); bez ní je to `v4.1.2` (`d80ddfd`). Úlohy jsou navržené tak, aby platily pro obě verze, kromě scénáře C2, který CR-01 přímo ověřuje |
 | **Běžný postup spuštění** | Root `README.md` § „Run“: `docker compose up -d --wait db`, `cd backend && uv run python -m reservations.seed`, `uv run fastapi dev src/reservations/main.py`, `cd frontend && npm run dev`. Aplikace na `http://localhost:5173`. Spouští tým na svém notebooku, účastník dostane jen prohlížeč |
 | **Zamýšlený uživatel a použití** | *Hráč*: chce si zajistit kurt na konkrétní čas (trénink, zápas s kamarády), případně ho zrušit. *Správce sportoviště*: schvaluje žádosti na kurtech, které schválení vyžadují, a řeší storna |
 | **Hlavní uživatelský cíl** | Mít kurt **skutečně zajištěný**, tedy rezervaci ve stavu `CONFIRMED` (nebo na kurtu se schvalováním vědomě čekající `PENDING_APPROVAL`). Nestačí kliknout na „Rezervovat“: `PENDING` je jen 5minutová blokace (BR-06), která bez potvrzení sama vyprší |
@@ -174,7 +174,7 @@ Zadání: `docs/course/C12.md`.
 
 **Vybraná metoda: A (pozorované úlohy A1 + A2)** a po ní dvě otázky z B (č. 2 a 3).
 - *Proč:* otázka, kterou potřebujeme zodpovědět, je: „Dokáže člověk, který Courtly nezná, opravdu zajistit kurt a zase ho zrušit, a pozná, kdy je hotovo?“
-- *Vazba na odevzdání:* právě Create → Confirm a Cancel deklarujeme ve finálním odevzdání jako dokončenou funkcionalitu (`SUBMISSION.md` §3).
+- *Vazba na odevzdání:* `SUBMISSION.md` §3 deklaruje jako dokončenou funkcionalitu Confirm Reservation; úloha A1 ji ověřuje i s Create (hold → potvrzení), A2 ověřuje Cancel.
 - *Proč právě A:* nejvíc ukazuje rozdíl mezi přesvědčením uživatele a skutečným stavem (hold `PENDING` vs. `CONFIRMED`) a jde provést s jedním účastníkem za 15 minut.
 - *Proč ne ostatní:* C2 (storno lhůta) by potřebovalo rezervaci začínající za ~1,5 h v otevírací době a účastníka v roli správce. D potřebuje člena týmu u účtu správce. Obě zůstávají připravené v C11, ale v C12 se neprovádějí.
 

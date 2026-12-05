@@ -80,7 +80,7 @@ slot starts (BR-03). A cancel in the last hour leaves the court empty:
 The venue wants a late cancel to stop being the player's free choice.
 
 **Before commit/tag + spec/BR/ADR + schema/config.**
-- Code baseline: `v4.1.2` (`da1c128`). Commits after it are docs-only (PR #98, #99).
+- Code baseline: `v4.1.2` (tag `d80ddfd`; `da1c128` = the tag + docs-only PR #97). Commits after it are docs-only (PR #98, #99). *(Commit id corrected 2026-12-05.)*
 - Spec v0.3 `docs/specification.md`: BR-03, OP-04/REQ-06, BR-09 edge table, BR-10.
 - Detailed design: `docs/architecture-and-decisions.md` § "C05 Detailed Design" (`check_cancellable`, D7).
 - ADR-010 payments.
