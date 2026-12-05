@@ -190,6 +190,11 @@ Zadání: `docs/course/C12.md`.
 | Po A1+A2 | — | otázky B2 a B3 („Co potřebujete vidět, abyste mohl(a) kamarádům napsat, že se hraje?“, „Co byste čekal(a), kdyby o vaší rezervaci musel ještě někdo rozhodnout?“) | kontext k tomu, co účastník považuje za „hotovo“ |
 | Readback | `psql` dotaz | beze změny; navíc `GET /reservations/{id}/history` | nezávislý důkaz stavu |
 
+*Úprava 2026-12-05, zapsaná před sezením:* verze pro sezení je **`v4.2.2`** místo `v4.2.0` (zapsat i
+`git rev-parse --short HEAD`). Rozdíl proti `v4.2.0` je jen v backendu a nemění kroky ani očekávané
+výsledky úloh A1/A2: databázová pojistka R-07 (`v4.2.1`), jeden zdroj času pro push a chat a log
+startu/zastavení workeru (`v4.2.2`). Frontend je stejný (4.2.0).
+
 **Záznam (vyplní se po provedení, ne dřív):**
 
 | Položka | Hodnota |

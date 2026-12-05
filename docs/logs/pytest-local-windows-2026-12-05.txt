@@ -1,0 +1,5 @@
+# Local full backend suite, Windows 11 + PostgreSQL 16 in Docker (port 55432), 2026-12-05
+# run 1: v4.2.1 + the one-clock fix (before the 3 new regression tests); run 2: 9de0b7a (v4.2.2 code)
+# command: cd backend && uv run pytest -q -p no:cacheprovider
+run 1: 520 passed, 2 warnings in 281.15s (0:04:41)
+run 2: 523 passed, 2 warnings in 344.23s (0:05:44)

@@ -237,3 +237,36 @@ def test_saving_unchanged_hours_and_rates_logs_nothing(
     assert [(r.entity_type, r.action, r.changes) for r in new_rows] == [
         ("venue_opening_hours", "UPDATE", {"closes_minute": [1320, 1200]})
     ]
+
+
+def test_every_new_session_factory_gets_the_audit_listener() -> None:
+    """Regression: install() used event.contains(factory, ...), which SQLAlchemy
+    keys by id(factory). With cyclic GC paused (the old Session class still
+    alive), a new factory that reuses a freed factory's id was skipped."""
+    import gc
+
+    from sqlalchemy import event
+    from sqlalchemy.orm import sessionmaker as make_factory
+
+    from reservations import audit
+
+    engine = make_factory().kw.get("bind")  # no database is needed here
+    was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        first = make_factory(bind=engine)
+        audit.install(first)
+        old_id = id(first)
+        del first
+        kept = []
+        for _ in range(1000):
+            factory = make_factory(bind=engine)
+            audit.install(factory)
+            assert audit._record_changes in list(factory().dispatch.after_flush)
+            if id(factory) == old_id:
+                break
+            kept.append(factory)  # hold it so the next one gets a fresh id
+    finally:
+        if was_enabled:
+            gc.enable()
+    assert event.contains(factory, "after_flush", audit._record_changes)

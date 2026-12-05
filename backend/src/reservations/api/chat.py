@@ -14,7 +14,7 @@ from fastapi import (
     WebSocketDisconnect,
     status,
 )
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -256,7 +256,10 @@ def list_messages(
         .where(ConversationParticipant.user_id == current_user.id)
     )
     if my_row is not None:
-        my_row.last_read_at = datetime.now(timezone.utc)
+        # The database's clock, like Message.created_at it is compared with
+        # in _unread_count: mixing it with the app's clock miscounts a just-read
+        # message as unread whenever the two clocks drift apart.
+        my_row.last_read_at = func.now()
         db.commit()
 
     return messages
