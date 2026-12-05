@@ -17,9 +17,9 @@ uv run pytest -v -k "ve_03 or dd_t or confirm_commits_before or exclusion_constr
   tests/test_push_api.py tests/test_r07_approval_deadline.py tests/test_one_clock.py
 ```
 
-Výsledek z 2026-12-05 je **143 passed** (Windows 11 + PostgreSQL 16, kód `v4.2.2`), uložený v
-`docs/logs/cp1-confirm-thread-2026-12-05.txt`. Ve `v4.2.3` se cesta Confirm nezměnila: přibyla jen
-lhůta pro reschedule (CR-01a). Celou sadu pouští CI na každém PR a tagu
+Výsledek na kódu `v4.2.3` je **143 passed** (2026-12-05, Windows 11 + PostgreSQL 16), uložený v
+`docs/logs/cp1-confirm-thread-v4.2.3.txt`. Stejný výsledek dal i dřívější běh na `v4.2.2`
+(`docs/logs/cp1-confirm-thread-2026-12-05.txt`). Celou sadu pouští CI na každém PR a tagu
 (`docs/logs/ci-runs-summary.md`).
 
 ## 1. Scope & accepted behavior
@@ -65,7 +65,7 @@ lhůta pro reschedule (CR-01a). Celou sadu pouští CI na každém PR a tagu
   contract(s), Algorithm / decision logic).
 - **Kontrakt:** `lifecycle.transition(db, reservation, target, actor_id)` je jediný zapisovatel
   `status`. Volající musí držet `FOR UPDATE` zámek řádku. Hrana musí být v
-  `ALLOWED_TRANSITIONS` a guard v `GUARDS` musí projít, jinak se vyhodí `TransitionError` a nic
+  `ALLOWED_TRANSITIONS` a guard v `GUARDS` musí projít, jinak se vyhodí `TransitionRejected` (409) a nic
   se nezapíše.
 - **Klíčová logika pro Confirm:** `api/reservations.py` `confirm_reservation` načte řádek
   `FOR UPDATE`. Pak se větví:
@@ -86,7 +86,7 @@ lhůta pro reschedule (CR-01a). Celou sadu pouští CI na každém PR a tagu
 
 ## 4. Verification & Evidence
 
-| Případ | Oracle (spec) | Expected | Observed (`docs/logs/cp1-confirm-thread-2026-12-05.txt`) |
+| Případ | Oracle (spec) | Expected | Observed (`docs/logs/cp1-confirm-thread-v4.2.3.txt`) |
 |---|---|---|---|
 | Pozitivní: VE-03.1 `test_ve_03_1_confirm_keeps_the_slot_blocked_and_records_the_event` | OP-03 postconditions | `CONFIRMED`, slot dál nedostupný, událost v historii | PASSED |
 | Pozitivní, kurt se schvalováním: VE-03.8 `test_ve_03_8_confirm_on_an_approval_court_submits_a_request` | OP-03 5b, BR-12 | `PENDING_APPROVAL`, termín ≈ teď + 24 h, notifikováni správci | PASSED |
@@ -95,9 +95,8 @@ lhůta pro reschedule (CR-01a). Celou sadu pouští CI na každém PR a tagu
 | Invariant: `test_the_exclusion_constraint_blocks_exactly_the_active_statuses` | BR-02 | překryv blokujících stavů DB odmítne | PASSED |
 | Quality (DR-1/DR-2, ADR-005): `test_confirm_commits_before_any_push_is_attempted` | ADR-005 | Confirm je commitnutý dřív, než se zkusí jakýkoli push | PASSED |
 
-- **Baseline verifikace:** celá sada běží v CI na každém PR, `main` i tagu. Na `v4.2.1` to bylo
-  520 passed a na `v4.2.2` 523 passed (`docs/logs/ci-runs-summary.md`). Výsledek pro `v4.2.3` je v
-  `docs/evidence-and-evolution.md` § „Release `v4.2.3`“.
+- **Baseline verifikace:** celá sada běží v CI na každém PR, `main` i tagu. Na tagu `v4.2.3` je to
+  **526 passed** (CI run 47529237420, `docs/logs/ci-runs-summary.md`; dříve `v4.2.1` 520 a `v4.2.2` 523).
 - **Podmínky měření:** testy běží proti skutečnému PostgreSQL 16, ne proti mocku. Každý test má
   prázdnou testovací DB. Hranice termínů se ověřují s injektovaným `now`.
 - **Význam quality kritéria:** samostatné C04 v kurzu nebylo. Kvalitativní požadavek pochází
