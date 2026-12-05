@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Regenerates docs/git-history.txt, the git history for a ZIP without .git.
 # Run from the repository root before creating the final-submission tag:
-#   sh docs/git-history.sh v4.2.2 > docs/git-history.txt
+#   sh docs/git-history.sh v4.2.3 > docs/git-history.txt
 # The argument is the release whose lockfile hashes are recorded.
 set -eu
 release="${1:?usage: sh docs/git-history.sh <release-tag>}"

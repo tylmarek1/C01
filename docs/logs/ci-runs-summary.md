@@ -1,6 +1,6 @@
 # CI run excerpts (GitHub Actions, `.github/workflows/ci.yml`)
 
-Exported 2026-12-05 (runs up to PR #108) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
+Exported 2026-12-05 (runs up to PR #109) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
 
 ## 41367706826 — first CI run (PR #96, R-02 treatment)
 
@@ -123,5 +123,45 @@ frontend | ✓ built in 552ms
 frontend | added 431 packages, and audited 432 packages in 4s
 frontend | ✓ built in 685ms
 backend | 523 passed, 2 warnings in 296.60s (0:04:56)
+```
+
+## 47526423083 — PR #108 at 61835cf (release candidate v4.2.2)
+
+`61835cf fix/one-clock-per-comparison pull_request success 2026-12-05T13:42:05Z`
+
+```
+backend | 523 passed, 2 warnings in 243.07s (0:04:03)
+frontend | added 431 packages, and audited 432 packages in 4s
+frontend | ^[[32m✓ built in 577ms^[[39m
+```
+
+## 47526898147 — tag v4.2.2
+
+`c8395cd v4.2.2 push success 2026-12-05T13:47:22Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 7s
+frontend | ^[[32m✓ built in 663ms^[[39m
+backend | 523 passed, 2 warnings in 223.27s (0:03:43)
+```
+
+## 47526893273 — main after PR #108
+
+`c8395cd main push success 2026-12-05T13:47:18Z`
+
+```
+backend | 523 passed, 2 warnings in 296.13s (0:04:56)
+frontend | added 431 packages, and audited 432 packages in 3s
+frontend | ^[[32m✓ built in 452ms^[[39m
+```
+
+## 47528023235 — PR #109 at 35848d7 (CR-01a, release candidate v4.2.3)
+
+`35848d7 fix/reschedule-cutoff pull_request success 2026-12-05T14:00:08Z`
+
+```
+backend | 526 passed, 2 warnings in 297.86s (0:04:57)
+frontend | added 431 packages, and audited 432 packages in 5s
+frontend | ^[[32m✓ built in 432ms^[[39m
 ```
 

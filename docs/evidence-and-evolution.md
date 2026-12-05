@@ -1211,3 +1211,19 @@ booking could be moved too.
   - Release artifact hashes come from `docs/release-build.sh`, and its output is kept per release.
 - **Tag CI of `v4.2.2`.** Run 47526898147 on `c8395cd`: backend **523 passed**, frontend green.
   The `main` run 47526893273 was green too (`docs/logs/ci-runs-summary.md`).
+
+### Release `v4.2.3` (2026-12-05)
+
+Patch on top of `v4.2.2`: CR-01a (§ "Follow-up 2026-12-05 (3)"), plus the corrections from the
+`v4.2.2` review. The final submission is built on it.
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.2 → **0.5.3**; frontend 4.2.0 → **4.2.1** (Reschedule hidden inside the cutoff) |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged |
+| Locked dependencies | sha256 as stored in git: `backend/uv.lock` `3dff911eb71f082b…`, `frontend/package-lock.json` `471473eca72ea685…`. Only the projects' own version fields changed. Full hashes in `docs/git-history.txt` after it is regenerated for the `final-submission` tag |
+| Built artifacts | `docs/release-build.sh 35848d7` (output kept in `docs/logs/release-build-v4.2.3.txt`). Backend wheel `reservations-0.5.3-py3-none-any.whl` sha256 `bfd75717859c59238083b47be6f87a18b8bee4347909179c35352b1c548a3fad` (byte-reproducible). Frontend `dist/` list hash `92854198…` for this build only: the frontend build is not byte-reproducible (§ "Release `v4.2.2`"). The tag's tree equals `35848d7` plus this documentation commit |
+| Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 |
+| Verification | CI on PR #109, run 47528023235 on `35848d7`: backend **526 passed**, frontend build + lint green. Local Windows: 526 passed (`docs/logs/pytest-local-windows-2026-12-05.txt`, run 3). The CI run of the tag itself is recorded after tagging in `docs/logs/ci-runs-summary.md` |
+| Rollback | revert to `v4.2.2`: code only, no schema or data change; reschedule then ignores the cutoff again |
+| Decision | **CONDITIONAL**, as for `v4.2.2`. Still open: C12 (R-09); a clean checkout by a member other than the author (R-01, I-3); the peer review of CR-01 and CR-01a (I-1) |
