@@ -534,9 +534,9 @@ def test_ve_05_7b_reschedule_waits_for_a_concurrent_decision_and_sees_its_result
         thread.start()
         thread.join(timeout=1.0)
         assert thread.is_alive(), "reschedule did not wait for the row lock"
-        holder.get(
-            Reservation, hold
-        ).status = PENDING_APPROVAL  # the concurrent submission commits
+        row = holder.get(Reservation, hold)
+        row.status = PENDING_APPROVAL  # the concurrent submission commits
+        row.approval_expires_at = in_hours(20)
         holder.commit()
     thread.join(timeout=10)
 
