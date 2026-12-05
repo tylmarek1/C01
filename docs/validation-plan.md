@@ -204,3 +204,36 @@ Zadání: `docs/course/C12.md`.
 | Zjištění: co fungovalo, co ne, které tvrzení to podporuje / zpochybňuje | *až po provedení* |
 | Rozhodnutí: ponechat / změnit / dál ověřit | *až po provedení* |
 | Omezení | jeden proxy účastník; lokální instance; nic o kapacitě ani dlouhodobém používání |
+
+### Pilotní běh protokolu s AI agentem (2026-12-05) — **není to C12**
+
+**Účel:** ověřit před sezením s člověkem, že příprava dat, karta A a readback fungují,
+a najít místa, kde se úlohy mohou zaseknout. Agent **není** účastník podle
+`docs/course/C12.md` (tam je potřeba člověk mimo tým) a výsledky se do C12 nezapočítávají.
+
+| Položka | Hodnota |
+|---|---|
+| Datum, verze | 2026-12-05 13:19 (Europe/Prague), `main` `d1823b4` = `v4.2.0` + R-07 (DB constraint, chování úloh A1/A2 beze změny) |
+| Prostředí | Windows 11, PostgreSQL 16 v Dockeru na portu 55432, API `fastapi run` :8000, frontend `npm run dev` :5173; čerstvý `down -v` + seed; `docs/c12/c12_kit.py prepare 1` |
+| „Účastník“ | Claude subagent jen s prohlížečem (výpis textu a prvků stránky, klik, psaní); bez přístupu ke kódu a repozitáři; dostal jen kartu A (D = po 7. 12. 2026) |
+| A1: průběh | Book a court → Tennis Court 1 → MON 7 → 18:00 (1 h) → „Reserve slot“ → dialog „SLOT HELD FOR YOU … HOLD EXPIRES IN 4:59“ → „Confirm booking“ → „Reservation confirmed“. 7 akcí, bez pomoci. Zaváhání: cena 350 Kč/h na kartě kurtu vs. „PRICE 450 Kč“; „Reserve slot“ zní jako hotová rezervace; „ON HOLD“ u 17:30, 18:00 i 18:30 |
+| A1: přesvědčení | „Mám to rezervované a potvrzené … v pondělí v 18 se hraje.“ (podle štítku CONFIRMED, hlášky a notifikace); pochybnost: položka „Pay 300 Kč“ v menu |
+| A1: readback | `aed97a33…` Tennis Court 1, 2026-12-07 18:00–19:00, **CONFIRMED**; historie CREATED → CONFIRMED |
+| A2: průběh | More actions → Cancel → dialog „CANCEL THIS RESERVATION? … released to other players immediately“ → „Yes, cancel it“ → „Reservation cancelled“. 5 akcí, bez pomoci. Zaváhání: tlačítko „Cancel“ v dialogu o zrušení je dvojznačné |
+| A2: přesvědčení | „Volejbal je zrušený, kurt už mi neblokuje.“ |
+| A2: readback | `8eecd28f…` Volleyball Court 20:00–21:00 **CANCELLED**; historie CREATED → CONFIRMED → CANCELLED; availability 2026-12-07 `busy: []` |
+| B2, B3 (agent) | B2: chce vidět „CONFIRMED“ s kurtem, dnem, časem a vědět, zda se musí platit předem. B3: čekal by odlišený stav „čeká na schválení“, kdo a dokdy rozhodne, a notifikaci o výsledku |
+
+**Co pilot ukázal o protokolu:** příprava dat (`c12_kit.py prepare`), karta A a readback
+(`c12_kit.py readback`) fungují; úlohy jsou proveditelné bez nápovědy; přesvědčení i
+readback se dají zapsat tak, jak protokol chce. Protokol pro C12 se **nemění**.
+
+**UX pozorování, na která se u člověka zaměřit (nejsou to zjištění C12):**
+1. Cena: karta kurtu ukazuje základní sazbu 350 Kč/h, rezervace v 18:00 stojí 450 Kč (večerní sazba z ceníku kurtu, ADR-009). Cena je správná, chybí vysvětlení sazby.
+2. Hold vs. potvrzení: „Reserve slot“ vytvoří jen 5minutový hold (BR-06); přes „Confirm later“/„Close“ lze odejít s dojmem hotové rezervace. To je přesně neúspěch, který A1 hledá.
+3. Mřížka ukazuje „ON HOLD“ u sousedních půlhodin (17:30, 18:30): nejasné, zda je blokováno víc.
+4. Dialog zrušení: „Cancel“ (= nerušit) vedle „Yes, cancel it“.
+5. „Pay 300 Kč“ u potvrzené rezervace: nejasné, zda je platba podmínkou platnosti (podle spec není, ADR-010).
+
+**Omezení:** AI agent čte DOM, ne obrazovku; nemá lidské návyky ani časový tlak; čas a počet
+akcí nejsou srovnatelné s člověkem. Pilot nic nedokazuje o použitelnosti pro hráče.
