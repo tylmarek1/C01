@@ -191,3 +191,42 @@ final only after the peer review above.
 - *Grandfathering:* a booking made before the release under "cancel until start" loses that right. Accepted because bookings are at most 14 days ahead (BR-05), so the effect ends 14 days after the release. Trigger: a complaint, or a release while many bookings are open.
 - *The reminder at 2 h* coincides with the cutoff. Trigger: a player feedback in C11/C12 validation. Then move `REMINDER_LEAD` before the cutoff as a separate change.
 - *The 2 h value* (A-07): to be confirmed with a real venue.
+
+#### Amendment (2026-12-05): CR-01a — the impact matrix missed reschedule
+
+Found by a pre-submission review of `v4.2.2`, after CR-01 had shipped in `v4.2.0`.
+- *Gap.* The row "Other `CANCELLED` writers" checked only paths that write `CANCELLED`.
+  Reschedule (`PATCH /reservations/{id}/reschedule`) writes none, yet it gives up the current
+  slot just like a cancel. It accepted a `CONFIRMED` booking with no time check at all.
+- *Consequence.* A player could move a booking 1 h before start to a later day, then cancel it
+  there with a full refund. That defeats AC-02 and the reason for the change: a late
+  cancellation leaves the court empty.
+- *By code reading, a second gap:* a booking that had already started could be moved too.
+- *Lesson.* C02's impact analysis had already listed reschedule as an "other door"
+  (`docs/specification.md` §6, D-15). The CR-01 matrix should have looked for paths that **free
+  a slot**, not only for paths that write `CANCELLED`.
+
+**Options.**
+
+| Option | Decision |
+|---|---|
+| Guard reschedule with the same BR-03 rule as a cancel, for the slot being left | **chosen** |
+| DEFER and list it as a limitation | rejected: the bypass is a cheap way round the accepted change |
+| Refuse every reschedule of a `CONFIRMED` booking | rejected: it takes away a working feature outside the cutoff |
+
+**Change (CR-01a, release `v4.2.3`).**
+- `reschedule_reservation` first calls `check_cancellable(reservation, by_manager=…)`. So:
+  - a started booking cannot be moved by anyone;
+  - a player cannot move a `CONFIRMED` booking once the cutoff has passed;
+  - the venue's manager still can, which is the same compensation path as AC-04.
+- The 409 says "moved", not "cancelled".
+- The frontend hides Reschedule in the same cases as Cancel.
+- No spec change. Reschedule is outside the specification baseline (§9), and the rule applied
+  is BR-03 item 4 as written. The tests are therefore named CR-01a, not VE.
+- *Tests* (`backend/tests/test_reschedule_cutoff.py`):
+  - CR-01a-1: the owner, 1 h before start → 409; the slot and the `PAID` payment are unchanged;
+  - CR-01a-2: the owner outside the cutoff → 200; the manager inside it → 200;
+  - CR-01a-3: a started booking → 409 for both the owner and the manager.
+  - Without the change CR-01a-1 and CR-01a-3 **failed**; with it all **3 passed**.
+  CR-01a-2 is the allowed case and passes both ways.
+- *Peer review:* PENDING, together with the card's own (I-1).

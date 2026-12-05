@@ -1,3 +1,4 @@
+# C10 situation 4, graceful stop on Windows (2026-12-05). Run 1: the README command `uv run fastapi run` (port 8001); runs 2 and 3 below start the server directly.
 
  ?? Starting FastAPI in production mode
  
@@ -21,3 +22,30 @@ INFO:     Waiting for application shutdown.
 2026-12-05T13:14:15.610+00:00 INFO    reservations.worker Background worker and push dispatcher stopped
 INFO:     Application shutdown complete.
 INFO:     Finished server process [36764]
+
+===== run 2: .venv/Scripts/python -m uvicorn reservations.main:app (direct, before the worker start/stop log was added) =====
+INFO:     Started server process [38876]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+2026-12-05T13:09:45.894+00:00 INFO    reservations.access GET /health 200 request_id=135158cbccad422292c4c9ead25201f5 method=GET path=/health status=200 duration_ms=115.8
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [38876]
+
+[harness] CTRL_BREAK_EVENT sent; process exit code 3 after 0.2 s
+
+===== run 3: .venv/Scripts/fastapi run src/reservations/main.py (direct, with the worker start/stop log) =====
+INFO:     Started server process [52456]
+INFO:     Waiting for application startup.
+2026-12-05T13:13:51.921+00:00 INFO    reservations.worker Background worker and push dispatcher started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+2026-12-05T13:13:52.489+00:00 INFO    reservations.access GET /health 200 request_id=62d311d7ff0342dca91d6073e9698337 method=GET path=/health status=200 duration_ms=84.1
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-12-05T13:13:55.638+00:00 INFO    reservations.worker Background worker and push dispatcher stopped
+INFO:     Application shutdown complete.
+INFO:     Finished server process [52456]
+[harness] CTRL_BREAK_EVENT sent; process exit code 3 after 0.2 s

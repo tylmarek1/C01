@@ -1,0 +1,17 @@
+# C12 pilot (AI agent, not C12): independent readback of the two pilot reservations, re-run 2026-12-05T13:57Z
+# docker compose exec -T db psql -U reservations -d reservations (local DB of the pilot, port 55432)
+                  id                  |      court       |     start_local     |      end_local      |  status   |         email         
+--------------------------------------+------------------+---------------------+---------------------+-----------+-----------------------
+ aed97a33-821c-4747-af2f-6b6c58e3eaa6 | Tennis Court 1   | 2026-12-07 18:00:00 | 2026-12-07 19:00:00 | CONFIRMED | ucastnik1@courtly.app
+ 8eecd28f-ad1b-4b6b-80af-9e6defcc1b4a | Volleyball Court | 2026-12-07 20:00:00 | 2026-12-07 21:00:00 | CANCELLED | ucastnik1@courtly.app
+(2 rows)
+
+            reservation_id            | event_type |          at_local          
+--------------------------------------+------------+----------------------------
+ 8eecd28f-ad1b-4b6b-80af-9e6defcc1b4a | CREATED    | 2026-12-05 13:18:08.587098
+ 8eecd28f-ad1b-4b6b-80af-9e6defcc1b4a | CONFIRMED  | 2026-12-05 13:18:10.542536
+ aed97a33-821c-4747-af2f-6b6c58e3eaa6 | CREATED    | 2026-12-05 13:19:42.240152
+ aed97a33-821c-4747-af2f-6b6c58e3eaa6 | CONFIRMED  | 2026-12-05 13:19:46.122977
+ 8eecd28f-ad1b-4b6b-80af-9e6defcc1b4a | CANCELLED  | 2026-12-05 13:20:06.329608
+(5 rows)
+

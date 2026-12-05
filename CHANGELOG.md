@@ -9,10 +9,31 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.3] - 2026-12-05
+
+Backend 0.5.2 -> 0.5.3, frontend 4.2.0 -> 4.2.1; schema head stays `0007`.
+The release the final submission is built on.
+
+### Fixed
+
+- **Reschedule could get round the cancellation cutoff (C08 CR-01a):** a
+  player could move a `CONFIRMED` booking out of the last 2 hours and then
+  cancel it with a full refund, and even a started booking could be moved.
+  Reschedule now applies the same BR-03 rule as a cancel to the slot it
+  leaves (the venue's manager is still exempt from the cutoff); the
+  reservation card hides Reschedule where it hides Cancel. Tests:
+  `backend/tests/test_reschedule_cutoff.py`.
+
+### Documentation
+
+- Change Card amendment CR-01a (`docs/intent-and-change.md`); stale state
+  and README text corrected; tag CI runs recorded; `docs/git-history.txt`
+  regenerated.
+
 ## [4.2.2] - 2026-12-05
 
 Backend-only patch: backend 0.5.1 -> 0.5.2, frontend stays 4.2.0, schema head
-stays `0007`. The release the final submission is built on.
+stays `0007`.
 
 ### Fixed
 

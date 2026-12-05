@@ -1140,3 +1140,74 @@ submission is built on it.
 | Verification | local, Windows: full suite 520 passed before the regression tests were added and **523 passed** on `9de0b7a` (`docs/logs/pytest-local-windows-2026-12-05.txt`); the Confirm thread 143 passed with them (`docs/logs/cp1-confirm-thread-2026-12-05.txt`). CI on the release PR #108: run 47525844032 on `9de0b7a`, backend **523 passed** on PostgreSQL 16, frontend build + lint green (the first push, run 47525017906, hit the audit-listener defect: `1 failed, 521 passed`) |
 | Rollback | revert to `v4.2.1`: code only, no schema or data change |
 | Decision | **CONDITIONAL**, as for `v4.2.1`. Still open: a clean checkout by a member other than the author (R-01, I-3); the peer review of CR-01 (I-1); C12 (R-09) |
+
+### Follow-up 2026-12-05 (3) — CR-01a, register update and corrections after the `v4.2.2` review
+
+A second read-only review of `v4.2.2` found one real defect and a list of stale or inexact
+statements. The defect:
+
+**CR-01a — reschedule got round the cancellation cutoff.** A player could move a `CONFIRMED`
+booking 1 h before start to a later day, then cancel it there with a full refund. A started
+booking could be moved too.
+- Decision and change: Change Card amendment `docs/intent-and-change.md` § "Amendment
+  (2026-12-05): CR-01a".
+- Tests: `backend/tests/test_reschedule_cutoff.py`. 2 of 3 failed without the change; 3 passed
+  with it.
+- Release: `v4.2.3`.
+
+**Register changes (the `v4.2.2` table stays as written; these rows replace its values).**
+- **R-05 (spec ↔ code gaps): actual residual raised from LOW (2) to MEDIUM (4), L=2 × I=2.**
+  - The 2026-11-02 sweep covered the six spec operations only. CR-01a was a gap in an operation
+    outside the baseline that frees a slot all the same, so the risk did occur once more.
+  - New treatment, done: the endpoints that move or free a reservation were listed by grepping
+    `start_time =` and `offer_next(` in `backend/src/reservations/api/`.
+    - Each one either goes through `check_cancellable`/`transition`, or is a manager or worker
+      path exempt under BR-03.
+    - Reschedule was the only exception, and it is now fixed.
+  - The list:
+    - `reject_reservation`: a manager decision through `transition`;
+    - `cancel_reservation`: `check_cancellable`;
+    - `reschedule_reservation`: now `check_cancellable`;
+    - withdrawing an offered waitlist entry (`api/waitlist.py`): ends a waitlist entry, not a
+      reservation;
+    - the worker's expiries (`worker.py`): a lapsed hold or request, BR-06/BR-12;
+    - series creation (`api/reservations.py:381`, `api/facility_blocks.py:105`): builds new
+      slots and frees none.
+  - The residual stays MEDIUM until a reviewer other than the author has looked at the list.
+- **R-01: the treatment was narrowed, and that is now said explicitly.** The 2026-11-02 treatment
+  was a clean run **and** a dry run in which each member presents one step of part A. The dry run
+  was dropped when CP1 lost its oral defence (`docs/course/final-submission.md` §3). The `v4.2.2`
+  register tracked only the clean run, without saying so. With no defence, whether each member
+  can explain the system cannot be shown in the repository. That part of R-01 stays **NOT
+  VERIFIED** and is accepted.
+
+**Corrections.**
+- **Commit count (R-01, status report slide 03).**
+  - "101 of 139 at the `v4.2.2` tag" should read **101 of 140**
+    (`git rev-list --no-merges --count v4.2.2`).
+- **`transition(` count (R-04).** "13 calls" is 12 calls plus one docstring line; it was 13 matching
+  lines in `v4.1.2` too, so "no new call site" stands.
+- **PR #108** (`v4.2.2`) was merged by its author (Marek Tyl) with no review. It belongs in the list
+  in § "Follow-up 2026-12-05 (2) — further corrections".
+- **§ "Evidence C02", accepted baseline table.**
+  - v0.1 and v0.2 are no longer "Prepared for team approval": the team approved them on
+    2026-10-12 (see the §11 of each).
+  - v0.2 is frozen in `specification-v0.2.md`. `specification.md` is now v0.4.
+- **Same section, "No tags — the repository has no tagging process"** was true on 2026-09-21.
+  Since then every release has a tag (`docs/git-history.txt`).
+- **Tag messages.** The annotated tags `v4.2.1` and `v4.2.2` each call themselves the
+  "final-submission baseline". Tag messages cannot be changed. The submitted release is the one
+  named in `SUBMISSION.md` §1 (now `v4.2.3`), and the ZIP is built from the `final-submission`
+  tag.
+- **Status report slide 03 (refreshed CP1).**
+  - The OP-01…06 precondition sweep of 2026-11-02 was done by **Adam Vrána** (`9dd250d`), not by
+    Marek Tyl.
+  - Marek Tyl did R-07, the clock fix, the audit fix and CR-01a.
+  - The slide is corrected in the refresh for `v4.2.3`.
+- **Stored output for earlier claims.**
+  - The C12 pilot readback was re-run read-only and kept (`docs/logs/c12-pilot-readback-2026-12-05.txt`).
+    Same states as recorded: `aed97a33…` `CONFIRMED`, `8eecd28f…` `CANCELLED`.
+  - The two direct-start C10 stop runs are now in `docs/logs/c10-restart-windows-2026-12-05.log`.
+  - Release artifact hashes come from `docs/release-build.sh`, and its output is kept per release.
+- **Tag CI of `v4.2.2`.** Run 47526898147 on `c8395cd`: backend **523 passed**, frontend green.
+  The `main` run 47526893273 was green too (`docs/logs/ci-runs-summary.md`).
