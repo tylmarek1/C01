@@ -937,3 +937,51 @@ the team agreed.
 violating write fails. The guard covers the database only; a request created by
 some future path would still need its deadline set by code, and that path now
 fails loudly instead of silently.
+
+### Follow-up 2026-12-05 — corrections to earlier entries (found by a pre-submission review)
+
+The entries above stay as written. These are the corrections:
+
+- **§ "Follow-up 2026-11-29", paragraph 1** ("None of them is in the repository"): true on
+  2026-11-29. Since 2026-11-30 the three presented files are in
+  `docs/cp1-presented-2026-11-01/`, unchanged.
+- **Same section, "Consequence for CP1"** ("must be rebuilt … not reused"): superseded. The
+  final submission (`docs/course/final-submission.md` §1, §4) replaces the defence with the
+  written submission and asks for the **original** C07 status report. So:
+  - the originals are submitted as presented;
+  - this section and the one above are the record of what they got wrong;
+  - steps 1–4 of part A (shown live on 2026-11-01) are covered for the record by
+    `SUBMISSION.md` §3, the Confirm Reservation thread.
+- **§ "C08 — Controlled Change evidence", before baseline:** `v4.1.2` is tag commit `d80ddfd`,
+  not `da1c128`. `da1c128` is `v4.1.2` plus the docs-only PR #97, so the code under test is the
+  same.
+- **§ "C08", decision status:** the peer review of the Change Card is **still PENDING**
+  (`docs/intent-and-change.md` § "C08 / CR-01"). ACCEPT A is the author's proposal.
+  - The implementation (`a2ebae0`, 2026-11-29 20:24) was written five minutes after the
+    card (`8ee64a2`, 20:19), before any review.
+  - The only later check by another member was the merge of #100 and #102 after a green
+    CI (§ "Follow-up 2026-11-30").
+- **§ "Follow-up 2026-11-30 — review, merge and release `v4.2.0`":**
+  - the merges happened on 2026-11-29/30;
+  - the release commit and the tag `v4.2.0` (`07f6d49`) were made on 2026-12-05;
+  - the release passed CI;
+  - the clean clone on a second machine ran on the release candidate `9ae1d79`, not on the
+    tag itself. The tag adds the C10 fix (`e8847bc`), which CI covers.
+- **PRs #104, #105, #106** (release 4.2.0, R-07, `SUBMISSION.md` + C12 kit) were merged by
+  their author (Marek Tyl) after a green CI, without a second member's review.
+
+### Release `v4.2.1` (2026-12-05)
+
+Backend-only patch on top of `v4.2.0`: the R-07 guard (PR #105) and the
+submission documents. The final submission is built on it.
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.0 → **0.5.1**; frontend stays **4.2.0** (no frontend change since `v4.2.0`) |
+| Schema | Alembic head **`0007_pending_approval_deadline`** (was `0006` in `v4.2.0`) |
+| Locked dependencies | sha256 of the files as stored in git: `backend/uv.lock` `f9d2007f8f76ed33…`, `frontend/package-lock.json` `49f874a97c853ebd…` (full hashes in `docs/git-history.txt`) |
+| Runtime | Python 3.12 (`uv`), Node 20 (CI), PostgreSQL 16 |
+| Non-secret config | unchanged; the dev-only VAPID keypair and demo accounts are development defaults (`backend/README.md` § "Configuration") |
+| Verification | CI on the release PR (backend on PostgreSQL 16 + frontend build/lint); the R-07 code itself: CI 520 passed on `d1823b4` |
+| Rollback | revert to `v4.2.0`: `alembic downgrade 0006` drops the constraint; no data changes |
+| Decision | **CONDITIONAL**, as for `v4.2.0`. Still open: a clean checkout by a member other than the author; the peer review of CR-01; C12 |

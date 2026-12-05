@@ -1285,3 +1285,20 @@ The contract changes like this:
 Alternative rejected: computing the role inside the Lifecycle. That would give D7
 a database read and a dependency on the venue model it doesn't need. Tests: DD-T5
 (now both callers), VE-04.4 (manager boundary), VE-04.9…04.12.
+
+### Amendment (2026-12-05): a database guard for BR-12 (risk R-07)
+
+The C05 table D row "approval deadline value" stands: the deadline is computed and
+set by the Approval Workflow (`approval_service.submit_for_approval`), not by the
+Lifecycle. What changed is a mechanical backstop under it. The check constraint
+`reservation_pending_approval_has_deadline` on `reservations` (migration `0007`)
+refuses any `PENDING_APPROVAL` row without `approval_expires_at`. A future call
+site that moves a reservation into `PENDING_APPROVAL` through `transition()` and
+forgets the deadline now fails on commit, instead of leaving a request the worker
+never expires (BR-12, REQ-10).
+
+Alternative rejected: setting the deadline inside `transition()`. It would close
+the gap in code too, but it moves an Approval Workflow responsibility (C03 G2,
+C05 D) into the Lifecycle. Evidence: `docs/evidence-and-evolution.md`
+§ "Follow-up 2026-12-05 — R-07 treated"; tests
+`backend/tests/test_r07_approval_deadline.py`.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **v0.4: draft, awaiting team approval** (§11). v0.3 was approved on 2026-10-12 and is frozen in `specification-v0.3.md` |
+| **Status** | **v0.4: approved by the team on 2026-12-05** (§11; two of the four approvals verbal, recorded on a member's statement). v0.3 was approved on 2026-10-12 and is frozen in `specification-v0.3.md` |
 | **Version** | v0.4 = v0.3 (`specification-v0.3.md`, frozen; = v0.2 + venue-scoped managers) + C08 change CR-01 "cancellation cutoff" (2026-11-29, `intent-and-change.md` § "C08 / CR-01") |
 | **Scope** | OP-01 Create, OP-02 Check Availability, OP-03 Confirm, OP-04 Cancel (v0.1) + OP-05 Approve, OP-06 Reject (new) |
 | **Reasoning behind the change** | `change-c02-impact.md` — written *before* this file; its §4 is the consolidated "Dopad změny C02" block |
@@ -507,7 +507,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | **REQ-01** Create | "Valid" = BR-01/04/05; "blocking" = BR-02 | Book without phoning the venue | Outcome as reservations existing/not; hold length is the only number | VE-01.1 – 01.10 | `now` (BR-05), existing reservations | → REQ-02 | A-01 |
 | **REQ-02** Create races | "At most one" among overlapping intervals of one court | Friday-18:00 rush (Project Frame Q) | Count of successes only; the mechanism is ADR-001 | VE-01.9 | arrival order irrelevant | *is* the requirement | — |
 | **REQ-03** Availability | Overlap with a blocking reservation or facility block; user rules excluded | See what is free before booking | Verdict + cause, no state change | VE-02.1 – 02.7 | snapshot; touching = free | may be stale by Create — stated | — |
-| **REQ-04** Confirm *(changed)* | Preconditions enumerated; result depends on the court | Player commitment; the change: some courts need a decision | Result state per court type | VE-03.1 – 03.9 | hold deadline (strict `<`) | serialised, REQ-07 | A-01 |
+| **REQ-04** Confirm *(changed)* | Preconditions enumerated; result depends on the court | Player commitment; the change: some courts need a decision | Result state per court type | VE-03.1 – 03.10 | hold deadline (strict `<`) | serialised, REQ-07 | A-01 |
 | **REQ-05** Hold expiry | `created_at + 5 min`; release within one cycle | Abandoned holds must not block | Court available again; `EXPIRED` | VE-03.3, 03.7 | asynchronous by ≤ 1 cycle | → REQ-07 | A-01, A-02 |
 | **REQ-06** Cancel *(changed; v0.4)* | BR-03 incl. `PENDING_APPROVAL`; item 4 for a player's `CONFIRMED` | Free a slot early; withdraw a request; the venue keeps late slots | Result state + slot free; a refusal changes nothing | VE-04.1 – 04.12 | strict `now < start`; player on `CONFIRMED` strict `now < start − 2 h` | → REQ-07 | A-03, A-07 |
 | **REQ-07** Serialisation *(extended)* | One-after-the-other; terminal states absorbing | Race outcomes defined, not accidental | Final state well-defined | VE-03.6, 05.6 | — | *is* the requirement | — |

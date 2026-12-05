@@ -192,18 +192,38 @@ and executed evidence — lives in [`docs/`](docs/) rather than here:
 - [`docs/course/`](docs/course/) — the original course assignments,
   verbatim.
 
+### CP1 walking skeleton (C01 §9)
+
+Defined in C01 (2026-09-14, `git show 5465f9f:README.md`) as one end-to-end
+path runnable after C03. It still runs today, with the state renamed by the
+C02 specification (`DRAFT` → `PENDING`, a 5-minute hold):
+
+```
+POST /reservations {court_id, start_time, end_time} (bearer token)
+→ validate  schema (aware times, end > start) + slot rules BR-04/BR-05
+→ persist   INSERT reservation, status PENDING, into PostgreSQL
+→ return    201 {"id", "status": "PENDING", …}; 422 on invalid input
+→ check     backend/tests/test_spec_baseline.py: test_ve_01_1_valid_create_holds_the_slot
+            (201 + row in the DB), test_ve_01_2_* / test_ve_01_5_* (422, no row)
+```
+
 ### Course work at a glance
 
 | Exercise | Artifacts | Tests / evidence | Tag / commit |
 |---|---|---|---|
 | C01 | `docs/intent-and-change.md` (Project Frame) | `docs/evidence-and-evolution.md` § "C01 Engineering Spike" | PR #5 |
-| C02 | `docs/specification-v0.1.md` (baseline), `docs/specification-v0.2.md` (approval change), `docs/change-c02-impact.md`; current `docs/specification.md` (v0.3) | `backend/tests/test_spec_baseline.py` (VE-01…04), `backend/tests/test_approval_api.py` (VE-05…08) — each test name starts with its VE id; § "Evidence C02" | commit `ede421d` (PR #9) |
+| C02 | `docs/specification-v0.1.md` (baseline), `docs/specification-v0.2.md` (approval change), `docs/change-c02-impact.md`; current `docs/specification.md` (v0.4) | `backend/tests/test_spec_baseline.py` (VE-01…04), `backend/tests/test_approval_api.py` (VE-05…08) — each test name starts with its VE id; § "Evidence C02" | commit `ede421d` (PR #9) |
 | C03 | `docs/architecture-and-decisions.md` § "C03 Part A" and § "C03 — Architecture" (ADR-005) | `backend/tests/test_architecture.py`; § "C03 — Architecture Evidence" | `c03-architecture` |
 | C04 | none — the course had no C04 assignment (C03 took its place; the slot was the CP1 checkpoint, `docs/course/C02.md` "Vztah k CP1") | — | — |
 | C05 | `docs/architecture-and-decisions.md` § "C05 Detailed Design" (unit: `backend/src/reservations/lifecycle.py`) | `backend/tests/test_lifecycle.py` (DD-T1…T9); § "C05 DD Verification Evidence" | `c05-detailed-design` |
 | C06 | assessment of our `v4.1.0` by team HAH; owner disposition in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment" | F1/F2 reproduced on `v4.1.0`, closed by VE-05.3 (both court kinds), DD-T4, and the season-proof BR-04 test | assessed `v4.1.0`, fixed `v4.1.1` |
-| C07–C08 | `docs/evidence-and-evolution.md` § "Risk Assessment" (part B); status report and design review were shown on `v4.1.0` and are to be rebuilt for the final CP1 grading (§ "Follow-up 2026-11-29") | CI `.github/workflows/ci.yml`; see the C06 row | `v4.1.2` |
-| C08–C11 | assignments in `docs/course/C08.md` … `C11.md`; status in `docs/project-state.md` | — | — |
+| C07–C08 | `docs/evidence-and-evolution.md` § "Risk Assessment" (part B, register R-01…R-08); the original A and C files as presented on `v4.1.0`: `docs/cp1-presented-2026-11-01/`; what they got wrong: § "Follow-up 2026-11-29" | CI `.github/workflows/ci.yml`; see the C06 row | `v4.1.2` |
+| C08 | `docs/intent-and-change.md` § "C08 / CR-01" (Change Card: cancellation cutoff) | `backend/tests/test_c08_cancel_baseline.py` (TC-C08-01/02 on the before baseline); § "C08 — Controlled Change evidence" | PR #100 |
+| C09 | CR-01 implemented, spec v0.4, `CHANGELOG.md` | `backend/tests/test_cancel_cutoff_api.py` (VE-04.9…12); § "C09" and its follow-ups | `v4.2.0` |
+| C10 | `docs/operations-trials.md` (protocol, outcomes written before the run) | § "C10 — Operational situations and logs (executed)" | PR #103 |
+| C11 | `docs/validation-plan.md` (methods A–D) | — (plans only) | PR #101 |
+| C12 | `docs/validation-plan.md` § "C12", `docs/c12/` (kit, checklist) | § "C12" record | see `SUBMISSION.md` |
+| Final submission | `SUBMISSION.md` (index of all of the above) | | see `SUBMISSION.md` §1 |
 
 The latest release tag (see `CHANGELOG.md`) marks one baseline of docs,
 code and tests together. Status of each exercise: `docs/project-state.md`.
@@ -213,4 +233,6 @@ code and tests together. Status of each exercise: `docs/project-state.md`.
 Courtly started as the **SWI** course's engineering-spike deliverable and
 was then expanded by the team into a fuller product. Team **VTG Courts**:
 Adam Vrána, Marek Tyl, Josef Glogar, Adam Mikoláš. Development happens on
-feature branches merged into `main` via reviewed pull requests.
+feature branches merged into `main` via pull requests with CI; how much of
+that was reviewed by another member is recorded per change in
+`docs/evidence-and-evolution.md`.

@@ -1,0 +1,128 @@
+# Git history export for a ZIP without .git (generated 2026-12-05)
+
+## Tags (name, commit, subject)
+v0.2.0  5451954 -> bfd49ab  v0.2.0 — first tagged release
+v0.3.0  e97b540 -> 1685a5f  v0.3.0 — UI/UX remaster on a new design system, C03 push outbox
+v4.0.0  c50e20a -> cf431f2  Courtly v4.0.0 — Clubhouse programme redesign
+c03-architecture  b86f866 -> da3158d  C03 architecture: Confirm Reservation — ADR-005 push outbox (PR #71)
+v4.0.1  8353a75 -> 20dd14f  v4.0.1 — backend 0.3.1 (waitlist through the lifecycle, separate test DB)
+v4.0.2  1ed5ae7 -> 00050fd  v4.0.2 — backend 0.3.2 (booking limits on waitlist accept)
+c05-detailed-design  ef71147 -> 93af6a7  C05 Detailed Design: Reservation Lifecycle (PR #91)
+v4.1.0  1732108 -> 4a23dc1  Release 4.1.0: backend 0.4.0, frontend 4.1.0
+v4.1.1  b3d5d7d -> 9122f2e  Release 4.1.1: C06 findings F1/F2 closed; C07-C08 reporting baseline
+v4.1.2  d05508a -> d80ddfd  Release 4.1.2: CI + precondition tests on both court kinds; C07-C08 reporting baseline
+v4.2.0  7ae426d -> 07f6d49  Release 4.2.0: C09 release of C08 CR-01 (cancellation cutoff), spec v0.4; backend 0.5.0, frontend 4.2.0
+
+## Lockfile sha256 (as stored in git, release v4.2.1)
+f9d2007f8f76ed337fc3b0e11dc578d0c0c0001f9498fb04a86c9fda83e4707c  backend/uv.lock
+49f874a97c853ebdb8f7b99d96931fe83198bdc2890c9d0f8de31d527c5bdcd8  frontend/package-lock.json
+
+## main, first-parent (merges = pull requests)
+98bbf51 2026-12-05 Marek Tyl  Merge pull request #106 from tylmarek1/docs/c12-kit
+d1823b4 2026-12-05 Marek Tyl  Merge pull request #105 from tylmarek1/fix/r07-approval-deadline-guard
+07f6d49 2026-12-05 Marek Tyl  Merge pull request #104 from tylmarek1/chore/release-4.2.0-submission
+2d1dcab 2026-11-30 Vrána  Merge pull request #102 from tylmarek1/feat/c09-cancel-cutoff
+e85ef71 2026-11-30 Josef Glogar  Merge pull request #100 from tylmarek1/docs/c08-controlled-change
+9a21fb3 2026-11-29 M1ko20  Merge pull request #103 from tylmarek1/docs/c10-operations-protocol
+801cf94 2026-11-29 Marek Tyl  Merge pull request #101 from tylmarek1/docs/c11-validation-plan
+2be922a 2026-11-29 Marek Tyl  Merge pull request #99 from tylmarek1/docs/cp1-reconcile
+73f2bbe 2026-11-29 Marek Tyl  Merge pull request #98 from tylmarek1/docs/course-c08-c11
+da1c128 2026-11-02 Vrána  Merge pull request #97 from tylmarek1/docs/cp1-defence-date
+d80ddfd 2026-11-02 Vrána  Merge pull request #96 from tylmarek1/chore/cp1-risk-treatments
+9122f2e 2026-11-02 Vrána  Merge pull request #95 from tylmarek1/fix/c06-findings-disposition
+4a23dc1 2026-10-19 Vrána  Merge pull request #94 from tylmarek1/fix/lifecycle-br09-release-4.1.0
+77a68f8 2026-10-12 Vrána  Merge pull request #93 from tylmarek1/docs/readme-sync
+6775559 2026-10-12 Vrána  Merge pull request #92 from tylmarek1/docs/team-approval-c01-c05
+93af6a7 2026-10-12 Vrána  Merge pull request #91 from tylmarek1/feat/c05-detailed-design
+49a7143 2026-10-08 Vrána  Merge pull request #90 from tylmarek1/docs/venues-ui-close-out
+9c88e56 2026-10-08 Vrána  Merge pull request #89 from tylmarek1/feat/player-pricing-payments-ui
+743a238 2026-10-08 Vrána  Merge pull request #88 from tylmarek1/feat/admin-ui-venues-pricing-payments
+939d484 2026-10-08 Vrána  Merge pull request #87 from tylmarek1/feat/payments-completion
+e693a1f 2026-10-08 Vrána  Merge pull request #86 from tylmarek1/feat/payments
+6a8d9d6 2026-10-08 Vrána  Merge pull request #85 from tylmarek1/feat/opening-hours-and-pricing
+4815218 2026-10-08 Vrána  Merge pull request #84 from tylmarek1/feat/venues-and-manager-scoping
+100a23a 2026-10-08 Vrána  Merge pull request #83 from tylmarek1/feat/structured-logging-audit-log
+5b5e2fb 2026-10-08 Vrána  Merge pull request #82 from tylmarek1/feat/alembic-migrations
+32d91e9 2026-10-08 Vrána  Merge pull request #81 from tylmarek1/feat/book-time-picker
+9999f3c 2026-10-08 Vrána  Merge pull request #80 from tylmarek1/feat/i18n-cs-polish-navbar-demo-login
+00050fd 2026-10-08 Vrána  Merge pull request #79 from tylmarek1/fix/waitlist-accept-booking-limits
+20dd14f 2026-10-08 Vrána  Merge pull request #78 from tylmarek1/chore/release-backend-0.3.1
+00c2d56 2026-10-08 Vrána  Merge pull request #77 from tylmarek1/fix/separate-test-database
+64d79c0 2026-10-08 Vrána  Merge pull request #76 from tylmarek1/fix/waitlist-accept-lifecycle
+cf431f2 2026-10-08 Vrána  Merge pull request #75 from tylmarek1/chore/release-v4.0.0
+a3b05ec 2026-10-08 Vrána  Merge pull request #74 from tylmarek1/feat/ui-editorial-redesign
+1685a5f 2026-10-07 Vrána  Merge pull request #73 from tylmarek1/chore/release-v0.3.0
+0bf0701 2026-10-07 Vrána  Merge pull request #72 from tylmarek1/feat/ui-remaster
+da3158d 2026-10-05 Marek Tyl  Merge pull request #71 from tylmarek1/feat/c03-notification-outbox
+d9c5401 2026-10-05 Vrána  docs: C03 Part A — AS-IS trace of Confirm Reservation (#70)
+a26884c 2026-09-24 Vrána  docs: catch up docs/skills/screenshots after this session's frontend work (#69)
+14d9c20 2026-09-24 Vrána  fix(frontend): rebuild player search as an inline list, fix occupancy legend overlap (#68)
+d32437e 2026-09-24 Vrána  feat(frontend): reorganize navbar into logical groups, add app-wide dark mode (#67)
+24c8833 2026-09-23 Vrána  feat(frontend): adapt the navbar itself to each signed-in role (#66)
+2fb7962 2026-09-23 Vrána  feat(frontend): give venue managers and admins a real dashboard landing view (#65)
+42bd194 2026-09-23 Vrána  refactor: migrate frontend primitives to the real shadcn/ui CLI registry (#64)
+bfd49ab 2026-09-23 Vrána  chore: cut v0.2.0 — the first tagged release (#63)
+32405f5 2026-09-23 Vrána  fix: bring Players, Teams, Chat, and profile detail pages onto the app's page shell (#62)
+61c6ce3 2026-09-23 Vrána  fix: switch achievement icons from emoji to Lucide for visual consistency (#61)
+f451e65 2026-09-23 Vrána  fix: UI polish round 2 — dashboard grid overflow, admin form fits, courts dedup (#60)
+d86a40b 2026-09-23 Vrána  feat: UI polish round 1 — tabs overflow, court-card overflow, design tokens (#59)
+1368c27 2026-09-22 Vrána  feat: second UX-completeness pass — endpoint-to-frontend + remaining pages (#58)
+ec18d59 2026-09-22 Vrána  docs: close the UX-completeness audit and teams/chat rebuild in capability-map (#57)
+57577fe 2026-09-22 Vrána  feat: rebuild chat with message delete, reactions, and photo attachments (#56)
+fd90756 2026-09-22 Vrána  feat: rebuild teams with public discovery/join, a captain role, and avatars (#55)
+0440de8 2026-09-22 Vrána  feat: make the players directory browsable and fix a follower-list privacy gap (#54)
+dbae7ea 2026-09-22 Vrána  feat: surface guest lists, actors, expiries and ratings in the admin panel (#53)
+9f80d51 2026-09-22 Vrána  feat: surface facility blocks, approval requirement and recurring status in booking UX (#52)
+69d2b7c 2026-09-22 Vrána  fix: bring frontend NotificationType back in sync with the backend (#51)
+439e7d5 2026-09-22 Vrána  docs: record the Courtly Communities UX follow-up in capability-map (#50)
+696bc60 2026-09-22 Vrána  docs: catch up the Help Center for Courtly Communities (#49)
+f39e119 2026-09-22 Vrána  feat: show recent games on a player profile (#48)
+5f66f3b 2026-09-22 Vrána  feat: allow attaching photos when writing a review (#47)
+dc86835 2026-09-22 Vrána  feat: add player search and a players directory (#46)
+bec3f92 2026-09-22 Vrána  docs: catch up documentation after the "Courtly Communities" session (#45)
+382f60c 2026-09-22 Vrána  feat: add activity feed (#44)
+fdb5d21 2026-09-22 Vrána  feat: add seasonal challenges (#43)
+710ec51 2026-09-22 Vrána  feat: add match results and skill rating (#42)
+57c1fba 2026-09-22 Vrána  feat: add persistent teams/clubs with their own group chat (#41)
+9e27528 2026-09-22 Vrána  feat: add real-time chat (DM and reservation group chat) (#40)
+f3df8ca 2026-09-22 Vrána  feat: let players comment on each other's reviews (#39)
+3e5016f 2026-09-22 Vrána  feat: add public player profiles and follow (#38)
+4b3f26c 2026-09-22 Vrána  perf: lazy-load gallery/list images and cache uploads indefinitely (#37)
+4dd137b 2026-09-22 Vrána  feat: add web push notifications (#36)
+f96e335 2026-09-22 Vrána  feat: let players attach photos to their reviews (#35)
+6628627 2026-09-22 Vrána  feat: let venue managers repeat a facility block weekly (#34)
+2bc176e 2026-09-22 Vrána  perf: bound the previously-unbounded list endpoints with limit/offset (#33)
+d5b0819 2026-09-22 Vrána  feat: add per-category notification mute preferences (#32)
+72692c5 2026-09-22 Vrána  feat: add a "Book again" shortcut to past reservations (#31)
+c2cc4e0 2026-09-22 Vrána  feat: let venue managers reply to reviews (#30)
+8ead8a2 2026-09-22 Vrána  feat: add a photo gallery to courts (#29)
+df7d433 2026-09-22 Vrána  fix: give every Switch an accessible name; verify booking flow is keyboard-complete (#28)
+bc415f2 2026-09-22 Vrána  fix: add an empty state to the admin Courts tab (#27)
+ae8eda0 2026-09-22 Vrána  feat: add a window selector to admin stats and fix CSV export ignoring the status filter (#26)
+026de36 2026-09-22 Vrána  fix: single-day view for the week calendar below sm breakpoint (#25)
+55ff03c 2026-09-22 Vrána  fix: backend hardening batch — decompression bomb guard, unhandled-exception logging, concurrency contract docs (#24)
+45c57c4 2026-09-22 Vrána  fix: isolate worker tick sub-tasks so one failure can't block the rest (#23)
+ed9a71e 2026-09-22 Vrána  feat: add rate-limiting to /auth/login and /auth/register (#22)
+43a1287 2026-09-22 Vrána  chore: add engineering capability map and close the improvement-tracking loop (#21)
+7056a58 2026-09-21 Vrána  feat: add an ADMIN role above VENUE_MANAGER (#20)
+b56ae66 2026-09-21 Vrána  feat: whole-application UI/UX polish pass (#19)
+cd1b4ed 2026-09-21 Vrána  docs: add a living codebase map, separate from CLAUDE.md's how-to-work role (#18)
+7488ba4 2026-09-21 Vrána  docs: rewrite root README as a project entry point, not a course log (#17)
+3f9cb91 2026-09-21 Vrána  feat: add a Help Center and surface hidden features on the landing page (#16)
+0a7a2cb 2026-09-21 Vrána  docs: fix overstated claim in project-state's How-to-add-C03 note (#15)
+aaa03ad 2026-09-21 Vrána  fix: default /code-review to low effort, 0 subagents, diff-scoped only (#14)
+c703d42 2026-09-21 Vrána  chore: mark C01/C02 status explicitly, remove obsolete cviko1/ residue (#13)
+cf5df74 2026-09-21 Vrána  fix: make review scale with risk, not with how many skills exist (#12)
+a0565d5 2026-09-21 Vrána  chore: course source-of-truth + workflow/gate system for Claude sessions (#11)
+456ba82 2026-09-21 Vrána  chore: repository governance pass — fix Claude context drift (#10)
+ede421d 2026-09-21 M1ko20  Merge pull request #9 from tylmarek1/feat/c02-spec-and-approval-flow
+f9bf1e4 2026-09-21 Vrána  Merge pull request #8 from tylmarek1/chore/team-git-workflow
+e6ec574 2026-09-21 Vrána  Merge pull request #7 from tylmarek1/worktree-improve-app-c01
+0fc4eb3 2026-09-21 Vrána  claude code
+8f76f23 2026-09-17 Vrána  fixes + ui improv..
+26e6c8a 2026-09-15 Vrána  ui improvements
+036e2dd 2026-09-14 Vrána  Merge pull request #6 from tylmarek1/c01-spike-review
+10d314f 2026-09-14 tmac  Docs: main is now the working branch (merged branches deleted)
+7608e03 2026-09-14 tmac  Mark C01 review loop done: PR #5 approved and merged
+2822c99 2026-09-14 Josef Glogar  Merge pull request #5 from tylmarek1/c01-spike
+5465f9f 2026-09-14 tmac  C01: project scaffold, Project Frame, CP1 walking skeleton
