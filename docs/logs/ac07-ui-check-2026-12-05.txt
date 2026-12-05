@@ -1,0 +1,14 @@
+# AC-07 (C08 CR-01) + CR-01a UI check, 2026-12-05T14:48Z
+# Code: main at ceb8ca0 (src = v4.2.3); API fastapi run :8000 restarted on this code, frontend npm run dev :5173; local Docker PostgreSQL 16
+# Script: docs/logs/ac07_ui_check.py (a throwaway player + two CONFIRMED bookings via the API, then the card menus read in headless Chrome)
+# Expected: inside the 2 h cutoff no Cancel and no Reschedule, the cutoff note instead; outside it both offered
+inside cutoff: af775798-abfc-4aba-8972-2651e54bf36b start 2026-12-05T16:30:00+00:00 (104 min from now), CONFIRMED
+court: Badminton Court 1
+outside cutoff: 6b7f75a2-7a2c-4713-8a1e-eb2f5d69fabb start 2026-12-06T17:00:00+00:00 (1573 min from now), CONFIRMED
+/app shows 3 reservation card(s)
+card 1: no menu (summary card): BADMINTON Badminton court illustration INDOOR NEXT UP IN 2 HOURS BADMINTON COURT
+card 2: SAT 5 DEC BADMINTON COURT 1 CONFIRMED 17:30–18:30 Today 1 h 250 Kč Check in
+  menu: ['Details', 'Pay 250 Kč', 'Invite', 'Open to players', 'Add to calendar', 'Split cost', 'Can no longer be cancelled here: less than 2 h to the start. Contact the venue.']
+card 3: SUN 6 DEC BADMINTON COURT 1 CONFIRMED 18:00–19:00 Tomorrow 1 h 250 Kč
+  menu: ['Details', 'Pay 250 Kč', 'Check in', 'Invite', 'Open to players', 'Reschedule', 'Add to calendar', 'Split cost', 'Cancel']
+# Result: as expected. Screenshots: docs/logs/ac07-inside-cutoff.png, docs/logs/ac07-outside-cutoff.png

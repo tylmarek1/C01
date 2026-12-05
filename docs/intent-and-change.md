@@ -230,3 +230,7 @@ Found by a pre-submission review of `v4.2.2`, after CR-01 had shipped in `v4.2.0
   - Without the change CR-01a-1 and CR-01a-3 **failed**; with it all **3 passed**.
   CR-01a-2 is the allowed case and passes both ways.
 - *Peer review:* PENDING, together with the card's own (I-1).
+- *AC-07 executed (2026-12-05):* in a real browser on `v4.2.3` code, the player's card hides
+  Cancel and Reschedule inside the cutoff and gives the reason; outside the cutoff it offers both.
+  **PASS** (`docs/logs/ac07-ui-check-2026-12-05.txt`, two screenshots). The manager's view inside
+  the cutoff was not checked in the browser.

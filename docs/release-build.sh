@@ -9,8 +9,8 @@ set -eu
 rev="${1:?commit or tag}"; work="${2:?empty work directory}"
 mkdir -p "$work"
 git -c core.autocrlf=false archive --format=tar "$rev" | tar -x -C "$work"
-SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$rev")"; export SOURCE_DATE_EPOCH
-echo "# release build of $(git rev-parse --short "$rev") ($rev), SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
+SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$rev^{commit}")"; export SOURCE_DATE_EPOCH
+echo "# release build of $(git rev-parse --short "$rev^{commit}") ($rev), SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
 echo "# $(uv --version); node $(node --version); npm $(npm --version)"
 (cd "$work/backend" && uv build --wheel -q -o dist >/dev/null 2>&1 && sha256sum dist/*.whl)
 (cd "$work/frontend" && npm ci --silent >/dev/null 2>&1 && npm run build --silent >/dev/null 2>&1 \
