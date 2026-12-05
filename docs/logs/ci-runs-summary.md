@@ -1,6 +1,6 @@
 # CI run excerpts (GitHub Actions, `.github/workflows/ci.yml`)
 
-Exported 2026-12-05 (runs up to PR #109) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
+Exported 2026-12-05 (runs up to the v4.2.3 tag) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
 
 ## 41367706826 — first CI run (PR #96, R-02 treatment)
 
@@ -163,5 +163,25 @@ frontend | ^[[32m✓ built in 452ms^[[39m
 backend | 526 passed, 2 warnings in 297.86s (0:04:57)
 frontend | added 431 packages, and audited 432 packages in 5s
 frontend | ^[[32m✓ built in 432ms^[[39m
+```
+
+## 47529237420 — tag v4.2.3
+
+`7f21029 v4.2.3 push success 2026-12-05T14:12:49Z`
+
+```
+backend | 526 passed, 2 warnings in 287.37s (0:04:47)
+frontend | added 431 packages, and audited 432 packages in 5s
+frontend | ^[[32m✓ built in 440ms^[[39m
+```
+
+## 47529231765 — main after PR #109
+
+`7f21029 main push success 2026-12-05T14:12:46Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 6s
+frontend | ^[[32m✓ built in 518ms^[[39m
+backend | 526 passed, 2 warnings in 299.53s (0:04:59)
 ```
 

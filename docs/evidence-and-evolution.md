@@ -1227,3 +1227,8 @@ Patch on top of `v4.2.2`: CR-01a (§ "Follow-up 2026-12-05 (3)"), plus the corre
 | Verification | CI on PR #109, run 47528023235 on `35848d7`: backend **526 passed**, frontend build + lint green. Local Windows: 526 passed (`docs/logs/pytest-local-windows-2026-12-05.txt`, run 3). The CI run of the tag itself is recorded after tagging in `docs/logs/ci-runs-summary.md` |
 | Rollback | revert to `v4.2.2`: code only, no schema or data change; reschedule then ignores the cutoff again |
 | Decision | **CONDITIONAL**, as for `v4.2.2`. Still open: C12 (R-09); a clean checkout by a member other than the author (R-01, I-3); the peer review of CR-01 and CR-01a (I-1) |
+
+**Tag CI of `v4.2.3`** (added after tagging): run 47529237420 on `7f21029` (the merge of PR #109,
+tree = `35848d7` + the release-record commit). Backend **526 passed**, frontend build + lint green.
+The `main` run 47529231765 was green too. Both are in `docs/logs/ci-runs-summary.md`. PR #109 was
+merged by its author (Marek Tyl) with no review, like #108.
