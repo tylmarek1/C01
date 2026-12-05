@@ -1,6 +1,6 @@
 # CI run excerpts (GitHub Actions, `.github/workflows/ci.yml`)
 
-Exported 2026-12-05 with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
+Exported 2026-12-05 (runs up to PR #108) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
 
 ## 41367706826 — first CI run (PR #96, R-02 treatment)
 
@@ -102,5 +102,26 @@ frontend | > frontend@4.2.0 lint
 frontend | > oxlint
 frontend | 
 frontend | ##[warning]src/components/ui/button.tsx:80:18: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+```
+
+## 47525017906 — PR #108, first push 70025c8 (the audit-listener defect, second occurrence)
+
+`70025c8 fix/one-clock-per-comparison pull_request failure 2026-12-05T13:26:25Z`
+
+```
+backend | FAILED tests/test_audit_log_api.py::test_a_status_change_outside_a_request_is_audited_without_an_actor - ValueError: not enough values to unpack (expected 2, got 0)
+backend | 1 failed, 521 passed, 2 warnings in 324.45s (0:05:24)
+frontend | added 431 packages, and audited 432 packages in 5s
+frontend | ✓ built in 552ms
+```
+
+## 47525844032 — PR #108 at 9de0b7a (audit fix)
+
+`9de0b7a fix/one-clock-per-comparison pull_request success 2026-12-05T13:35:37Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 4s
+frontend | ✓ built in 685ms
+backend | 523 passed, 2 warnings in 296.60s (0:04:56)
 ```
 

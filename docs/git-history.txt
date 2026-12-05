@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-05, HEAD 3318a8c)
+# Git history export for a ZIP without .git (generated 2026-12-05, HEAD 9de0b7a)
 
 ## Tags (name, tag object -> commit, subject)
 v0.2.0  5451954 -> bfd49ab  v0.2.0 — first tagged release
@@ -19,6 +19,8 @@ f9d2007f8f76ed337fc3b0e11dc578d0c0c0001f9498fb04a86c9fda83e4707c  backend/uv.loc
 49f874a97c853ebdb8f7b99d96931fe83198bdc2890c9d0f8de31d527c5bdcd8  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
+9de0b7a 2026-12-05 tylmarek1_tmwd  fix(audit): mark the factory instead of asking SQLAlchemy's id-keyed registry
+70025c8 2026-12-05 tylmarek1_tmwd  Release 4.2.2: one clock per comparison, C10 restart log, CP1 refreshed
 3318a8c 2026-12-05 Marek Tyl  Merge pull request #107 from tylmarek1/chore/submission-consistency
 98bbf51 2026-12-05 Marek Tyl  Merge pull request #106 from tylmarek1/docs/c12-kit
 d1823b4 2026-12-05 Marek Tyl  Merge pull request #105 from tylmarek1/fix/r07-approval-deadline-guard

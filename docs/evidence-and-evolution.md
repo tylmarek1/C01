@@ -1076,7 +1076,7 @@ ratings and history stay as written.
 
 | Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Actual residual | Owner, next step |
 |---|---|---|---|---|---|---|
-| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | One of three members has run the clean checkout: Marek Tyl on a second machine, 2026-11-29 (§ "Follow-up 2026-11-29 — clean checkout"). Josef Glogar and Adam Mikoláš have not. Commit share still uneven: `git shortlog -sn --no-merges` = 101 of 137 by Adam Vrána | **NOT VERIFIED, HIGH (6)**. The treatment is overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.2` and records the result before the `final-submission` tag. The same run closes C09 step 5 and action P3 |
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | One of three members has run the clean checkout: Marek Tyl on a second machine, 2026-11-29 (§ "Follow-up 2026-11-29 — clean checkout"). Josef Glogar and Adam Mikoláš have not. Commit share still uneven: `git shortlog -sn --no-merges` = 101 of 137 by Adam Vrána (101 of 139 at the `v4.2.2` tag) | **NOT VERIFIED, HIGH (6)**. The treatment is overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.2` and records the result before the `final-submission` tag. The same run closes C09 step 5 and action P3 |
 | R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02. The only red runs (2) were traced to a real defect and fixed above | **LOW (2)** | Adam Vrána. Trigger: any red run is recorded here, not re-run silently |
 | R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | Summer-clock run (2026-11-02); the two-clock defect found and fixed above, with regression tests; full suite 520/520 on a machine whose database clock drifts | **LOW (2)** | Adam Vrána. Trigger: a failing test with an empty diff; the DST change 2027-03-28 |
 | R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site since `v4.1.2`: 13 `transition(` calls in `backend/src` then and now. DD-T9 keeps the race test | **MEDIUM (3)**, accepted | Adam Vrána. Trigger: a diff adds a call site |
@@ -1122,3 +1122,21 @@ The entries stay as written; these replace the parts named.
   values were committed together (`8ee64a2`) and run in CI on that commit. Git therefore cannot
   show that the expectations were written before the run. They are derived from spec v0.3
   (approved 2026-10-12), which does predate it.
+
+### Release `v4.2.2` (2026-12-05)
+
+Backend-only patch on top of `v4.2.1`: one clock per comparison, the audit-listener fix and the worker start/stop log
+(§ "Follow-up 2026-12-05 (2)"), plus the documents of the final submission. The final
+submission is built on it.
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.1 → **0.5.2**; frontend stays **4.2.0** (no frontend change since `v4.2.0`) |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged (the new Python-side default needs no migration) |
+| Locked dependencies | sha256 as stored in git: `backend/uv.lock` `0739c051c852e40f…`, `frontend/package-lock.json` `49f874a97c853ebd…` (unchanged since `v4.2.0`); full hashes in `docs/git-history.txt` once regenerated for the tag |
+| Built artifacts | Built on Windows 11 from `git -c core.autocrlf=false archive` (LF, as in git) with `SOURCE_DATE_EPOCH` = that commit's time: the backend from `9de0b7a`, the frontend from `70025c8` (no frontend change after it; both trees are identical in the tag); uv 0.11.24, Node 22.16.0 / npm 10.9.2. **Backend wheel** `reservations-0.5.2-py3-none-any.whl` sha256 `329590eebfe83da2f6b92c629a8a4aad544341883d27cafc4c80816330e45280`; two builds gave the same bytes (the hash depends on `SOURCE_DATE_EPOCH`). **Frontend `dist/`** (76 files): `find . -type f \| sort \| xargs sha256sum \| sha256sum` = `53861371709e1a75…` for this build, but a second build from the same sources gave `d9bb375724a996a1…`. **The frontend build is not byte-reproducible**: the generated CSS lists Tailwind's custom-property defaults (`--tw-*: initial`) in a different order from run to run, and its hash cascades into the chunk names; the JS chunks compared differed only in those imported names. Identity for the frontend is therefore the source commit + `package-lock.json`, not a dist hash |
+| Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 |
+| Non-secret config | unchanged |
+| Verification | local, Windows: full suite 520 passed before the regression tests were added and **523 passed** on `9de0b7a` (`docs/logs/pytest-local-windows-2026-12-05.txt`); the Confirm thread 143 passed with them (`docs/logs/cp1-confirm-thread-2026-12-05.txt`). CI on the release PR #108: run 47525844032 on `9de0b7a`, backend **523 passed** on PostgreSQL 16, frontend build + lint green (the first push, run 47525017906, hit the audit-listener defect: `1 failed, 521 passed`) |
+| Rollback | revert to `v4.2.1`: code only, no schema or data change |
+| Decision | **CONDITIONAL**, as for `v4.2.1`. Still open: a clean checkout by a member other than the author (R-01, I-3); the peer review of CR-01 (I-1); C12 (R-09) |
