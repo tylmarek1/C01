@@ -1,0 +1,8 @@
+# Local full backend suite, Windows 11 + PostgreSQL 16 in Docker (port 55432), 2026-12-05
+# branch fix/one-clock-per-comparison (v4.2.1 + the one-clock fix), command: cd backend && uv run pytest -q -p no:cacheprovider
+.venv\Lib\site-packages\starlette\testclient.py:53
+  D:\GitHub\M-SWI\C01\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+520 passed, 2 warnings in 281.15s (0:04:41)

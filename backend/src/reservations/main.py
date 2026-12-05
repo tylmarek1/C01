@@ -37,6 +37,7 @@ from reservations.observability import RequestContextMiddleware, configure_loggi
 from reservations.worker import run_forever, run_push_dispatcher
 
 logger = logging.getLogger("reservations.api")
+worker_logger = logging.getLogger("reservations.worker")
 
 
 @asynccontextmanager
@@ -49,11 +50,16 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings.log_format, settings.log_level)
         tasks.append(asyncio.create_task(run_forever(session_factory)))
         tasks.append(asyncio.create_task(run_push_dispatcher(session_factory)))
+        # C10 situation 4: a restart should be visible in the app's own log,
+        # not only in uvicorn's lines.
+        worker_logger.info("Background worker and push dispatcher started")
     try:
         yield
     finally:
         for task in tasks:
             task.cancel()
+        if tasks:
+            worker_logger.info("Background worker and push dispatcher stopped")
 
 
 app = FastAPI(title="Sports Court Reservations", lifespan=lifespan)

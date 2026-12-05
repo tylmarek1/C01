@@ -985,3 +985,120 @@ submission documents. The final submission is built on it.
 | Verification | CI on the release PR (backend on PostgreSQL 16 + frontend build/lint); the R-07 code itself: CI 520 passed on `d1823b4` |
 | Rollback | revert to `v4.2.0`: `alembic downgrade 0006` drops the constraint; no data changes |
 | Decision | **CONDITIONAL**, as for `v4.2.0`. Still open: a clean checkout by a member other than the author; the peer review of CR-01; C12 |
+
+### Follow-up 2026-12-05 (2) — one clock per comparison, the C10 restart re-run, CI history
+
+**Defect: two clocks in one comparison.** On the Windows PC used for C10 the full suite had 5
+failures that CI never showed: 4 in `test_push_api.py`, 1 in
+`test_chat_api.py::test_dm_round_trip_and_unread_count`. The same 5 failed on `v4.2.1` with no
+local change.
+- *Cause.* PostgreSQL in the Docker VM runs on the VM's clock, which was measured
+  0.25–0.6 s ahead of the host (`select now()` between two host `date` calls). Two comparisons
+  mixed that clock with the application's `datetime.now()`:
+  - push outbox: `next_attempt_at` came from the database (`server_default=now()`), but
+    `push_delivery.dispatch_due()` compares it with the application's clock. A just-queued push
+    was "not yet due" and waited one more dispatcher cycle;
+  - chat: `Message.created_at` comes from the database, but `last_read_at` was set from the
+    application's clock. A message read right after it arrived still counted as unread.
+- *Impact.* The same happens in production whenever the database host's clock drifts from the
+  API's. The effect is a delay of one dispatcher cycle or a wrong unread badge. Booking rules are
+  not affected: they compare application-clock values with each other.
+- *Fix.* Each comparison now uses one clock:
+  - `PushDelivery.next_attempt_at` gets a Python-side default from the application's clock (the
+    clock `dispatch_due()` uses). The server default stays, so the schema does not change;
+  - `last_read_at` is set to the database's `now()`, the clock of `Message.created_at`.
+- *Regression tests.* `backend/tests/test_one_clock.py` moves the application's clock one hour
+  back, as a large stand-in for drift. Without the fix: **2 failed**; with it: **2 passed**.
+- *Full suite on the same Windows PC with the fix:* **520 passed, 0 failed**
+  (`docs/logs/pytest-local-windows-2026-12-05.txt`; run before the 2 new tests were added). This
+  is the first local run on that machine with no failure.
+- *Still mixing clocks:* the three "recent N days" statistics found in the 2026-11-02 R-03 run.
+  They compare database `created_at` with an application window measured in days, so drift in
+  seconds cannot change their result. Left as they are.
+
+**C10 situation 4, graceful stop, re-run on Windows.** In C10 (2026-11-29) the process could only
+be killed (`taskkill /F`), so "Stop: nothing" was logged and the shutdown log stayed NOT VERIFIED.
+- *Method.* The API was started the README way (`uv run fastapi run`) in its own process group,
+  and the Windows console stop event (`CTRL_BREAK_EVENT`, what Ctrl+Break sends) was sent to the
+  group.
+- *Change.* The app now logs its own start and stop: `reservations.worker` "Background worker and
+  push dispatcher started" / "… stopped", in `main.lifespan`. Before, only uvicorn's lines showed a
+  restart.
+- *Observed* (`docs/logs/c10-restart-windows-2026-12-05.log`):
+  - the `uv` wrapper exited at once (`0xC000013A`);
+  - the application then shut down gracefully: uvicorn "Shutting down" → "Waiting for application
+    shutdown" → our "… stopped" line → "Application shutdown complete" → "Finished server process";
+  - the same with `fastapi run` and `python -m uvicorn` started directly: exit within 0.2 s.
+- *Not repeated.* The data part of situation 4 (the `CONFIRMED` reservation survives, a new
+  operation works) was verified on 2026-11-29 and nothing on that path changed.
+- C10's "log at graceful shutdown NOT VERIFIED" is therefore **closed**. `/health` not checking the
+  database stays an accepted gap.
+
+**CI history exported.** GitHub deletes Actions logs after 90 days, so the summary lines of the
+runs cited in this file are kept in `docs/logs/ci-runs-summary.md`.
+- From the first run (2026-11-02) to `v4.2.1`: **38 runs, 37 green, 1 red**. Until now the red
+  run was not recorded anywhere in this file.
+- *The red run.* 46301567301 on `86184cb` (PR #102, 2026-11-29): `1 failed, 514 passed`.
+  `test_audit_log_api.py::test_a_status_change_outside_a_request_is_audited_without_an_actor`
+  found **0** audit rows where it expects 2.
+- The next two commits changed only `docker-compose.yml`, READMEs and
+  `test_architecture.py`, and every later run passed.
+- *Reproduction attempt.* The test file was run 25 times locally: **25 × 7 passed**. Not
+  reproduced; cause unknown.
+- *Classification.* An **open issue** (it happened), not a fixed defect. Trigger: if it fails
+  again, keep the database state and investigate before re-running.
+
+### Risk register at `v4.2.2` (2026-12-05) — the one current register
+
+Same scale (B3/B4) and rule as above: an actual residual only where the treatment was carried out
+and checked. This table replaces the residual columns of the earlier registers. Their initial
+ratings and history stay as written.
+
+| Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Actual residual | Owner, next step |
+|---|---|---|---|---|---|---|
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | One of three members has run the clean checkout: Marek Tyl on a second machine, 2026-11-29 (§ "Follow-up 2026-11-29 — clean checkout"). Josef Glogar and Adam Mikoláš have not. Commit share still uneven: `git shortlog -sn --no-merges` = 101 of 137 by Adam Vrána | **NOT VERIFIED, HIGH (6)**. The treatment is overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.2` and records the result before the `final-submission` tag. The same run closes C09 step 5 and action P3 |
+| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02; 37 of 38 runs green, the red one investigated above | **LOW (2)** | Adam Vrána. Trigger: any red run is recorded here, not re-run silently |
+| R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | Summer-clock run (2026-11-02); the two-clock defect found and fixed above, with regression tests; full suite 520/520 on a machine whose database clock drifts | **LOW (2)** | Adam Vrána. Trigger: a failing test with an empty diff; the DST change 2027-03-28 |
+| R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site since `v4.1.2`: 13 `transition(` calls in `backend/src` then and now. DD-T9 keeps the race test | **MEDIUM (3)**, accepted | Adam Vrána. Trigger: a diff adds a call site |
+| R-05 spec ↔ code precondition gaps | Scope / Requirements | MEDIUM (4) | MITIGATE | OP-01…06 sweep (2026-11-02); CR-01 added VE-04.9…04.12 with the spec change (C09) | **LOW (2)** | Marek Tyl. Trigger: a VE test that covers one court kind only |
+| R-06 push service during a demo | External dependency | LOW (2) | ACCEPT | In-app inbox as contingency | **LOW (2)**, accepted | Adam Vrána |
+| R-07 approval request without a deadline | Technical / Quality | MEDIUM (3) | MITIGATE | Check constraint + migration `0007` + 4 tests (`v4.2.1`, § "Follow-up 2026-12-05 — R-07 treated") | **LOW (1)** | Josef Glogar. Trigger: an `IntegrityError` naming `reservation_pending_approval_has_deadline` |
+| R-08 late push behind `SKIP LOCKED` | Release / Operation | LOW (2) | ACCEPT | ADR-005 design; one worker process | **LOW (2)**, accepted | Adam Mikoláš. Trigger: a second worker process |
+| **R-09** C12 cannot be run in time | External dependency / Schedule | **HIGH (6)**: L=2 (no participant outside the team booked on 2026-12-05), I=3 (C12 is part of the graded final submission) | MITIGATE | Protocol, data kit and readback ready and piloted end to end with an AI agent on 2026-12-05 (`docs/validation-plan.md`, `docs/c12/`). A session needs one member and one participant for about 25 minutes | **NOT VERIFIED, HIGH (6)** until a session is recorded | Marek Tyl. Contingency: if no session happens, C12 is reported as NOT RUN with the pilot as the only evidence; the pilot is not presented as validation |
+
+**Open issues (they already happened; not risks):**
+- I-1: the peer review of the CR-01 Change Card is PENDING (PR #100; `docs/intent-and-change.md` § "C08 / CR-01").
+- I-2: Josef Glogar's and Adam Mikoláš's approval of spec v0.4 is verbal only.
+- I-3: no clean checkout by a member other than the author (C09 step 5); this is R-01's treatment.
+- I-4: the single unexplained CI failure (run 46301567301, above).
+- I-5: `/health` does not check the database (C10, accepted).
+
+### Follow-up 2026-12-05 (2) — further corrections to earlier entries
+
+The entries stay as written; these replace the parts named.
+- **Node version.** § "C09" step 6 and § "Release `v4.2.1`" say "Node 20 (CI)". CI uses
+  **Node 22** (`.github/workflows/ci.yml`, `node-version: 22`); the second-machine run used
+  22.16.0. "Node.js 20+" in `README.md` is the minimum, not what CI runs.
+- **Lockfile hashes.** The two records hash different bytes.
+  - § "C09" step 6 (`09ae7d5e…`, `dd611064…`) hashed the Windows working copy, which has CRLF line
+    endings (`core.autocrlf=true`).
+  - The same files as stored in git at `d5ae3b7` are `abaf2e9a0638dc4f…` and
+    `9b25290aaf48ad15…`.
+  - From `v4.2.1` on, only the hash of the file as stored in git is recorded:
+    `git show <tag>:backend/uv.lock | sha256sum`.
+- **Rollback of `v4.2.1`.** "No data changes" is not exact. Migration `0007` first backfills a
+  deadline for any `PENDING_APPROVAL` row that has none, then adds the constraint. A downgrade
+  drops the constraint but keeps the backfilled deadlines. That is harmless: BR-12 requires them.
+- **Who merged what.** No PR in this period has a formal review.
+  - Merged by their author: #95, #96, #97 (Adam Vrána); #98, #99, #101, #104–#107 (Marek Tyl).
+  - Merged by another member: #100 (Josef Glogar), #102 (Adam Vrána) and #103 (Adam Mikoláš,
+    with the comment "SOUHLASIM!!").
+  - This replaces any wording that calls a merge a review.
+- **Dates of the C12 plan and the CP1 originals.** `docs/validation-plan.md` § "C12" and
+  `docs/cp1-presented-2026-11-01/` say they were written on 2026-11-30. They were first committed
+  on 2026-12-05 (`30ecd2d`), so git proves only that date. The C12 plan still predates any C12
+  session, since none has run.
+- **TC-C08 "Expected BEFORE execution".** The Change Card, the two test cases and their expected
+  values were committed together (`8ee64a2`) and run in CI on that commit. Git therefore cannot
+  show that the expectations were written before the run. They are derived from spec v0.3
+  (approved 2026-10-12), which does predate it.

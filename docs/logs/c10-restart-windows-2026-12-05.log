@@ -1,0 +1,23 @@
+
+ ?? Starting FastAPI in production mode
+ 
+ ? Using import string: reservations.main:app
+ 
+ ? Server started at http://0.0.0.0:8001
+    Documentation at http://0.0.0.0:8001/docs
+ 
+  Logs:
+ 
+INFO:     Started server process [36764]
+INFO:     Waiting for application startup.
+2026-12-05T13:14:11.507+00:00 INFO    reservations.worker Background worker and push dispatcher started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+2026-12-05T13:14:12.470+00:00 INFO    reservations.access GET /health 200 request_id=079e931717c24beaae4d53167c7af36b method=GET path=/health status=200 duration_ms=145.5
+
+[harness] CTRL_BREAK_EVENT sent to the process group; the uv wrapper exited at once (0xC000013A), the app then shut down gracefully:
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-12-05T13:14:15.610+00:00 INFO    reservations.worker Background worker and push dispatcher stopped
+INFO:     Application shutdown complete.
+INFO:     Finished server process [36764]

@@ -9,10 +9,37 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.2] - 2026-12-05
+
+Backend-only patch: backend 0.5.1 -> 0.5.2, frontend stays 4.2.0, schema head
+stays `0007`. The release the final submission is built on.
+
+### Fixed
+
+- **One clock per comparison:** a queued Web Push now gets its first attempt
+  time from the same (application) clock that decides whether it is due, and
+  opening a conversation marks it read by the same (database) clock that
+  stamps messages. Before, a database clock running ahead of the API's (seen
+  with PostgreSQL in a Docker VM on Windows) delayed new pushes by one
+  dispatcher cycle and left a just-read message counted as unread.
+  Regression tests: `backend/tests/test_one_clock.py`.
+
+### Added
+
+- The API logs when its background worker and push dispatcher start and stop
+  (`reservations.worker`), so a restart is visible in the app's own log (C10).
+
+### Documentation
+
+- One current risk register R-01…R-09 with open issues; C10 graceful-stop
+  run on Windows; exported CI history (`docs/logs/`); refreshed CP1 parts A
+  and C on this release (`docs/cp1-final-2026-12/`); corrections to earlier
+  evidence entries.
+
 ## [4.2.1] - 2026-12-05
 
 Backend-only patch: backend 0.5.0 -> 0.5.1, frontend stays 4.2.0. Schema
-head `0007`. The release the final submission is built on.
+head `0007`.
 
 ### Fixed
 

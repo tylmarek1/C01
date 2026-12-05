@@ -1,0 +1,106 @@
+# CI run excerpts (GitHub Actions, `.github/workflows/ci.yml`)
+
+Exported 2026-12-05 with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
+
+## 41367706826 — first CI run (PR #96, R-02 treatment)
+
+`9dd250d chore/cp1-risk-treatments pull_request success 2026-11-02T00:32:36Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 7s
+frontend | ✓ built in 627ms
+backend | 498 passed, 2 warnings in 270.48s (0:04:30)
+```
+
+## 41369115145 — tag v4.1.2 (C07–C08 reporting baseline)
+
+`d80ddfd v4.1.2 push success 2026-11-02T00:48:19Z`
+
+```
+backend | 498 passed, 2 warnings in 291.63s (0:04:51)
+frontend | added 431 packages, and audited 432 packages in 8s
+frontend | ✓ built in 657ms
+```
+
+## 46301567301 — C09 PR #102 at 86184cb (the one red run)
+
+`86184cb feat/c09-cancel-cutoff pull_request failure 2026-11-29T19:33:30Z`
+
+```
+backend | FAILED tests/test_audit_log_api.py::test_a_status_change_outside_a_request_is_audited_without_an_actor - ValueError: not enough values to unpack (expected 2, got 0)
+backend | 1 failed, 514 passed, 2 warnings in 219.53s (0:03:39)
+frontend | added 431 packages, and audited 432 packages in 4s
+frontend | ✓ built in 562ms
+```
+
+## 46303668984 — C09 release candidate 9ae1d79 (PR #102)
+
+`9ae1d79 feat/c09-cancel-cutoff pull_request success 2026-11-29T19:56:26Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 6s
+frontend | ✓ built in 646ms
+backend | 515 passed, 2 warnings in 240.89s (0:04:00)
+```
+
+## 46387164703 — main after PR #102 (C09 merged)
+
+`2d1dcab main push success 2026-11-30T09:04:33Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 3s
+frontend | ✓ built in 399ms
+backend | 516 passed, 2 warnings in 298.05s (0:04:58)
+```
+
+## 47518759969 — tag v4.2.0
+
+`07f6d49 v4.2.0 push success 2026-12-05T12:16:27Z`
+
+```
+backend | 516 passed, 2 warnings in 215.24s (0:03:35)
+frontend | added 431 packages, and audited 432 packages in 6s
+frontend | ✓ built in 498ms
+frontend | shell: /usr/bin/bash -e {0}
+frontend | ##[endgroup]
+frontend | 
+frontend | > frontend@4.2.0 lint
+frontend | > oxlint
+frontend | 
+frontend | ##[warning]src/components/ui/button.tsx:80:18: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+```
+
+## 47518843023 — main after PR #105 (R-07)
+
+`d1823b4 main push success 2026-12-05T12:17:24Z`
+
+```
+backend | 520 passed, 2 warnings in 279.70s (0:04:39)
+frontend | added 431 packages, and audited 432 packages in 6s
+frontend | ✓ built in 656ms
+frontend | shell: /usr/bin/bash -e {0}
+frontend | ##[endgroup]
+frontend | 
+frontend | > frontend@4.2.0 lint
+frontend | > oxlint
+frontend | 
+frontend | ##[warning]src/components/ui/badge.tsx:48:17: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+```
+
+## 47521165386 — tag v4.2.1
+
+`3318a8c v4.2.1 push success 2026-12-05T12:43:23Z`
+
+```
+backend | 520 passed, 2 warnings in 282.00s (0:04:41)
+frontend | added 431 packages, and audited 432 packages in 4s
+frontend | ✓ built in 450ms
+frontend | shell: /usr/bin/bash -e {0}
+frontend | ##[endgroup]
+frontend | 
+frontend | > frontend@4.2.0 lint
+frontend | > oxlint
+frontend | 
+frontend | ##[warning]src/components/ui/button.tsx:80:18: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+```
+
