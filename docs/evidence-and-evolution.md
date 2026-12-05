@@ -778,7 +778,7 @@ only that these checks ran and passed. It is not an approval to release.
 
 **NOT RUN.** It needs a team member other than the author to clone `d5ae3b7` into an
 empty directory, follow only `README.md`, and record OS, commands and result.
-This is also the open treatment of R-01 and of the CP1 action P3.
+This is also the open treatment of R-01 and of the CP1 action P3 (P2 in the refreshed status report, `docs/cp1-final-2026-12/`).
 
 ### Step 6: release candidate identity
 
@@ -1239,23 +1239,24 @@ merged by its author (Marek Tyl) with no review, like #108.
 
 This table replaces the `v4.2.2` register and the register changes in § "Follow-up 2026-12-05
 (3)". Earlier tables stay as written, as history. Same scale (B3/B4) and rule: an actual residual
-is given only where the treatment was carried out and checked.
+is given only where the treatment was carried out and checked. The columns follow B5 (expected and actual
+residual, acceptance, contingency, trigger).
 
 Top three by actual residual:
 - R-01 and R-09, both HIGH (6), NOT VERIFIED;
 - R-05, MEDIUM (4).
 
-| Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Actual residual | Owner, next step |
-|---|---|---|---|---|---|---|
-| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Planned treatment (2026-11-02): a clean run **and** a dry run by every member. The dry run was dropped with the oral defence (§ "Follow-up 2026-12-05 (3)"); what remains is the clean run. One of three other-than-author runs done: Marek Tyl on a second machine, 2026-11-29. Josef Glogar and Adam Mikoláš have not. Commit share (`git shortlog -sn --no-merges v4.2.3`): Adam Vrána 101 of 142, Marek Tyl 32 (two identities), Adam Mikoláš 9, Josef Glogar 0 | **NOT VERIFIED, HIGH (6)**. Overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.3` and records the result before the `final-submission` tag. The same run closes C09 step 5 and action P3 |
-| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02. The only red runs (2) were traced to a real defect and fixed above | **LOW (2)** | Adam Vrána. Trigger: any red run is recorded here, not re-run silently |
-| R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | Summer-clock run (2026-11-02); the two-clock defect found and fixed above, with regression tests; full suite 526/526 on `v4.2.3` code on a machine whose database clock drifts | **LOW (2)** | Adam Vrána. Trigger: a failing test with an empty diff; the DST change 2027-03-28 |
-| R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site since `v4.1.2`: 12 `transition(` calls in `backend/src` plus one docstring line, then and now (CR-01a added a `check_cancellable` call, which reads and does not write). DD-T9 keeps the race test | **MEDIUM (3)**, accepted | Adam Vrána. Trigger: a diff adds a call site |
-| R-05 spec ↔ code gaps (preconditions, other doors) | Scope / Requirements | MEDIUM (4) | MITIGATE | OP-01…06 sweep (2026-11-02); CR-01 added VE-04.9…04.12 (C09). The risk occurred once more: CR-01a, reschedule bypassed the cutoff, fixed in `v4.2.3`. The paths that free a slot were then listed and checked (§ "Follow-up 2026-12-05 (3)") | **MEDIUM (4)** until someone other than the author has reviewed that list | Marek Tyl. Trigger: a new endpoint that moves, frees or ends a reservation; a VE test that covers one court kind only |
-| R-06 push service during a demo | External dependency | LOW (2) | ACCEPT | In-app inbox as contingency | **LOW (2)**, accepted | Adam Vrána |
-| R-07 approval request without a deadline | Technical / Quality | MEDIUM (3) | MITIGATE | Check constraint + migration `0007` + 4 tests (`v4.2.1`, § "Follow-up 2026-12-05 — R-07 treated") | **LOW (1)** | Josef Glogar. Trigger: an `IntegrityError` naming `reservation_pending_approval_has_deadline` |
-| R-08 late push behind `SKIP LOCKED` | Release / Operation | LOW (2) | ACCEPT | ADR-005 design; one worker process | **LOW (2)**, accepted | Adam Mikoláš. Trigger: a second worker process |
-| **R-09** C12 cannot be run in time | External dependency / Schedule | **HIGH (6)**: L=2 (no participant outside the team booked on 2026-12-05), I=3 (C12 is part of the graded final submission) | MITIGATE | Protocol, data kit and readback ready and piloted end to end with an AI agent on 2026-12-05 (`docs/validation-plan.md`, `docs/c12/`). A session needs one member and one participant for about 25 minutes | **NOT VERIFIED, HIGH (6)** until a session is recorded | Marek Tyl. Contingency: if no session happens, C12 is reported as NOT RUN with the pilot as the only evidence; the pilot is not presented as validation |
+| Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Expected residual | Actual residual | Owner, next step | Acceptance & contingency | Trigger |
+|---|---|---|---|---|---|---|---|---|---|
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Planned treatment (2026-11-02): a clean run **and** a dry run by every member. The dry run was dropped with the oral defence (§ "Follow-up 2026-12-05 (3)"). Clean run so far: Marek Tyl on a second machine, 2026-11-29. He wrote CR-01, so for C09 step 5 this is still the author's run (I-3). Josef Glogar and Adam Mikoláš have not run it. Commit share (`git shortlog -sn --no-merges v4.2.3`): Adam Vrána 101 of 142, Marek Tyl 32 (two identities), Adam Mikoláš 9, Josef Glogar 0 | L=1, I=2 → LOW (2) | **NOT VERIFIED, HIGH (6)**. Overdue (due 2026-11-16) | Marek Tyl. Josef Glogar or Adam Mikoláš runs README § "Run" + tests on `v4.2.3` and records the result before the `final-submission` tag; the same run closes C09 step 5 and action P2 of the refreshed status report | Acceptance: Adam Vrána. Contingency: if no other member runs it before the tag, R-01 stays NOT VERIFIED and is reported as such (`SUBMISSION.md` §5) | a member cannot run the suite from the README |
+| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag since 2026-11-02. The only red runs (2) were traced to a real defect and fixed above | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red run on a tag is reported as an open issue, never as Verified | any red run is recorded here, not re-run silently |
+| R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | Summer-clock run (2026-11-02); the two-clock defect found and fixed above, with regression tests; full suite 526/526 on `v4.2.3` code on a machine whose database clock drifts | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red date-dependent test is fixed like F2, never skipped | a failing test with an empty diff; the DST change 2027-03-28 |
+| R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site since `v4.1.2`: 12 `transition(` calls in `backend/src` plus one docstring line, then and now (CR-01a added a `check_cancellable` call, which reads and does not write). DD-T9 keeps the race test | L=1, I=3 → MEDIUM (3), accepted | **MEDIUM (3)**, accepted | Adam Vrána | Acceptance: Adam Vrána. Contingency: the exclusion constraint still guarantees BR-02 | a diff adds a `transition(` call site |
+| R-05 spec ↔ code gaps (preconditions, other doors) | Scope / Requirements | MEDIUM (4) | MITIGATE | OP-01…06 sweep (2026-11-02); CR-01 added VE-04.9…04.12 (C09). The risk occurred once more: CR-01a, reschedule bypassed the cutoff, fixed in `v4.2.3`. The paths that free a slot were then listed and checked (§ "Follow-up 2026-12-05 (3)") | L=1, I=2 → LOW (2) | **MEDIUM (4)** until someone other than the author has reviewed that list | Marek Tyl | Acceptance: the whole team. Contingency: a gap that is found is fixed or listed as an open issue, as CR-01a was | a new endpoint that moves, frees or ends a reservation; a VE test that covers one court kind only |
+| R-06 push service during a demo | External dependency | LOW (2) | ACCEPT | In-app inbox as contingency | L=2, I=1 → LOW (2) | **LOW (2)**, accepted | Adam Vrána | Acceptance: Adam Vrána. Contingency: show the outbox row and the delivery state instead | a push delivery in state `FAILED` |
+| R-07 approval request without a deadline | Technical / Quality | MEDIUM (3) | MITIGATE | Check constraint + migration `0007` + 4 tests (`v4.2.1`, § "Follow-up 2026-12-05 — R-07 treated") | L=1, I=1 → LOW (1) | **LOW (1)** | Josef Glogar | Acceptance: Josef Glogar. Contingency: the database refuses the commit, so no request without a deadline is stored | an `IntegrityError` naming `reservation_pending_approval_has_deadline` |
+| R-08 late push behind `SKIP LOCKED` | Release / Operation | LOW (2) | ACCEPT | ADR-005 design; one worker process | L=2, I=1 → LOW (2) | **LOW (2)**, accepted | Adam Mikoláš | Acceptance: Adam Mikoláš. Contingency: a skipped row stays `PENDING` and is sent in a later cycle | a second worker process |
+| **R-09** C12 cannot be run in time | External dependency / Schedule | **HIGH (6)**: L=2 (no participant outside the team booked on 2026-12-05), I=3 (C12 is part of the graded final submission) | MITIGATE | Protocol, data kit and readback ready and piloted end to end with an AI agent on 2026-12-05 (`docs/validation-plan.md`, `docs/c12/`). A session needs one member and one participant for about 25 minutes | L=1, I=3 → MEDIUM (3) | **NOT VERIFIED, HIGH (6)** until a session is recorded | Marek Tyl | Acceptance: the whole team. Contingency: if no session happens, C12 is reported as NOT RUN, with the pilot as the only evidence; the pilot is not presented as validation | no session booked a week before the submission |
 
 **Open issues (they already happened; not risks):**
 - I-1: the peer review is PENDING for the CR-01 Change Card (PR #100) and its amendment CR-01a
@@ -1289,3 +1290,40 @@ documentation inconsistencies, now corrected on `main` (no code change, so no ne
   - step 4 was re-run on `v4.2.3` code: 143 passed (`docs/logs/cp1-confirm-thread-v4.2.3.txt`).
 - `SUBMISSION.md` and `docs/project-state.md` lead with the `v4.2.3` tag run (526 passed). The C02
   test counts 43/38 are dated to when C02 closed; both files have 48 tests at `v4.2.3`.
+
+### Follow-up 2026-12-05 (5) — AC-07 executed, the register in full B5 form, build reproducibility
+
+The fourth read-only review (of `main` at `ceb8ca0`) found no defect in the code. It listed the
+following gaps, now closed:
+- **AC-07 had no executed evidence.** AC-07 (`docs/intent-and-change.md`, CR-01) and CR-01a say
+  that the player's card hides Cancel and Reschedule inside the cutoff. The check now runs in a
+  real browser: `docs/logs/ac07-ui-check-2026-12-05.txt`, script `docs/logs/ac07_ui_check.py`.
+  - Setup: one throwaway player with two `CONFIRMED` bookings, made through the API that was
+    restarted on `v4.2.3` code; the menus were read in headless Chrome.
+  - Inside the cutoff (104 min before start), the menu has no Cancel and no Reschedule and shows
+    "Can no longer be cancelled here: less than 2 h to the start. Contact the venue."
+  - Outside it (about 26 h before start), the menu offers both.
+  - Screenshots: `docs/logs/ac07-inside-cutoff.png`, `docs/logs/ac07-outside-cutoff.png`.
+  - **AC-07: PASS** for the player's view. Not checked: the manager's view of a booking inside
+    the cutoff. The API side of that is covered by VE-04.11 and CR-01a-2.
+- **The current register lacked B5 columns.** § "Risk register at `v4.2.3`" now has, per row:
+  - expected residual;
+  - acceptance and contingency;
+  - trigger.
+
+  The values come from the original § "Risk Assessment" where they were set there. The R-01 row
+  no longer counts Marek Tyl's run as "another member's" run, because he wrote CR-01; this
+  matches I-3. It also names the action P2 of the refreshed report (P3 in the 2026-11-01
+  numbering).
+- **The `v4.2.3` wheel is shown to be byte-reproducible.** It was built twice: once on `35848d7`,
+  and once on the tag `v4.2.3` in a fresh directory. Both builds gave sha256 `bfd75717…`
+  (`docs/logs/release-build-v4.2.3.txt`). Both frontend builds also gave the same list hash
+  `92854198…`, but only these two were compared, so the earlier statement for `v4.2.2` stands:
+  the frontend is not known to be reproducible.
+  - `docs/release-build.sh` now resolves a tag to its commit (`rev^{commit}`). It used to put the
+    tag message into `SOURCE_DATE_EPOCH`.
+- **Smaller corrections:**
+  - `SUBMISSION.md` now points to the Confirm-thread run on `v4.2.3`;
+  - the two sections both called "Follow-up 2026-12-05 (2)" are cited by their full titles;
+  - `docs/project-state.md` lists A-01…A-07;
+  - `docs/cp1-presented-2026-11-01/README.md` names `v4.2.3`.

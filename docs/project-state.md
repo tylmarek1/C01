@@ -37,7 +37,7 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C07–C08 | **DONE, refreshed for the final submission** (assignment: `docs/course/C07-C08.md`). Presented 2026-11-01 on `v4.1.0` from files outside the repo (kept unchanged in `docs/cp1-presented-2026-11-01/`; what they got wrong: `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29"). CP1 is graded from the final submission (no defence), so A and C were rebuilt on `v4.2.3` in `docs/cp1-final-2026-12/` (A written, five steps; C the six-slide template). B: the one current register R-01…R-09 + open issues, § "Risk register at `v4.2.3`" |
 | C08 | **DONE except the peer review, which is PENDING** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card `docs/intent-and-change.md` § "C08 / CR-01" (ACCEPT A); TC-C08-01/02 PASS on the before baseline (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). PR #100 merged by Josef Glogar (non-author) 2026-11-30, without review comments; the Change Card's peer review (C08 DoD) is still PENDING |
 | C09 | **DONE, release decision CONDITIONAL** (assignment: `docs/course/C09.md`): CR-01 in PR #102 (merged by Adam Vrána), release `v4.2.0`. CI green; clean clone on a second machine (Windows) found and fixed two portability defects, then 515 passed. Spec v0.4 approved by all four (2026-12-05). Open: a clean checkout by a member other than the author. Record: `docs/evidence-and-evolution.md` § "C09" and its follow-ups |
-| C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gap: `/health` does not check the database (accepted). The graceful-shutdown log, NOT VERIFIED on 2026-11-29, was run on 2026-12-05 with the app now logging its worker start/stop (`docs/logs/c10-restart-windows-2026-12-05.log`, evidence § "Follow-up 2026-12-05 (2)") |
+| C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gap: `/health` does not check the database (accepted). The graceful-shutdown log, NOT VERIFIED on 2026-11-29, was run on 2026-12-05 with the app now logging its worker start/stop (`docs/logs/c10-restart-windows-2026-12-05.log`, evidence § "Follow-up 2026-12-05 (2) — one clock per comparison, the C10 restart re-run, CI history") |
 | C11 | **DONE** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D (merged PR #101) |
 | C12 | **NOT RUN** (assignment: `docs/course/C12.md`): the method choice and protocol amendments are written before execution in `docs/validation-plan.md` § "C12". A pilot run of the protocol with an AI agent (not a C12 participant) on 2026-12-05 showed the kit and readback work (`docs/c12/`). Open: a session with one person outside the team, then the record |
 | Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): `SUBMISSION.md` in the repo root (student IDs filled; the C12 record and the final snapshot tag still to come). Exercise group: C/04 (S. Štolfa, Monday 9:00). Open: C12, then the ZIP |
@@ -101,7 +101,7 @@ v0.2") now holds formally, not just behaviourally.
 
 - **C12 + final submission:** the validation session with a participant outside
   the team; then the `final-submission` tag and the ZIP (`SUBMISSION.md` §1).
-- **Risks still open:** presented action P3
+- **Risks still open:** presented action P3 (P2 in the refreshed report)
   (reproducible build, Josef Glogar) has no evidence; and the
   risk treatment that is still NOT VERIFIED (`docs/evidence-and-evolution.md`
   § "Risk register at `v4.2.3`": R-01, overdue since 2026-11-16, and R-09, C12 without a participant). They are open until a team member
@@ -132,7 +132,7 @@ BR-10).
 
 ## Current assumptions and unknowns
 
-Full register: `docs/specification.md` §8 (A-01…A-06, U-01…U-04). Not
+Full register: `docs/specification.md` §8 (A-01…A-07, U-01…U-04). Not
 restated here — this section exists only to flag that they exist and
 where, so a session doesn't have to search for them.
 
@@ -159,9 +159,11 @@ where, so a session doesn't have to search for them.
 
 `docs/evidence-and-evolution.md` is the durable, append-only evidence record; this section only
 points to it. Newest sections:
-- "Follow-up 2026-12-05 (2)": one clock per comparison, the audit-listener defect, the C10
-  restart, CI history;
-- "Risk register at `v4.2.3`": R-01…R-09 + open issues;
+- "Follow-up 2026-12-05 (2) — one clock per comparison, the C10 restart re-run, CI history" (with the
+  audit-listener defect) and "Follow-up 2026-12-05 (2) — further corrections to earlier entries";
+- "Follow-up 2026-12-05 (3)": CR-01a and corrections; "Follow-up 2026-12-05 (4)" and "(5)":
+  documentation corrections, the AC-07 UI check;
+- "Risk register at `v4.2.3`": R-01…R-09 + open issues I-1…I-6;
 - "Release `v4.2.2`" and "Release `v4.2.3`".
 
 Earlier sections cover C01 … C10 in course order. The C08 Change Card and its amendment
