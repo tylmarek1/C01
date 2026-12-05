@@ -50,6 +50,12 @@ class Reservation(Base):
     __tablename__ = "reservations"
     __table_args__ = (
         CheckConstraint("end_time > start_time", name="reservation_time_order"),
+        # R-07: a request awaiting approval always has its BR-12 deadline,
+        # otherwise the worker never expires it and it blocks the court.
+        CheckConstraint(
+            "status <> 'PENDING_APPROVAL' OR approval_expires_at IS NOT NULL",
+            name="reservation_pending_approval_has_deadline",
+        ),
         # Half-open ranges '[)' so back-to-back slots (10:00-11:00, 11:00-12:00)
         # are allowed. Any status that still holds the court — including a
         # PENDING hold, not just CONFIRMED — must not overlap another.

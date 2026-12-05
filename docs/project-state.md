@@ -102,12 +102,14 @@ v0.2") now holds formally, not just behaviourally.
 
 - **C12 + final submission:** the validation session with a participant outside
   the team; `SUBMISSION.md` (student IDs, group); the ZIP.
-- **Risks still open:** R-07 (deadline guard for
-  `PENDING_APPROVAL`, owner Josef Glogar) is NOT VERIFIED; presented action P3
+- **Risks still open:** presented action P3
   (reproducible build, Josef Glogar) has no evidence; and the
   risk treatment that is still NOT VERIFIED (`docs/evidence-and-evolution.md`
   § "Risk Assessment", R-01: each member's clean run + dry run, due 2026-11-16, i.e. after the defence). They are open until a team member
   does them. A session must not mark them done.
+- R-07 (deadline guard for `PENDING_APPROVAL`) was treated on 2026-12-05: check
+  constraint + migration 0007 + tests, residual LOW (1)
+  (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-05 — R-07 treated").
 - The specification-baseline approval gate was closed on 2026-10-12 (see "Completed gates").
 
 ## Architectural drivers carried into C03

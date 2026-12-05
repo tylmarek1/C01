@@ -348,6 +348,9 @@ def test_dd_t7_transition_postconditions_and_all_or_nothing(
             S.PENDING_APPROVAL,
             None,
         )
+        # The deadline is the Approval Workflow's part (submit_for_approval);
+        # without it the commit fails on the R-07 check constraint.
+        reservation.approval_expires_at = deadline
 
         decided = session.get(Reservation, request, with_for_update=True)
         transition(session, decided, S.CONFIRMED, approval_decision=True)

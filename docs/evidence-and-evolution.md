@@ -893,3 +893,47 @@ regression run green in CI and on a second machine (Windows, clean clone,
 
 None of these blocks running or demonstrating the release. They limit how
 strongly "independently verified" can be claimed.
+
+### Follow-up 2026-12-05 — R-07 treated: a request without a deadline is refused by the database
+
+**Risk:** R-07 (§ "Risk Assessment", follow-up 2026-11-29): only convention makes
+a `PENDING_APPROVAL` request get its BR-12 deadline; a request without one is never
+expired by the worker and blocks its court. Planned treatment: a DB check constraint
++ migration + test. Original owner Josef Glogar; done by Marek Tyl (with Claude Code),
+the team agreed.
+
+**What changed:**
+- `Reservation.__table_args__` + migration `0007_pending_approval_deadline`: check
+  constraint `reservation_pending_approval_has_deadline`
+  (`status <> 'PENDING_APPROVAL' OR approval_expires_at IS NOT NULL`). The
+  migration first backfills any such row with `LEAST(now() + 24 h, start_time)`;
+  no code path writes one, so this only covers a hand-edited database. `downgrade()`
+  drops the constraint.
+- Setting the deadline stays in `approval_service.submit_for_approval` (C05 DD
+  table D, row "approval deadline value"). Moving it into `transition()` was the
+  register's other option; it was tried and reverted, because it would contradict
+  that design decision.
+- Tests `backend/tests/test_r07_approval_deadline.py`: the database refuses such a
+  row; a call site that uses `transition()` without the deadline fails on commit
+  and the hold stays `PENDING`; the real submission path still commits with
+  deadline = submission + 24 h; leaving `PENDING_APPROVAL` still clears it.
+- Two existing tests wrote that very state and were corrected:
+  - DD-T7 in `test_lifecycle.py` now sets the deadline after the transition, as the
+    Approval Workflow does;
+  - VE-05.7b in `test_approval_api.py` sets it in its simulated concurrent submission.
+
+**Run (Windows 11, PostgreSQL 16 in Docker on port 55432):**
+- The two new behavioural tests fail on the code without the constraint (2 failed,
+  1 passed) and pass with it.
+- The affected files (lifecycle, approval, R-07, migrations, architecture, C08/C09
+  cancel, spec baseline) all pass: 236 passed.
+- The full suite has 5 local failures, the same as on `394d3d2` without this change:
+  4 in `test_push_api.py` and 1 in `test_chat_api.py`. The Docker VM's clock ran
+  ~0.1–0.5 s ahead of the host, and these tests compare a database `now()` with
+  the application's clock. CI (Linux) is the authoritative full run for this PR.
+  The clock dependence itself is a known limitation, not fixed here.
+
+**Residual:** R-07 L=1, I=1 → **LOW (1)**, the register's expected residual: a
+violating write fails. The guard covers the database only; a request created by
+some future path would still need its deadline set by code, and that path now
+fails loudly instead of silently.

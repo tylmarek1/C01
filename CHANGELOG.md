@@ -9,6 +9,14 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+### Fixed
+
+- **A request awaiting approval always has its deadline (risk R-07):** the
+  database refuses a `PENDING_APPROVAL` reservation without
+  `approval_expires_at` (check constraint, migration `0007`). Before, a code
+  path that forgot the deadline would have left a request the worker never
+  expires, blocking the court.
+
 ## [4.2.0] - 2026-12-05
 
 Backend 0.4.1 -> 0.5.0, frontend 4.1.0 -> 4.2.0: a behaviour change
