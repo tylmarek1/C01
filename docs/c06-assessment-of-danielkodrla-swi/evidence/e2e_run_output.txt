@@ -1,0 +1,46 @@
+# C06 E2E běh proti běžící aplikaci http://127.0.0.1:8765 — datum rezervací 2026-10-21 (Europe/Prague)
+GET / → HTTP 200
+registrace student/teacher a login admin → student přihlášen: True
+formulář create obsahuje pole: []
+
+## OP-1 Create
+student EC3 10:00-11:30 (spec: DRAFT→PENDING): HTTP 200 → rezervace #1 vytvořena, stav=PENDING
+teacher EC3 10:00-11:00 (spec OP-1: DRAFT): HTTP 200 → rezervace #2 vytvořena, stav=CONFIRMED
+teacher EC3 10:30-11:30 překryv s CONFIRMED (spec A5: zamítnout): HTTP 200 → NEVYTVOŘENO, hlášky=['Vybraná místnost je v tomto čase již rezervována. Zkontrolujte dostupnost.']
+teacher EC3 11:00-12:00 navazující BR-01 (spec: vytvořit): HTTP 200 → rezervace #3 vytvořena, stav=CONFIRMED
+teacher konec před začátkem (spec A1: zamítnout): HTTP 200 → NEVYTVOŘENO, hlášky=['Neplatné časové rozmezí. Rezervace musí trvat alespoň 15 minut a mít platný čas konce.']
+teacher EC4 kapacita 10, 11 osob (spec A4: zamítnout): HTTP 200 → NEVYTVOŘENO, hlášky=['Počet účastníků (11) překračuje kapacitu učebny (10).']
+teacher EC3 23:00-23:45 mimo provozní dobu 6-22 (spec DP-3/A3: zamítnout): HTTP 200 → rezervace #4 vytvořena, stav=CONFIRMED
+teacher včera (spec A2: zamítnout): HTTP 200 → NEVYTVOŘENO, hlášky=['Rezervaci nelze vytvořit v minulosti.']
+
+## OP-2 Check Availability (GET /availability/)
+10:30-11:30 překryv s CONFIRMED: HTTP 200 {"available": false}
+12:00-13:00 navazující: HTTP 200 {"available": true}
+14:00-12:00 neplatný interval: HTTP 400 {"error": "['Rezervace mus\u00ed trvat alespo\u0148 15 minut a m\u00edt platn\u00fd \u010das konce.']"}
+odkaz na dostupnost v UI (hledám 'availability'/'dostupnost' na home): True
+
+## OP-3 Confirm
+detail #2 (CONFIRMED) nabízí tlačítko confirm: False
+teacher confirm #2 (už CONFIRMED): HTTP 200 → url=/reservations/2/ hlášky=['Pouze rezervace ve stavu DRAFT lze potvrdit.'] stav nyní=?
+Pozn.: přes UI ani API nevznikne DRAFT, takže úspěšný confirm DRAFT→CONFIRMED nejde v aplikaci předvést.
+
+## OP-5 Approve
+student GET /reservations/pending/ → přesměrován na /admin/login/?next=/reservations/pending/
+student POST approve #1 → HTTP 200 url=/admin/login/?next=/reservations/1/approve/ stav=?
+admin approve #1 (PENDING, koliduje s CONFIRMED #2; spec A3: zamítnout, zůstane PENDING): HTTP 200 → url=/reservations/pending/ hlášky=['Učebna je v tomto čase již rezervována.'] stav nyní=?
+student EC3 14:00-15:00: HTTP 200 → rezervace #5 vytvořena, stav=PENDING
+admin approve #5 (bez kolize; spec: CONFIRMED): HTTP 200 → url=/reservations/pending/ hlášky=['Rezervace byla úspěšně schválena.'] stav nyní=?
+
+## OP-4 Cancel
+cizí student cancel #3 (spec A2: zamítnout): HTTP 200 → url=/reservations/3/ hlášky=['Tuto rezervaci nemáte oprávnění zrušit.'] stav nyní=?
+teacher cancel #3 CONFIRMED (spec: CANCELED): HTTP 200 → url=/reservations/3/ hlášky=['Rezervace byla zrušena.'] stav nyní=?
+teacher cancel #3 znovu (spec A3: idempotentní úspěch): HTTP 200 → url=/reservations/3/ hlášky=['Rezervace byla zrušena.'] stav nyní=?
+teacher EC3 11:00-12:00 po zrušení (spec: termín je volný): HTTP 200 → rezervace #6 vytvořena, stav=CONFIRMED
+
+## JSON API POST /api/reservations/
+anonymní POST bez CSRF → HTTP 403
+
+## OP-4 Cancel PENDING (UI)
+student detail #1 (PENDING): tlačítko Zrušit v UI = False; tlačítko Potvrdit = False
+ruční POST /reservations/1/cancel/ (mimo UI) → ['Rezervace #1']
+stav #1 v DB: CANCELED

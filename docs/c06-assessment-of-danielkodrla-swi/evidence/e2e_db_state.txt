@@ -1,0 +1,6 @@
+#1 e2e_student  EC3 10:00-11:30 PENDING
+#2 e2e_teacher  EC3 10:00-11:00 CONFIRMED
+#3 e2e_teacher  EC3 11:00-12:00 CANCELED
+#4 e2e_teacher  EC3 23:00-23:45 CONFIRMED
+#5 e2e_student  EC3 14:00-15:00 CONFIRMED
+#6 e2e_teacher  EC3 11:00-12:00 CONFIRMED

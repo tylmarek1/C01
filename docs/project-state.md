@@ -31,15 +31,17 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 |---|---|
 | C01 | **DONE** — all 15 `docs/course/C01.md` §10 items evidence-backed complete |
 | C02 | **DONE**. Baseline v0.1 and the "approval process" change (v0.2) are engineering-complete and evidenced, and both were approved by the team on 2026-10-12 (§11 of `docs/specification-v0.1.md` and `docs/specification-v0.2.md`) |
-| Specification baseline | v0.3 — `docs/specification.md` (2026-10-08: venue-scoped managers, ADR-008), approved by the team on 2026-10-12. The C02 baselines are frozen: v0.1 in `docs/specification-v0.1.md`, v0.2 in `docs/specification-v0.2.md` |
+| Specification baseline | v0.4 — `docs/specification.md` (2026-11-29, C08 CR-01 cancellation cutoff), approved by all four members on 2026-12-05 (§11; the last two verbally, recorded on Marek Tyl's statement). Frozen: v0.1 `docs/specification-v0.1.md`, v0.2 `docs/specification-v0.2.md`, v0.3 `docs/specification-v0.3.md` (approved 2026-10-12) |
 | C03 | **DONE** (assignment: `docs/course/C03.md`). Part A + B–L in `docs/architecture-and-decisions.md` (§ "C03 Part A", § "C03 — Architecture", ADR-005); evidence (M) in `docs/evidence-and-evolution.md` § "C03 — Architecture Evidence". Commit/tag: implementation merged to `main` in PR #71 (`da3158d`), tag `c03-architecture`. Follow-up 2026-10-08 (PR #76): waitlist accept, the one path that bypassed the Lifecycle, now goes through it (amendment at the end of `docs/architecture-and-decisions.md`). No C03 item open |
 | C04 | **Does not exist**: C03 took its place in the course (stated by the team, 2026-10-12) |
 | C06 | **DONE** (assignment: `docs/course/C06.md`). Assessed by HAH on `v4.1.0`; owner disposition (F1, F2 accepted and fixed, F3 rejected candidate) in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment"; fixes in tag `v4.1.1` |
-| C07–C08 | **IN PROGRESS** (assignment: `docs/course/C07-C08.md`). Today's part (verified C06 decisions): done, same section. B Risk Assessment: `docs/evidence-and-evolution.md` § "Risk Assessment" (R-01…R-06, 5 categories; R-07, R-08 added in its "Follow-up 2026-11-29"). A Technical Design Review and C Status Report: presented from files outside the repo on baseline `v4.1.0` (`4a23dc1`, report date 2026-11-01), not `v4.1.2`; not graded, CP1 is graded at the end of the semester. What was shown, the merged register (R-01…R-08) and the presented action plan's status: § "Follow-up 2026-11-29". A and C must be rebuilt from the repo before the final CP1 grading |
-| C08 | **IN PROGRESS** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card in `docs/intent-and-change.md` § "C08 / CR-01" (proposed ACCEPT A); TC-C08-01/02 executed on the before baseline, PASS (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). Open: **peer review by a team member** (PR #100) |
-| C09 | **IMPLEMENTED, decision HOLD** (assignment: `docs/course/C09.md`): CR-01 on branch `feat/c09-cancel-cutoff` (PR #102); CI 515 passed + frontend build/lint green; record in `docs/evidence-and-evolution.md` § "C09". Open: a team member's code review, a clean checkout by another member, team approval of spec v0.4, then merge + tag `v4.2.0` |
+| C07–C08 | **IN PROGRESS** (assignment: `docs/course/C07-C08.md`). Today's part (verified C06 decisions): done, same section. B Risk Assessment: `docs/evidence-and-evolution.md` § "Risk Assessment" (R-01…R-06, 5 categories; R-07, R-08 added in its "Follow-up 2026-11-29"). A Technical Design Review and C Status Report: presented from files outside the repo on baseline `v4.1.0` (`4a23dc1`, report date 2026-11-01), not `v4.1.2`; not graded, CP1 is graded at the end of the semester. What was shown, the merged register (R-01…R-08) and the presented action plan's status: § "Follow-up 2026-11-29". The original files are kept in `docs/cp1-presented-2026-11-01/`. CP1 is now graded from the final submission (no defence), so A and C are not presented again |
+| C08 | **DONE** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card `docs/intent-and-change.md` § "C08 / CR-01" (ACCEPT A); TC-C08-01/02 PASS on the before baseline (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). PR #100 merged by Josef Glogar (non-author) 2026-11-30, without review comments |
+| C09 | **DONE, release decision CONDITIONAL** (assignment: `docs/course/C09.md`): CR-01 in PR #102 (merged by Adam Vrána), release `v4.2.0`. CI green; clean clone on a second machine (Windows) found and fixed two portability defects, then 515 passed. Spec v0.4 approved by all four (2026-12-05). Open: a clean checkout by a member other than the author. Record: `docs/evidence-and-evolution.md` § "C09" and its follow-ups |
 | C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gaps: `/health` does not check the database; a graceful-shutdown log line NOT VERIFIED (the Windows run could only hard-kill) |
-| C11 | **PREPARED, not reviewed** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D, all results NOT RUN until C12. Open: the team reviews the plan; the product version is filled in the day before C12 |
+| C11 | **DONE** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D (merged PR #101) |
+| C12 | **NOT RUN** (assignment: `docs/course/C12.md`): the method choice and protocol amendments are written before execution in `docs/validation-plan.md` § "C12". Open: a session with one participant outside the team, then the record |
+| Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): draft `SUBMISSION.md` in the repo root. Exercise group: C/04 (S. Štolfa, Monday 9:00). Open: student IDs, C12, then the ZIP |
 | C05 | **DONE** (assignment: `docs/course/C05.md`). Detailed design of the Reservation Lifecycle (C03 R2) in `docs/architecture-and-decisions.md` § "C05 Detailed Design"; tests DD-T1…DD-T9 in `backend/tests/test_lifecycle.py`; evidence (tests, design ↔ code comparison, remaining risk) in `docs/evidence-and-evolution.md` § "C05 DD Verification Evidence". Tag `c05-detailed-design`. No C05 item open |
 
 ## Completed gates
@@ -98,8 +100,9 @@ v0.2") now holds formally, not just behaviourally.
 
 ## Pending / open gates — needs human action, not more code
 
-- **C07–C08 / CP1:** the graded presentation of A + C at the end of the semester
-  (rebuilt from the repo, see "Current phase"); R-07 (deadline guard for
+- **C12 + final submission:** the validation session with a participant outside
+  the team; `SUBMISSION.md` (student IDs, group); the ZIP.
+- **Risks still open:** R-07 (deadline guard for
   `PENDING_APPROVAL`, owner Josef Glogar) is NOT VERIFIED; presented action P3
   (reproducible build, Josef Glogar) has no evidence; and the
   risk treatment that is still NOT VERIFIED (`docs/evidence-and-evolution.md`
@@ -162,9 +165,10 @@ section just points to it.
 
 ## Latest relevant commit
 
-Release **v4.1.2** (2026-11-02): frontend 4.1.0, backend 0.4.1, tag
-`v4.1.2`, one baseline of docs, code, tests and CI (see `CHANGELOG.md`). It is
-the C07–C08 reporting baseline. `v4.1.1` holds the C06 fixes. The C06 assessed baseline was `v4.1.0` (`4a23dc1`).
+Release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
+(the C09 release of C08 CR-01, plus the C10 database-outage fix; see
+`CHANGELOG.md`). Before it, release **v4.1.2** (2026-11-02) was the C07–C08
+reporting baseline. `v4.1.1` holds the C06 fixes. The C06 assessed baseline was `v4.1.0` (`4a23dc1`).
 Course milestones:
 - C02 engineering: PR [#9](https://github.com/tylmarek1/C01/pull/9) (`ede421d`).
 - C03 architecture: PR [#71](https://github.com/tylmarek1/C01/pull/71)

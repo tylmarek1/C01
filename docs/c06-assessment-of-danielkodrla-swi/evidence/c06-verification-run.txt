@@ -1,0 +1,24 @@
+# Assessed: gitlab.com/danielkodrla/swi @ 65973666c344f1fe92d3274a4789730b3161dd3a — run 2026-10-19T07:50:37Z
+## Team suite
+Ran 15 tests in 5.905s
+OK
+## C06 temporary verification tests
+Ran 10 tests in 3.362s
+OK
+[notification] Reservation 1 confirmed for t2.
+[D4] inactive room / capacity / approve-conflict branches behave per DD (but no team test covers them)
+[notification] Reservation 3 confirmed for s.
+[F1b] PENDING started 30min ago -> approve -> status=CONFIRMED
+[notification] Reservation 4 confirmed for t.
+[F1a] DRAFT started 1h ago -> confirm -> status=CONFIRMED
+[F1c] create 23:00-24:00 (DP-3 6:00-22:00) -> status=CONFIRMED
+[F2] role=TEACHER: create -> status=CONFIRMED; confirm() called=False; notify_confirmed called=False
+[F2] role=OTHER: create -> status=CONFIRMED; confirm() called=False; notify_confirmed called=False
+[F2] role=STUDENT: create -> status=PENDING; confirm() called=False; notify_confirmed called=False
+[F2-note] self-registration as TEACHER valid=True
+[notification] Reservation 10 confirmed for tcR4.
+[A4] parallel confirm results={10: 'CONFIRMED', 9: 'rejected: Učebna je v tomto čase již rezervována.'}; CONFIRMED count=1
+[notification] Reservation 11 confirmed for tcR6.
+[A4c] parallel confirm, app check bypassed results={11: 'CONFIRMED', 12: 'rejected: Učebna je v tomto čase již rezervována.'}; CONFIRMED count=1
+[A4b] raw ORM update rejected by DB: ExclusionViolation
+[D2] notifier called while transaction still open: {'in_atomic_block': True}

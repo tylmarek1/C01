@@ -165,3 +165,42 @@ Spouští tým, z `backend/` (API na `localhost:8000`):
 **Před C12 zkontrolovat:** že postup spuštění funguje na notebooku, na kterém se bude
 validovat (clean run podle README; souvisí s rizikem R-01), a zapsat verzi
 (tag/commit) do oddílu 0.
+
+---
+
+## C12 — výběr metody a úpravy protokolu (zapsáno PŘED provedením, 2026-11-30)
+
+Zadání: `docs/course/C12.md`.
+
+**Vybraná metoda: A (pozorované úlohy A1 + A2)** a po ní dvě otázky z B (č. 2 a 3).
+- *Proč:* otázka, kterou potřebujeme zodpovědět, je: „Dokáže člověk, který Courtly nezná, opravdu zajistit kurt a zase ho zrušit, a pozná, kdy je hotovo?“
+- *Vazba na odevzdání:* právě Create → Confirm a Cancel deklarujeme ve finálním odevzdání jako dokončenou funkcionalitu (`SUBMISSION.md` §3).
+- *Proč právě A:* nejvíc ukazuje rozdíl mezi přesvědčením uživatele a skutečným stavem (hold `PENDING` vs. `CONFIRMED`) a jde provést s jedním účastníkem za 15 minut.
+- *Proč ne ostatní:* C2 (storno lhůta) by potřebovalo rezervaci začínající za ~1,5 h v otevírací době a účastníka v roli správce. D potřebuje člena týmu u účtu správce. Obě zůstávají připravené v C11, ale v C12 se neprovádějí.
+
+**Úpravy protokolu A oproti C11** (všechny zapsané před během):
+
+| Položka | C11 | C12 | Proč |
+|---|---|---|---|
+| Verze | doplnit den předem | tag `v4.2.0` (zapsat i `git rev-parse --short HEAD`) | release z C09 |
+| Spuštění | README | README; pokud je port 5432 obsazený: `POSTGRES_PORT=55432` + `DATABASE_URL` (README § „Port 5432 already taken“) | na notebooku týmu běží jiný Postgres |
+| Účastník | proxy hráče | **P1**: student z jiného týmu nebo jiný člověk mimo tým, který aplikaci neviděl; ústní souhlas; nic jiného o něm nezapisujeme | `docs/course/C12.md` §1 |
+| Datum `D` | den C12 + 2 dny | den provedení + 2 dny (uvnitř 14denního okna BR-05) | C12 se dělá mimo cvičení |
+| A2 | Volleyball Court [D] 20:00–21:00 | beze změny; začátek je > 2 h v budoucnosti, storno lhůta CR-01 tedy nebrání | v4.2.0 má storno lhůtu |
+| Po A1+A2 | — | otázky B2 a B3 („Co potřebujete vidět, abyste mohl(a) kamarádům napsat, že se hraje?“, „Co byste čekal(a), kdyby o vaší rezervaci musel ještě někdo rozhodnout?“) | kontext k tomu, co účastník považuje za „hotovo“ |
+| Readback | `psql` dotaz | beze změny; navíc `GET /reservations/{id}/history` | nezávislý důkaz stavu |
+
+**Záznam (vyplní se po provedení, ne dřív):**
+
+| Položka | Hodnota |
+|---|---|
+| Datum, commit/tag | *nezjištěno* |
+| Účastník a role | P1, proxy hráče: *doplnit, zda student jiného týmu* |
+| A1: akce, chyby, pomoc, čas, co si P1 myslí | *nezjištěno* |
+| A1: readback (stav, kurt, čas) | **NOT RUN** |
+| A2: akce, chyby, pomoc, čas, co si P1 myslí | *nezjištěno* |
+| A2: readback (stav, dostupnost) | **NOT RUN** |
+| B2, B3: doslovně | *nezjištěno* |
+| Zjištění: co fungovalo, co ne, které tvrzení to podporuje / zpochybňuje | *až po provedení* |
+| Rozhodnutí: ponechat / změnit / dál ověřit | *až po provedení* |
+| Omezení | jeden proxy účastník; lokální instance; nic o kapacitě ani dlouhodobém používání |
