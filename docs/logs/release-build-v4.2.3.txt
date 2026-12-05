@@ -1,0 +1,4 @@
+# release build of 35848d7 (35848d7), SOURCE_DATE_EPOCH=1796479198
+# uv 0.11.24 (5e04460c0 2026-06-23 x86_64-pc-windows-msvc); node v22.16.0; npm 10.9.2
+bfd75717859c59238083b47be6f87a18b8bee4347909179c35352b1c548a3fad *dist/reservations-0.5.3-py3-none-any.whl
+9285419822781e4f1a9b3c336260a8301dd0eec058123acc3570d7b72ec15e20  frontend/dist (76 files, sha256 of the sorted file list)

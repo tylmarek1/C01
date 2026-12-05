@@ -116,8 +116,9 @@ server-side sessions (ADR-003). Full rationale and every other decision:
 [`docs/architecture-and-decisions.md`](docs/architecture-and-decisions.md).
 
 Schema changes go through Alembic migrations (ADR-006,
-`uv run alembic upgrade head`). There is no CI pipeline yet — a known,
-deliberate gap rather than an oversight.
+`uv run alembic upgrade head`). CI (`.github/workflows/ci.yml`) runs the backend suite
+against PostgreSQL 16 and the frontend build + lint on every pull request, push to `main` and
+`v*` tag.
 
 ## Prerequisites
 
@@ -217,12 +218,12 @@ POST /reservations {court_id, start_time, end_time} (bearer token)
 | C04 | none — the course had no C04 assignment (C03 took its place; the slot was the CP1 checkpoint, `docs/course/C02.md` "Vztah k CP1") | — | — |
 | C05 | `docs/architecture-and-decisions.md` § "C05 Detailed Design" (unit: `backend/src/reservations/lifecycle.py`) | `backend/tests/test_lifecycle.py` (DD-T1…T9); § "C05 DD Verification Evidence" | `c05-detailed-design` |
 | C06 | assessment of our `v4.1.0` by team HAH; owner disposition in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment" | F1/F2 reproduced on `v4.1.0`, closed by VE-05.3 (both court kinds), DD-T4, and the season-proof BR-04 test | assessed `v4.1.0`, fixed `v4.1.1` |
-| C07–C08 | refreshed for the final submission on `v4.2.2`: `docs/cp1-final-2026-12/` (A written review, C six-slide status report); B: the current register R-01…R-09 in `docs/evidence-and-evolution.md` § "Risk register at `v4.2.2`"; the original A and C files as presented on `v4.1.0`: `docs/cp1-presented-2026-11-01/`; what they got wrong: § "Follow-up 2026-11-29" | CI `.github/workflows/ci.yml`; see the C06 row | `v4.1.2` |
-| C08 | `docs/intent-and-change.md` § "C08 / CR-01" (Change Card: cancellation cutoff) | `backend/tests/test_c08_cancel_baseline.py` (TC-C08-01/02 on the before baseline); § "C08 — Controlled Change evidence" | PR #100 |
+| C07–C08 | refreshed for the final submission: `docs/cp1-final-2026-12/` (A written review, C six-slide status report); B: the current register R-01…R-09 in `docs/evidence-and-evolution.md` § "Risk register at `v4.2.2`"; the original A and C files as presented on `v4.1.0`: `docs/cp1-presented-2026-11-01/`; what they got wrong: § "Follow-up 2026-11-29" | CI `.github/workflows/ci.yml`; see the C06 row | presented on `v4.1.0`; repo baseline `v4.1.2`; refreshed on `v4.2.3` |
+| C08 | `docs/intent-and-change.md` § "C08 / CR-01" (Change Card: cancellation cutoff) and its amendment CR-01a (reschedule) | `backend/tests/test_c08_cancel_baseline.py` (TC-C08-01/02 on the before baseline); `backend/tests/test_reschedule_cutoff.py` (CR-01a); § "C08 — Controlled Change evidence" | PR #100; CR-01a in `v4.2.3` |
 | C09 | CR-01 implemented, spec v0.4, `CHANGELOG.md` | `backend/tests/test_cancel_cutoff_api.py` (VE-04.9…12); § "C09" and its follow-ups | `v4.2.0` |
 | C10 | `docs/operations-trials.md` (protocol, outcomes written before the run) | § "C10 — Operational situations and logs (executed)" | PR #103 |
 | C11 | `docs/validation-plan.md` (methods A–D) | — (plans only) | PR #101 |
-| C12 | `docs/validation-plan.md` § "C12", `docs/c12/` (kit, checklist) | § "C12" record | see `SUBMISSION.md` |
+| C12 | `docs/validation-plan.md` § "C12" (method, protocol amendments, the empty "Záznam" table until the session), `docs/c12/` (kit, checklist) | the "Záznam" table in the same section once run; the AI pilot (not C12) and `docs/logs/c12-pilot-readback-2026-12-05.txt` | see `SUBMISSION.md` |
 | Final submission | `SUBMISSION.md` (index of all of the above) | | see `SUBMISSION.md` §1 |
 
 The latest release tag (see `CHANGELOG.md`) marks one baseline of docs,

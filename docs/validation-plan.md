@@ -195,6 +195,11 @@ Zadání: `docs/course/C12.md`.
 výsledky úloh A1/A2: databázová pojistka R-07 (`v4.2.1`), jeden zdroj času pro push a chat a log
 startu/zastavení workeru (`v4.2.2`). Frontend je stejný (4.2.0).
 
+*Úprava 2026-12-05 (2), zapsaná před sezením:* verze pro sezení je **`v4.2.3`**. Proti `v4.2.2` přibyla
+jen změna CR-01a: přesun rezervace podléhá storno lhůtě a karta rezervace v posledních 2 h před
+začátkem schová „Reschedule“ stejně jako „Cancel“. Úlohy A1/A2 rezervaci nepřesouvají a A2 ruší
+rezervaci 2 dny předem, takže kroky ani očekávané výsledky se nemění.
+
 **Záznam (vyplní se po provedení, ne dřív):**
 
 | Položka | Hodnota |

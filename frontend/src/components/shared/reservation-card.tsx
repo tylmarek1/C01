@@ -559,12 +559,17 @@ function ReservationCard({
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("reservationCard.error.icsDownload")),
   })
 
-  // BR-11: an approved booking on an approval-required court can't be moved without a new request.
-  const canReschedule = (status === "PENDING" || (status === "CONFIRMED" && !court.requires_approval)) && Boolean(onReschedule)
   // Mirrors BR-03: only a pending/confirmed reservation that has not started yet can be cancelled,
   // and (item 4) a CONFIRMED one only until CANCEL_CUTOFF_HOURS before start — the venue can still cancel it.
   const insideCancelCutoff =
     status === "CONFIRMED" && start.getTime() > now && start.getTime() - now <= CANCEL_CUTOFF_HOURS * 3_600_000
+  // BR-11: an approved booking on an approval-required court can't be moved without a new request.
+  // Moving gives up the current slot, so BR-03 applies as to a cancel: not once started, not inside the cutoff.
+  const canReschedule =
+    (status === "PENDING" || (status === "CONFIRMED" && !court.requires_approval)) &&
+    start.getTime() > now &&
+    !insideCancelCutoff &&
+    Boolean(onReschedule)
   const canCancel =
     (status === "PENDING" || status === "PENDING_APPROVAL" || status === "CONFIRMED") &&
     start.getTime() > now &&

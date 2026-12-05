@@ -17,7 +17,12 @@ from reservations.booking_validation import (
 )
 from reservations.calendar_export import build_calendar_feed_ics, build_single_event_ics
 from reservations.deps import get_current_manager, get_current_user, get_db
-from reservations.lifecycle import check_cancellable, transition
+from reservations.lifecycle import (
+    Rejection,
+    TransitionRejected,
+    check_cancellable,
+    transition,
+)
 from reservations.models import (
     ACTIVE_RESERVATION_STATUSES,
     Court,
@@ -628,6 +633,17 @@ def cancel_reservation(
     return reservation
 
 
+_RESCHEDULE_REFUSALS: dict[Rejection, str] = {
+    Rejection.ALREADY_STARTED: (
+        "This reservation has already started and can no longer be moved"
+    ),
+    Rejection.CANCEL_CUTOFF_PASSED: (
+        f"A confirmed reservation can be moved until {rules.CANCEL_CUTOFF_HOURS} hours"
+        " before it starts — contact the venue to change it now"
+    ),
+}
+
+
 @router.patch("/{reservation_id}/reschedule", response_model=ReservationOut)
 def reschedule_reservation(
     reservation_id: uuid.UUID,
@@ -654,6 +670,22 @@ def reschedule_reservation(
             status.HTTP_409_CONFLICT,
             "This court requires approval — cancel this reservation and request the new time instead",
         )
+
+    # Moving a booking gives up its current slot, so for that slot it is a
+    # cancel and BR-03 applies as it does to OP-04 (amendment to C08 CR-01,
+    # docs/intent-and-change.md): nothing that has started can be moved, and
+    # a player can't move a CONFIRMED booking once the cancellation cutoff
+    # has passed. Before this, "move it far ahead, then cancel" got round the
+    # cutoff and its refund rule.
+    try:
+        check_cancellable(
+            reservation,
+            by_manager=manages_venue(db, current_user, reservation.court.venue_id),
+        )
+    except TransitionRejected as exc:
+        raise TransitionRejected(
+            exc.reason, _RESCHEDULE_REFUSALS.get(exc.reason)
+        ) from exc
 
     check_within_booking_window(payload.start_time)
     check_within_opening_hours(

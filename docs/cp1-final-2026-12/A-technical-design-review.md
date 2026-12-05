@@ -1,4 +1,4 @@
-# CP1 část A — Technical Design Review (písemná podoba, baseline `v4.2.2`)
+# CP1 část A — Technical Design Review (písemná podoba, baseline `v4.2.3`)
 
 Zadání: `docs/course/C07-C08.md` § A (5 kroků). CP1 se hodnotí z finálního odevzdání,
 ústní obhajoba už nebude (`docs/course/final-submission.md` §3). Proto je část A tady
@@ -6,8 +6,8 @@ napsaná jako jedna argumentační linie s odkazy na důkazy v repozitáři. Ori
 2026-11-01 (jen krok 5, baseline `v4.1.0`) zůstává beze změny v `docs/cp1-presented-2026-11-01/`.
 
 **Linie:** Confirm Reservation (OP-03) + BR-02, tedy stejná funkce, jakou deklaruje
-`SUBMISSION.md` §3. Pro ZIP bez `.git` platí, že `v4.2.2` je release backend 0.5.2 /
-frontend 4.2.0 / schéma `0007` (`CHANGELOG.md` § [4.2.2]).
+`SUBMISSION.md` §3. Pro ZIP bez `.git` platí, že `v4.2.3` je release backend 0.5.3 /
+frontend 4.2.1 / schéma `0007` (`CHANGELOG.md` § [4.2.3]).
 
 **Jak to přehrát:** `README.md` § „Run“, potom z `backend/` spustit:
 
@@ -17,8 +17,9 @@ uv run pytest -v -k "ve_03 or dd_t or confirm_commits_before or exclusion_constr
   tests/test_push_api.py tests/test_r07_approval_deadline.py tests/test_one_clock.py
 ```
 
-Výsledek z 2026-12-05 je **143 passed** (Windows 11 + PostgreSQL 16), uložený v
-`docs/logs/cp1-confirm-thread-2026-12-05.txt`. Celou sadu pouští CI na každém PR a tagu
+Výsledek z 2026-12-05 je **143 passed** (Windows 11 + PostgreSQL 16, kód `v4.2.2`), uložený v
+`docs/logs/cp1-confirm-thread-2026-12-05.txt`. Ve `v4.2.3` se cesta Confirm nezměnila: přibyla jen
+lhůta pro reschedule (CR-01a). Celou sadu pouští CI na každém PR a tagu
 (`docs/logs/ci-runs-summary.md`).
 
 ## 1. Scope & accepted behavior
@@ -95,8 +96,8 @@ Výsledek z 2026-12-05 je **143 passed** (Windows 11 + PostgreSQL 16), uložený
 | Quality (DR-1/DR-2, ADR-005): `test_confirm_commits_before_any_push_is_attempted` | ADR-005 | Confirm je commitnutý dřív, než se zkusí jakýkoli push | PASSED |
 
 - **Baseline verifikace:** celá sada běží v CI na každém PR, `main` i tagu. Na `v4.2.1` to bylo
-  520 passed (`docs/logs/ci-runs-summary.md`). Výsledek pro `v4.2.2` je v
-  `docs/evidence-and-evolution.md` § „Release `v4.2.2`“.
+  520 passed a na `v4.2.2` 523 passed (`docs/logs/ci-runs-summary.md`). Výsledek pro `v4.2.3` je v
+  `docs/evidence-and-evolution.md` § „Release `v4.2.3`“.
 - **Podmínky měření:** testy běží proti skutečnému PostgreSQL 16, ne proti mocku. Každý test má
   prázdnou testovací DB. Hranice termínů se ověřují s injektovaným `now`.
 - **Význam quality kritéria:** samostatné C04 v kurzu nebylo. Kvalitativní požadavek pochází
