@@ -40,7 +40,7 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gap: `/health` does not check the database (accepted). The graceful-shutdown log, NOT VERIFIED on 2026-11-29, was run on 2026-12-05 with the app now logging its worker start/stop (`docs/logs/c10-restart-windows-2026-12-05.log`, evidence § "Follow-up 2026-12-05 (2) — one clock per comparison, the C10 restart re-run, CI history") |
 | C11 | **DONE** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D (merged PR #101) |
 | C12 | **NOT RUN** (assignment: `docs/course/C12.md`): the method choice and protocol amendments are written before execution in `docs/validation-plan.md` § "C12". A pilot run of the protocol with an AI agent (not a C12 participant) on 2026-12-05 showed the kit and readback work (`docs/c12/`). Open: a session with one person outside the team, then the record |
-| Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): `SUBMISSION.md` in the repo root (student IDs filled; the C12 record and the final snapshot tag still to come). Exercise group: C/04 (S. Štolfa, Monday 9:00). Open: C12, then the ZIP |
+| Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): `SUBMISSION.md` in the repo root (student IDs filled; the C12 record and the final snapshot tag still to come). Exercise group: C/04 (S. Štolfa, Monday 9:00). **Deadline: Wednesday 2026-12-09 00:00** (LMS assignment "Odevzdání projektu", S. Štolfa's section; read 2026-12-06), one ZIP per team. Open: C12, then the ZIP. Reader's guide to the documentation: `docs/wiki/` |
 | C05 | **DONE** (assignment: `docs/course/C05.md`). Detailed design of the Reservation Lifecycle (C03 R2) in `docs/architecture-and-decisions.md` § "C05 Detailed Design"; tests DD-T1…DD-T9 in `backend/tests/test_lifecycle.py`; evidence (tests, design ↔ code comparison, remaining risk) in `docs/evidence-and-evolution.md` § "C05 DD Verification Evidence". Tag `c05-detailed-design`. No C05 item open |
 
 ## Completed gates
@@ -164,7 +164,8 @@ points to it. Newest sections:
 - "Follow-up 2026-12-05 (3)": CR-01a and corrections; "Follow-up 2026-12-05 (4)" and "(5)":
   documentation corrections, the AC-07 UI check;
 - "Risk register at `v4.2.3`": R-01…R-09 + open issues I-1…I-6;
-- "Release `v4.2.2`" and "Release `v4.2.3`".
+- "Release `v4.2.2`" and "Release `v4.2.3`";
+- "Follow-up 2026-12-06": LMS cross-check (course copies, deadline), a local re-run, the documentation wiki.
 
 Earlier sections cover C01 … C10 in course order. The C08 Change Card and its amendment
 CR-01a are in `docs/intent-and-change.md`.

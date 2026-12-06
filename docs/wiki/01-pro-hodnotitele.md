@@ -1,0 +1,146 @@
+# Pro hodnotitele: kritéria → důkazy
+
+[← Domů](README.md)
+
+Závěrečné odevzdání hodnotí CP1 (20 b.) a CP2 (25 b.) najednou podle tabulek v
+[`docs/course/final-submission.md`](../course/final-submission.md#3-za-co-získáte-body). Úřední
+navigace pro hodnocení je [`SUBMISSION.md`](../../SUBMISSION.md) ve tvaru šablony kurzu. Tato
+stránka ho nenahrazuje. Řadí stejné důkazy podle **kritérií**, aby se ke každému dalo
+dojít jedním klikem, a u každého uvádí, co zatím chybí.
+
+Odevzdávaná verze, testy a čísla běhů: [`SUBMISSION.md` §1](../../SUBMISSION.md#1-identification--identifikace)
+a [§2](../../SUBMISSION.md#2-product-status--stav-produktu). Čísla tu záměrně neopakujeme, aby se
+nerozešla se zdrojem.
+
+---
+
+## CP1 — Engineering foundations (20 b.)
+
+### Scope & Requirements (5 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Doména, aktéři, stavy, pravidla, předpoklad, neznámá, budoucí tlak | [`intent-and-change.md`](../intent-and-change.md) (Project Frame, C01) |
+| Baseline v0.1: čtyři operace OP-01…04 s požadavky REQ, hranicemi a ověřením VE | [`specification-v0.1.md`](../specification-v0.1.md) (zmrazená) |
+| Změna „schvalování“: analýza dopadu **před** úpravou specifikace | [`change-c02-impact.md`](../change-c02-impact.md), pak [`specification-v0.2.md`](../specification-v0.2.md) |
+| Aktuální baseline v0.4 se značkami *Changed / New / Unchanged* u každé části | [`specification.md`](../specification.md) |
+| Review přijatelnosti požadavků a review konzistence | [`specification.md` §6](../specification.md#6-requirement-acceptance-review), [§7](../specification.md#7-consistency-review) |
+| Rozhodnutí D-xx, předpoklady A-xx, neznámé U-xx, co je mimo baseline | [§8](../specification.md#8-decisions-assumptions-unknowns), [§9](../specification.md#9-outside-this-baseline) |
+| Schválení baseline týmem | §11 každé verze specifikace |
+
+**Mezera:** souhlas Josefa Glogara a Adama Mikoláše s v0.4 je jen slovní (otevřený bod I-2 v
+[registru](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register)).
+
+### Architecture & Detailed Design (5 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| AS-IS trace Confirm Reservation (historický stav před změnou) | [C03 Part A](../architecture-and-decisions.md#c03-part-a--as-is-trace-confirm-reservation) |
+| Drivery DR-1…4, dvě alternativy, porovnání, rozhodnutí | [C03 B–E](../architecture-and-decisions.md#b-architectural-drivers), [ADR-005](../architecture-and-decisions.md#adr-005-deliver-web-push-through-a-transactional-outbox-drained-by-a-background-dispatcher) |
+| TO-BE pohledy: kontext, statický, vlastnictví přechodů, runtime/nasazení | [G1](../architecture-and-decisions.md#g1-system-context), [G2](../architecture-and-decisions.md#g2-to-be-static-architecture), [G3](../architecture-and-decisions.md#g3-transition-ownership-v02-statechart-52), [G4](../architecture-and-decisions.md#g4-runtime--deployment-mapping) |
+| Návrhová sekvence a diagram tříd | [H1](../architecture-and-decisions.md#h1-design-sequence-confirm-reservation-to-be), [H2](../architecture-and-decisions.md#h2-focused-design-class-diagram) |
+| Detailní návrh Reservation Lifecycle: kontrakt, algoritmus, rozhodovací tabulka | [C05 Detailed Design](../architecture-and-decisions.md#c05-detailed-design) |
+| Testy odvozené z DD a porovnání návrh ↔ kód | [C05 DD Verification Evidence](../evidence-and-evolution.md#c05-dd-verification-evidence), [`test_lifecycle.py`](../../backend/tests/test_lifecycle.py) |
+| Ostatní rozhodnutí (DB constraint, JWT, migrace, logy, platby …) | [ADR-000…010](../architecture-and-decisions.md#decisions) |
+
+Shrnutí na jedné stránce: [Architektura](03-architektura.md).
+
+### Working Solution & Evidence (5 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Walking skeleton (C01 §9) a jak běží dnes | [`README.md` § CP1 walking skeleton](../../README.md#cp1-walking-skeleton-c01-9) |
+| Živý běh všech operací na běžícím API (úspěch i chyby) | [Evidence C02](../evidence-and-evolution.md#evidence-c02-specifikace--běžící-aplikace-specification--running-application) |
+| Engineering spike (varianta A Persistence) | [C01 Engineering Spike](../evidence-and-evolution.md#c01-engineering-spike), [`test_persistence_spike.py`](../../backend/tests/test_persistence_spike.py) |
+| Testy, jejichž název začíná ID ze specifikace (VE-xx) | [`test_spec_baseline.py`](../../backend/tests/test_spec_baseline.py), [`test_approval_api.py`](../../backend/tests/test_approval_api.py) |
+| CI na každém PR, pushi do `main` a tagu (PostgreSQL 16) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), výpisy [`docs/logs/ci-runs-summary.md`](../logs/ci-runs-summary.md) |
+
+### Engineering Review & Defence (5 b.)
+
+Ústní obhajoba se v závěrečném odevzdání nekoná. Nahrazuje ji písemné zhodnocení
+([`SUBMISSION.md` §5](../../SUBMISSION.md#5-final-engineering-conclusion--závěrečné-technické-zhodnocení)).
+
+| Co ukazujeme | Kde |
+|---|---|
+| CP1 A — Technical Design Review, pět kroků, linie Confirm + BR-02, na `v4.2.3` | [`cp1-final-2026-12/A-technical-design-review.md`](../cp1-final-2026-12/A-technical-design-review.md) |
+| CP1 B — jediný aktuální registr rizik R-01…R-09 + otevřené body I-1…I-6 | [Risk register at `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register) |
+| CP1 C — status report, šest slidů šablony kurzu, na `v4.2.3` | [`cp1-final-2026-12/C-status-report.pptx`](../cp1-final-2026-12/C-status-report.pptx) |
+| Originály prezentované 2026-11-01 (beze změny, jak žádá §4 zadání) | [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/) |
+| Co v prezentaci 2026-11-01 nesedělo a jak jsme to opravili | [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) |
+| C06: náš posudek cizího týmu; posudek týmu HAH na nás a naše dispozice F1–F3 | [`c06-assessment-of-danielkodrla-swi/`](../c06-assessment-of-danielkodrla-swi/), [C06 Internal Evidence Assessment](../evidence-and-evolution.md#c06-internal-evidence-assessment) |
+
+**Poučení z prezentace 2026-11-01.** Prezentace byla na `v4.1.0`, den před opravou F1/F2. Slidy
+zamlčely jeden padající test, zlehčily dvě chyby na „občasné“, uvedly datum CP2 bez zdroje a
+tým měl dva různé registry rizik. Všechno je rozepsané v odkazovaném Follow-upu. Obnovené A a C
+proto vycházejí jen z repozitáře, mají jeden registr a u každého tvrzení důkaz.
+
+---
+
+## CP2 — Final product (25 b.)
+
+### Funkční rozsah a implementace (7 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Stav všech čtyř základních operací, schvalování a pravidel (Specified / Designed / Implemented / Verified) | [`SUBMISSION.md` §2](../../SUBMISSION.md#2-product-status--stav-produktu) |
+| Operace OP-01…OP-06, expirace žádosti REQ-10 | [`specification.md` §4](../specification.md#4-operations) |
+| Kód: routery `api/`, pravidla `rules.py`, stavový automat `lifecycle.py`, schvalování `approval_service.py`, worker | [`backend/src/reservations/`](../../backend/src/reservations/), mapa: [`codebase-map.md`](../codebase-map.md) |
+| Funkce nad rámec baseline (platby, čekací listina, chat, notifikace …), mimo hodnocený rozsah | [`README.md` § What it does](../../README.md#what-it-does), [`specification.md` §9](../specification.md#9-outside-this-baseline) |
+
+### Konzistence požadavků, architektury a DD (4 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Sledovatelnost REQ → VE → test | [`specification.md` §10](../specification.md#10-verification-traceability); název každého testu začíná svým VE ID |
+| Jedna funkce prošlá všemi vrstvami | [Confirm Reservation od cíle po test](04-confirm-od-cile-po-test.md), [`SUBMISSION.md` §3](../../SUBMISSION.md#3-declared-completed-functionality--deklarovaná-dokončená-funkcionalita) |
+| Nalezené nesoulady a který zdroj se mýlil (spec, kód, nebo dokumentace) | [Evidence C02 – Nalezený nesoulad](../evidence-and-evolution.md#nalezený-nesoulad-a-způsob-vyřešení-mismatches-found-and-which-source-was-wrong), [C05 Design ↔ implementation mismatch](../evidence-and-evolution.md#design--implementation-mismatch) |
+| Architektonická pravidla hlídaná testem (stav mění jen Lifecycle, push jen z outboxu, brána plateb) | [`test_architecture.py`](../../backend/tests/test_architecture.py) |
+| Množina blokujících stavů v DB odpovídá kódu | `test_the_exclusion_constraint_blocks_exactly_the_active_statuses` v [`test_approval_api.py`](../../backend/tests/test_approval_api.py) |
+| Pozdější změny návrhu jako dodatky, ne přepis | Amendments na konci [C05](../architecture-and-decisions.md#c05-detailed-design) |
+
+### Verifikace, validace a rizika (5 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Testy proti skutečnému PostgreSQL 16, v CI na každém PR a tagu | [`backend/tests/`](../../backend/tests/), [`docs/logs/`](../logs/) |
+| Orákulum je specifikace, ne kód | [Follow-up 2026-10-19](../evidence-and-evolution.md#follow-up-2026-10-19--dd-t1-checks-the-code-against-br-09-not-against-itself) |
+| C10: čtyři provozní situace s očekáváním zapsaným předem, logy, nalezená a opravená chyba | [`operations-trials.md`](../operations-trials.md), [C10 záznam](../evidence-and-evolution.md#c10--operational-situations-and-logs-executed) |
+| C11: plány A–D | [`validation-plan.md`](../validation-plan.md) |
+| C12: výběr metody a protokol zapsané předem, sada pro data a readback, pilot | [`validation-plan.md` § C12](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30), [`docs/c12/`](../c12/) |
+| Registr rizik se skutečným zbytkovým rizikem (NOT VERIFIED tam, kde ošetření nebylo ověřeno) | [Risk register at `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register) |
+
+**Mezera:** stav C12 je v [`project-state.md`](../project-state.md#current-phase) a v
+[`SUBMISSION.md` §4](../../SUBMISSION.md#4-index-of-existing-deliverables--index-existujících-výstupů).
+Pilot s AI agentem **není** validace a tak ho také nevydáváme.
+
+### Řízená změna (3 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Change Card CR-01 (storno lhůta 2 h): požadavek, matice dopadů, matice možností, rozhodnutí ACCEPT A | [`intent-and-change.md` § C08 / CR-01](../intent-and-change.md#c08--cr-01--controlled-change-card-cancellation-cutoff) |
+| Testy na baseline **před** změnou (TC-C08-01/02) | [C08 evidence](../evidence-and-evolution.md#c08--controlled-change-evidence), [`test_c08_cancel_baseline.py`](../../backend/tests/test_c08_cancel_baseline.py) |
+| Implementace, regrese, release `v4.2.0` | [C09](../evidence-and-evolution.md#c09--cr-01-implemented-integration-ci-and-release-candidate), [`test_cancel_cutoff_api.py`](../../backend/tests/test_cancel_cutoff_api.py) |
+| Co matice dopadů přehlédla (přesun rezervace obcházel lhůtu) a oprava ve `v4.2.3` | [Dodatek CR-01a](../intent-and-change.md#amendment-2026-12-05-cr-01a--the-impact-matrix-missed-reschedule), [`test_reschedule_cutoff.py`](../../backend/tests/test_reschedule_cutoff.py) |
+
+**Mezera:** peer review Change Card v PR #100 zatím chybí (I-1).
+
+### Reprodukovatelný build a release (3 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Přesný postup spuštění a testů | [Rychlý start](02-rychly-start.md), [`README.md` § Run](../../README.md#run) |
+| CI: backend na PostgreSQL 16, frontend build + lint | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
+| Čistý klon na druhém stroji (Windows), dvě nalezené a opravené chyby přenositelnosti | [Follow-up 2026-11-29 — clean checkout](../evidence-and-evolution.md#follow-up-2026-11-29--clean-checkout-on-a-second-machine-c09-step-5) |
+| Identita release včetně sha256 buildů | [Release `v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05), [`release-build.sh`](../release-build.sh) |
+| Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
+
+**Mezera:** čistý checkout zatím provedl jen autor změny, ne jiný člen týmu (R-01, I-3).
+
+### Technická argumentace a zbývající omezení (3 b.)
+
+| Co ukazujeme | Kde |
+|---|---|
+| Závěrečné technické zhodnocení a rozhodnutí o release | [`SUBMISSION.md` §5](../../SUBMISSION.md#5-final-engineering-conclusion--závěrečné-technické-zhodnocení) |
+| Každé ADR má zamítnutou alternativu, přijaté negativní důsledky a podmínky znovuotevření | [ADR-005](../architecture-and-decisions.md#adr-005-deliver-web-push-through-a-transactional-outbox-drained-by-a-background-dispatcher) jako vzor |
+| Zbývající riziko návrhu po C05 | [Remaining design risk](../evidence-and-evolution.md#remaining-design-risk) |
+| Přijaté mezery (`/health` nekontroluje DB, push se zpožděním) | registr: I-5, R-08 |

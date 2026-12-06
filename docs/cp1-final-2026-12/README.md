@@ -14,6 +14,10 @@ CP1 defence actually showed".
 | B Risk Assessment | `docs/evidence-and-evolution.md` § "Risk register at `v4.2.3` (2026-12-05) — the one current register" | R-01…R-09 + open issues. Not copied here, so that only one register exists |
 | C Six-slide Status Report | `C-status-report.pptx` | The team's filled course template (`SWI_C08_Project_Status_NEW_CLEAN.pptx`) with the same layout; every text updated to `v4.2.3`, report date 2026-12-05 |
 
-The owners of actions P1–P4 on slide 05 are the team's proposal on 2026-12-05. There is no
-date in the repository for the submission deadline, so the action dates are relative ("before
-the submission"); slide 03 reports that as a planning gap.
+The owners of actions P1–P4 on slide 05 are the team's proposal on 2026-12-05. On 2026-12-05
+the submission deadline was not in the repository, so the action dates were relative ("before
+the submission") and slide 03 reported a planning gap. On 2026-12-06 the deadline was read from
+the LMS assignment "Odevzdání projektu" (group of S. Štolfa: due Wednesday 2026-12-09 00:00), and
+the report was re-dated 6.12.2026 with concrete dates (actions due 8.12.2026). The same
+revision removed leftover template markers ("EDITABLE TEMPLATE", bracketed placeholders); no
+status, owner or evidence changed (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-06").

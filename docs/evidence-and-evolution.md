@@ -1327,3 +1327,40 @@ following gaps, now closed:
   - the two sections both called "Follow-up 2026-12-05 (2)" are cited by their full titles;
   - `docs/project-state.md` lists A-01…A-07;
   - `docs/cp1-presented-2026-11-01/README.md` names `v4.2.3`.
+
+### Follow-up 2026-12-06 — LMS cross-check, local re-run, documentation wiki
+
+A pre-submission check by Adam Vrána with Claude Code, against the course LMS (course 460-4163/01,
+read while signed in on 2026-12-06) and against `main` at `5fcc591` (`git diff v4.2.3 5fcc591 --
+backend/src frontend/src` is empty).
+
+- **Course copies match the LMS.** The LMS folders C03–C11 hold the files named in the source
+  headers of `docs/course/C03.md` … `C11.md` (C03 v8/v10, C05 v4, C06 v4/v4-1, `C07_C08 …FINAL`,
+  `C08_FINAL`, `C09 …PODROBNE`, C10, C11). Sampled sentences from each file were found verbatim in
+  the matching `docs/course/` file. The C12 folder holds only `SWI_Final_Submission_Students.zip`,
+  which is the source of `docs/course/C12.md` and `final-submission.md`. Nothing newer was found.
+  The LMS also has lectures L01–L11 and a practice exam; neither is a project assignment.
+- **Deadline.** LMS assignment "Odevzdání projektu" in S. Štolfa's section (our group C/04): opened
+  2026-11-30, **due Wednesday 2026-12-09 00:00**. On 2026-12-06 nothing was submitted yet and no
+  grade or teacher comment is recorded. The forum "Oznámení" has no posts. This closes the planning
+  gap that slide 03 of the refreshed status report showed ("termín LMS (gap)"). The report was
+  re-dated 6.12.2026 with concrete dates and leftover template markers were removed. No status,
+  owner or evidence changed (`docs/cp1-final-2026-12/README.md`).
+- **Local re-run (Linux, Docker PostgreSQL 16, `5fcc591`):** `cd backend && uv run pytest -q` →
+  `526 passed, 2 warnings in 708.45s`; `cd frontend && npm ci && npm run build && npm run lint` →
+  built, lint exit 0 with only the four known `only-export-components` warnings. Same count as the
+  `v4.2.3` tag run in CI. This was run by Adam Vrána, so it does **not** close I-3 / C09 step 5,
+  which needs a member other than the author.
+- **References checked mechanically.** Every backticked repository path and test name in
+  `SUBMISSION.md`, the READMEs and `docs/*.md` resolves. The only misses are names recorded as
+  historical: the TC-C08-02 test name "at `8ee64a2`" and a removed component in `CHANGELOG.md`.
+  `.claude/scripts/check-project-state.sh`: structure OK.
+- **GitHub state.** No open PR; the last CI runs on `main` are green; PR #100 still has no comment
+  or review (I-1 unchanged).
+- **Documentation wiki added: `docs/wiki/`.** A Czech reader's guide: grading criteria → evidence,
+  quick start, architecture on one page, the Confirm thread from goal to test, C01–C12, a glossary
+  of the ID families. It links and restates no counts or statuses. Every link and heading anchor
+  was checked by a script that builds the same heading anchors as GitHub.
+- **Still open, for people, not code:** C12 session (R-09); clean checkout by Josef Glogar or Adam
+  Mikoláš (R-01, I-3); peer-review comment on PR #100 (I-1); then the `final-submission` tag and
+  the ZIP (`SUBMISSION.md` §1).
