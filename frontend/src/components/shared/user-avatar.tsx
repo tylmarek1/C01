@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { assetUrl } from "@/lib/api"
 import { cn, initials } from "@/lib/utils"
 
+/** Tailwind size + initials font size for each `UserAvatar` size step. */
 const SIZES = {
   xs: "size-6 text-[10px]",
   sm: "size-8 text-[11px]",

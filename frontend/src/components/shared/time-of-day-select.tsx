@@ -1,6 +1,8 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { HALF_HOURS } from "@/lib/time-of-day"
 
+/** Dropdown of half-hour `HH:MM` times from 00:00 to 24:00 (`HALF_HOURS`), used by the admin venue opening-hours and price-rule editors.
+ * `label` becomes the trigger's aria-label since the select has no visible label of its own. */
 function TimeOfDaySelect({
   value,
   onValueChange,

@@ -1,3 +1,5 @@
+"""`PushSubscription` — a browser/device registered for Web Push (ADR-005)."""
+
 import uuid
 from datetime import datetime
 

@@ -17,9 +17,17 @@ import { useTranslation } from "@/lib/i18n"
 import { usePaymentMethodLabels, usePaymentStatusLabels } from "@/lib/payment-status"
 import type { PaymentAdmin, PaymentStatus } from "@/types"
 
-// The statuses a manager acts on first, then the rest.
+/** Payment status filter chips: the statuses a manager acts on first, then the rest; also the `?status=` allow-list. */
 const FILTERS: PaymentStatus[] = ["REFUND_PENDING", "REFUND_FAILED", "PAID", "REFUNDED", "FAILED", "PENDING"]
 
+/**
+ * Admin "Payments" tab (ADR-010): up to 200 payments in the caller's scope from
+ * `GET /payments`, filterable by status via `?status=`, each with its reservation, method,
+ * amount and state. Two actions settle refunds: "cash handed back" for a `REFUND_PENDING`
+ * cash payment (`POST /payments/{id}/cash-refund`) and "retry" for a `REFUND_FAILED` one
+ * (`POST /payments/{id}/retry-refund`, re-queued for the worker). Online refunds that are
+ * still pending are only labelled — the worker makes them.
+ */
 function PaymentsTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -36,10 +44,12 @@ function PaymentsTab() {
     queryFn: () => api.listPayments(token!, status ?? undefined, { limit: 200 }),
   })
 
+  /** Sets or clears the `?status=` filter while keeping the tab on "payments". */
   function setStatus(next: PaymentStatus | null) {
     setSearchParams(next ? { tab: "payments", status: next } : { tab: "payments" }, { replace: true })
   }
 
+  /** Refetches payments and admin reservations (whose rows show the payment status). */
   const onSettled = () => {
     queryClient.invalidateQueries({ queryKey: ["admin-payments"] })
     queryClient.invalidateQueries({ queryKey: ["admin-reservations"] })

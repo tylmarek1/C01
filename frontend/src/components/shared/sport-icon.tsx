@@ -4,17 +4,20 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { SportType } from "@/types"
 
+/** Lucide glyph per sport. */
 const SPORT_ICONS: Record<SportType, typeof CircleDot> = {
   TENNIS: CircleDot,
   VOLLEYBALL: Volleyball,
   BADMINTON: Feather,
 }
 
+/** Bare Lucide icon for a sport (tennis → circle-dot, volleyball, badminton → feather). */
 function SportIcon({ sport, className }: { sport: SportType; className?: string }) {
   const Icon = SPORT_ICONS[sport]
   return <Icon className={className} />
 }
 
+/** Court-colour background class per sport, shared with the painted court illustrations. */
 const SURFACE: Record<SportType, string> = {
   TENNIS: "bg-court-tennis",
   VOLLEYBALL: "bg-court-volleyball",

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useTranslation } from "@/lib/i18n"
 
+/** Props of `ConfirmDialog` — fully controlled (`open` / `onOpenChange`); `destructive` (default true) adds the warning icon and red confirm button. */
 interface ConfirmDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void

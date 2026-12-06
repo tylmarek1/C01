@@ -1,3 +1,5 @@
+"""`FacilityBlock` — a window in which a court cannot be booked (BR-08)."""
+
 import uuid
 from datetime import datetime
 
@@ -10,8 +12,9 @@ from reservations.models.user import User
 
 
 class FacilityBlock(Base):
-    """An admin-declared window where a court can't be booked (maintenance,
-    a private event, ...). New reservations in the window are rejected;
+    """A manager-declared window where a court can't be booked (maintenance,
+    a private event, ...) — BR-08. Created by a venue manager of the court's
+    venue or an admin. New reservations in the window are rejected;
     existing ones that now overlap it get cancelled with a notification."""
 
     __tablename__ = "facility_blocks"

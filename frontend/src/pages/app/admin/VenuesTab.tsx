@@ -27,8 +27,12 @@ import { toMinute } from "@/lib/time-of-day"
 import { cn } from "@/lib/utils"
 import type { OpeningHoursDay, Venue } from "@/types"
 
+/** Weekday indices as the backend stores them (0 = Monday … 6 = Sunday), one row each in the hours editor. */
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
 
+/**
+ * Returns a callback refetching both the managed-venue list and the public venue list after a venue change.
+ */
 function useInvalidateVenues() {
   const queryClient = useQueryClient()
   return () => {
@@ -55,6 +59,11 @@ function useHoursSummary() {
   }
 }
 
+/**
+ * Create (no `venue`) or edit dialog for a venue's name (required), address and description.
+ * Creating calls `POST /venues` (admin only); editing calls `PATCH /venues/{id}` (a manager
+ * of that venue or an admin). Empty optional fields are sent as `null` on edit.
+ */
 function VenueFormDialog({ venue, open, onOpenChange }: { venue?: Venue; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -132,8 +141,16 @@ function VenueFormDialog({ venue, open, onOpenChange }: { venue?: Venue; open: b
   )
 }
 
+/** Editable state of one weekday in the opening-hours dialog; `open: false` = closed that day. */
 type DayDraft = { open: boolean; opens_at: string; closes_at: string }
 
+/**
+ * Weekly opening-hours editor for one venue (ADR-009, BR-04): a switch per weekday plus
+ * open/close times, loaded from `GET /venues/{id}/opening-hours` when opened (a closed day
+ * defaults to 07:00–22:00 if switched on). Saving sends only the open days to
+ * `PUT /venues/{id}/opening-hours` and refetches court availability, which depends on the
+ * hours. Saving is blocked while an open day has opening ≥ closing.
+ */
 function OpeningHoursDialog({ venue, open, onOpenChange }: { venue: Venue; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -153,6 +170,7 @@ function OpeningHoursDialog({ venue, open, onOpenChange }: { venue: Venue; open:
     })
   const invalidDay = days.findIndex((day) => day.open && toMinute(day.opens_at) >= toMinute(day.closes_at))
 
+  /** Patches one weekday's draft, switching from the loaded hours to a local draft on first edit. */
   function update(weekday: number, patch: Partial<DayDraft>) {
     setDraft(days.map((day, index) => (index === weekday ? { ...day, ...patch } : day)))
   }
@@ -234,6 +252,12 @@ function OpeningHoursDialog({ venue, open, onOpenChange }: { venue: Venue; open:
   )
 }
 
+/**
+ * Lists a venue's managers (`GET /venues/{id}/managers`, ADR-008). Admins can also assign any
+ * `VENUE_MANAGER` account not yet on it (candidates from `GET /admin/users`, first 200) via
+ * `PUT /venues/{id}/managers/{user_id}` and remove one after confirmation via
+ * `DELETE /venues/{id}/managers/{user_id}`; a venue manager only sees the list.
+ */
 function ManagersDialog({ venue, open, onOpenChange }: { venue: Venue; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token, user } = useAuth()
   const { t } = useTranslation()
@@ -340,6 +364,11 @@ function ManagersDialog({ venue, open, onOpenChange }: { venue: Venue; open: boo
   )
 }
 
+/**
+ * One venue: name, address, an opening-hours summary (`GET /venues/{id}/opening-hours`) and
+ * actions to edit, set hours and see managers. Admins additionally get an active switch
+ * (`PATCH /venues/{id}` with `active`).
+ */
 function VenueRow({ venue, onEdit, onHours, onManagers }: { venue: Venue; onEdit: () => void; onHours: () => void; onManagers: () => void }) {
   const { token, user } = useAuth()
   const { t } = useTranslation()
@@ -405,6 +434,11 @@ function VenueRow({ venue, onEdit, onHours, onManagers }: { venue: Venue; onEdit
   )
 }
 
+/**
+ * Admin "Venues" tab: the venues the caller may manage (`useManagedVenues` — every venue,
+ * inactive included, for an admin; `GET /venues/mine` for a manager), each as a `VenueRow`,
+ * plus the create/edit, opening-hours and managers dialogs. Only admins may create venues.
+ */
 function VenuesTab() {
   const { user } = useAuth()
   const { t } = useTranslation()

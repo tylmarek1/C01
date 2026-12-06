@@ -22,11 +22,22 @@ import { ROLE_VARIANT, useRoleLabels } from "@/lib/user-role"
 import { cn } from "@/lib/utils"
 import type { UserAdmin, UserRole } from "@/types"
 
-// Mirrors backend rules.NO_SHOW_LIMIT — highlight only; the backend enforces it.
+/** No-show count from which a user is highlighted. Mirrors backend rules.NO_SHOW_LIMIT — highlight only; the backend enforces it. */
 const NO_SHOW_LIMIT = 3
+/** Role filter chips and the options of the per-user role select. */
 const ROLES: UserRole[] = ["PLAYER", "VENUE_MANAGER", "ADMIN"]
+/** Client-side sort orders of the user table. */
 type Sort = "newest" | "name" | "active" | "noShows"
 
+/**
+ * Admin "Users" tab: up to 200 accounts from `GET /admin/users` (not venue-scoped — every
+ * account, for managers too), with role chips, a name/email search and sorting, all
+ * client-side. Each row shows active reservations and all-time no-shows, highlighted from
+ * `NO_SHOW_LIMIT` (note: the BR-07 pause itself counts only the last 30 days). Roles change
+ * via `PATCH /admin/users/{id}/role`: the select is hidden for oneself, a manager cannot
+ * touch an admin nor offer the `ADMIN` option, and granting/revoking admin asks for
+ * confirmation first — the backend enforces the same rules (403/409).
+ */
 function UsersTab() {
   const { token, user: currentUser } = useAuth()
   const { t } = useTranslation()
@@ -55,6 +66,7 @@ function UsersTab() {
   const isCurrentUserAdmin = currentUser?.role === "ADMIN"
   const isGrant = roleChangeTarget?.role === "ADMIN"
 
+  /** Applies a role change at once, or opens the confirm dialog when it grants or revokes `ADMIN`. */
   function handleRoleChange(user: UserAdmin, role: UserRole) {
     if (role === user.role) return
     // Granting or revoking the top tier is significant enough to confirm;

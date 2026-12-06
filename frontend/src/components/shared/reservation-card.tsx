@@ -55,11 +55,13 @@ import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
 import type { PlayerSearchResult, Reservation } from "@/types"
 
-// Mirrors the backend's MAX_REVIEW_IMAGES (backend/src/reservations/api/reviews.py) — kept
-// in sync by hand since there's no generated client (frontend/CLAUDE.md's "Types are
-// hand-maintained" gap); the server rejects a 5th image regardless of this UI cap.
+/** Mirrors the backend's MAX_REVIEW_IMAGES (backend/src/reservations/api/reviews.py) — kept
+ * in sync by hand since there's no generated client (frontend/CLAUDE.md's "Types are
+ * hand-maintained" gap); the server rejects a 5th image regardless of this UI cap. */
 const MAX_REVIEW_IMAGES = 4
 
+/** Shows how the reservation's quoted price splits between the booker and guests (`api.splitReservationCost`,
+ * fetched only while open): per-person share, total and each participant's share, or a note when no price is set. */
 function SplitCostDialog({
   reservation,
   open,
@@ -124,6 +126,9 @@ function SplitCostDialog({
   )
 }
 
+/** Lets a participant report the result of a completed match (win / loss / draw) via `api.reportMatchResult`.
+ * Only possible when the reservation has exactly one guest (the opponent); on success it refreshes the rating
+ * queries (`ratings-mine`, `ratings-leaderboard`). */
 function ReportResultDialog({
   reservation,
   open,
@@ -212,6 +217,8 @@ function ReportResultDialog({
   )
 }
 
+/** Toggles whether a confirmed reservation is an open game other players may ask to join, with an optional
+ * note (max 200 chars). Saving hands `(openToJoin, trimmed note)` to `onSave` and closes the dialog. */
 function OpenToJoinDialog({
   reservation,
   onSave,
@@ -274,6 +281,9 @@ function OpenToJoinDialog({
   )
 }
 
+/** Review form for a completed reservation: 1–5 stars, an optional comment (max 1000 chars) and up to
+ * `MAX_REVIEW_IMAGES` photos with local previews (object URLs are revoked when the list changes). Submitting hands
+ * everything to `onSubmit`; the upload itself is the caller's job. */
 function ReviewDialog({
   reservation,
   open,
@@ -293,6 +303,7 @@ function ReviewDialog({
   const previews = useMemo(() => photos.map((file) => URL.createObjectURL(file)), [photos])
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
 
+  /** Closes the dialog and drops the picked photos (the comment and rating are kept until a submit). */
   function close() {
     onOpenChange(false)
     setPhotos([])
@@ -374,6 +385,9 @@ function ReviewDialog({
   )
 }
 
+/** Picks a new start for the reservation on the same court, keeping its duration: a day strip, the occupancy
+ * timeline and slot grid from `api.getCourtAvailability`, with the reservation's own slot removed from the busy
+ * list so it does not block itself. Saving passes the new ISO start/end to `onSubmit` (only when it changed). */
 function RescheduleDialog({
   reservation,
   open,
@@ -503,12 +517,15 @@ function DateBlock({ iso, muted = false }: { iso: string; muted?: boolean }) {
   )
 }
 
+/** Court colour of the ticket's date stub per sport (upcoming reservations only; ended ones are muted). */
 const STUB_SURFACE: Record<string, string> = {
   TENNIS: "bg-court-tennis",
   VOLLEYBALL: "bg-court-volleyball",
   BADMINTON: "bg-court-badminton",
 }
 
+/** Props of `ReservationCard`. Each `on*` callback is optional — an action is only offered when its callback is
+ * passed (and the status allows it), so the same card serves the player dashboard and read-only lists. */
 interface ReservationCardProps {
   reservation: Reservation
   onConfirm?: (reservation: Reservation) => void
@@ -527,6 +544,15 @@ interface ReservationCardProps {
   isBusy?: boolean
 }
 
+/** One reservation as a "ticket": sport-coloured date stub, court name, status/payment/recurring/open-game badges,
+ * price, and a live countdown for a PENDING hold (BR-06) or the decision deadline of a PENDING_APPROVAL request.
+ *
+ * Shows one primary action by status (confirm or request approval, check in on the day, rate it, book again)
+ * and an overflow menu with the rest: pay online (ADR-010), invite a guest, open to join, reschedule, download
+ * `.ics`, split the cost, report a result and cancel. Cancel/reschedule mirror BR-03 (not once started, and a
+ * CONFIRMED one not inside `CANCEL_CUTOFF_HOURS`) and BR-11 (an approved booking on an approval-required court
+ * can't be moved) — UX only, the backend enforces the rules. The actual mutations are the caller's callbacks;
+ * this component owns only the dialogs and the `.ics` download. */
 function ReservationCard({
   reservation,
   onConfirm,

@@ -1,3 +1,11 @@
+"""Court reviews API — players review courts after a completed visit,
+attach photos, vote reviews helpful and comment on them; venue managers
+reply to reviews of their own courts (venue scope, ADR-008 / BR-10).
+
+Helpful counts, image lists and comment counts are not columns: the
+`_attach_*` helpers set them as transient attributes in bulk queries
+before a `Review` is serialized as `ReviewOut`."""
+
 import uuid
 from datetime import datetime, timezone
 
@@ -42,6 +50,10 @@ MAX_REVIEW_IMAGES = 4
 def _attach_helpful_votes(
     db: Session, reviews: list[Review], current_user: User | None
 ) -> list[Review]:
+    """Set `helpful_count` and `voted_helpful_by_me` on each review.
+
+    Two bulk queries for the whole list; `voted_helpful_by_me` is always
+    False for an anonymous viewer (`current_user is None`)."""
     if not reviews:
         return reviews
     review_ids = [r.id for r in reviews]
@@ -68,6 +80,7 @@ def _attach_helpful_votes(
 
 
 def _attach_comment_counts(db: Session, reviews: list[Review]) -> list[Review]:
+    """Set the transient `comment_count` on each review in one grouped query."""
     if not reviews:
         return reviews
     review_ids = [r.id for r in reviews]
@@ -108,6 +121,12 @@ def create_review(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Review:
+    """Review the court of one of the caller's completed reservations.
+
+    Only the booker may review (403), only a COMPLETED reservation (409),
+    and only once per reservation — a second attempt hits the unique
+    constraint and returns 409. Raises 404 if the reservation doesn't exist.
+    Rating/comment validation is `ReviewCreate`'s."""
     reservation = db.get(Reservation, payload.reservation_id)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -143,6 +162,11 @@ def list_court_reviews(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ) -> list[Review]:
+    """List a court's reviews, newest first, with photos, helpful votes and
+    comment counts.
+
+    Public: works without a token; when signed in, `voted_helpful_by_me`
+    reflects the caller. An unknown court simply returns an empty list."""
     stmt = (
         select(Review)
         .where(Review.court_id == court_id)
@@ -158,6 +182,8 @@ def list_court_reviews(
 def list_my_reviews(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[Review]:
+    """List the reviews the caller has written, newest first, fully decorated
+    like `list_court_reviews`."""
     stmt = (
         select(Review)
         .where(Review.user_id == current_user.id)
@@ -175,6 +201,9 @@ def toggle_review_helpful(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Review:
+    """Toggle the caller's "helpful" vote on a review and return the updated
+    review. Raises 404 if the review doesn't exist. Voting on your own
+    review is not prevented."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -201,6 +230,10 @@ def delete_review(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Delete one of the caller's own reviews together with its photos' rows,
+    helpful votes and comments (explicit child deletes, since the models
+    have no cascading relationship). Raises 404 / 403 (not the author).
+    Stored image files are not removed from disk."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -234,6 +267,12 @@ def reply_to_review(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_manager),
 ) -> Review:
+    """Set or replace the venue's public reply to a review.
+
+    Venue manager or admin only (403 from `get_current_manager`), and the
+    manager must manage the review's court's venue (403 from
+    `require_court_manager`, ADR-008). Stamps `manager_reply_at`. Raises 404
+    if the review doesn't exist."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -253,6 +292,8 @@ def delete_review_reply(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_manager),
 ) -> Review:
+    """Remove the venue's reply from a review. Same access rules and errors as
+    `reply_to_review`."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -277,6 +318,12 @@ def add_review_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Review:
+    """Attach a photo to one of the caller's own reviews (multipart `file`).
+
+    At most `MAX_REVIEW_IMAGES` photos per review (400 beyond that). The
+    image is validated, compressed and stored by
+    `images.compress_and_store_review_image` (400 for a bad image) and
+    appended at the next position. Raises 404 / 403 (not the author)."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -311,6 +358,9 @@ def delete_review_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Review:
+    """Remove one photo from one of the caller's own reviews and return the
+    updated review. Raises 404 if the review or the photo (within that
+    review) doesn't exist, 403 if the caller isn't the author."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -334,6 +384,8 @@ def list_review_comments(
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> list[ReviewComment]:
+    """List a review's comments, oldest first. Any signed-in user; 404 if the
+    review doesn't exist."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -357,6 +409,8 @@ def add_review_comment(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ReviewComment:
+    """Add a comment to a review as the caller. Any signed-in user; 404 if the
+    review doesn't exist; body validation is `ReviewCommentCreate`'s."""
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -379,6 +433,8 @@ def delete_review_comment(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Delete a review comment — its author or an admin only (403 otherwise).
+    Raises 404 if the comment doesn't exist or belongs to another review."""
     comment = db.get(ReviewComment, comment_id)
     if comment is None or comment.review_id != review_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Comment not found")

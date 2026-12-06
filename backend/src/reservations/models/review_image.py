@@ -1,3 +1,5 @@
+"""`ReviewImage` — a photo attached to a `Review`."""
+
 import uuid
 from datetime import datetime
 

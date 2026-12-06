@@ -22,8 +22,12 @@ _attempts: dict[str, list[float]] = defaultdict(list)
 def enforce_rate_limit(key: str, *, max_attempts: int, window_seconds: float) -> None:
     """Raise 429 if `key` has hit `max_attempts` within the trailing `window_seconds`.
 
-    Counts this call as an attempt. Callers that want a success to not
-    count against the window should call `reset(key)` afterward.
+    Counts this call as an attempt only when it is allowed (a rejected call
+    is not recorded). Callers that want a success to not count against the
+    window should call `reset(key)` afterward.
+
+    Raises:
+        HTTPException: 429 "Too many attempts" when the limit is reached.
     """
     now = time.monotonic()
     cutoff = now - window_seconds
@@ -40,6 +44,8 @@ def enforce_rate_limit(key: str, *, max_attempts: int, window_seconds: float) ->
 
 
 def reset(key: str) -> None:
+    """Forget every recorded attempt for `key` — e.g. after a successful login, so
+    it doesn't count against the window."""
     with _lock:
         _attempts.pop(key, None)
 

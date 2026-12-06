@@ -22,6 +22,13 @@ const DEMO_ACCOUNTS: { email: string; password: string; role: TranslationKey; hi
     ]
   : []
 
+/**
+ * Public `/login` page, wrapped in `RedirectIfAuthed` (a signed-in user is bounced to
+ * `/app`). Submits email + password through `useAuth().login` (`POST /auth/login`, which
+ * stores the JWT); on success it returns to the page `ProtectedRoute` redirected from
+ * (`location.state.from`) or `/app`. An `ApiError` message is shown inline; in dev builds
+ * the seed demo accounts can be filled with one click.
+ */
 function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -32,12 +39,17 @@ function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  /** Pre-fills the form with a seeded demo account and clears any previous error. */
   function fillDemoAccount(demoEmail: string, demoPassword: string) {
     setEmail(demoEmail)
     setPassword(demoPassword)
     setError(null)
   }
 
+  /**
+   * Logs in and navigates back to the originally requested page (or `/app`), replacing
+   * the history entry so Back does not return to the login form.
+   */
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)

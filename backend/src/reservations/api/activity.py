@@ -1,3 +1,7 @@
+"""The social activity feed — read side of the `ActivityEvent` rows that
+`reservations.activity.emit_activity` writes (matches reported, teams
+joined, players followed, challenges completed)."""
+
 import uuid
 
 from fastapi import APIRouter, Depends
@@ -19,6 +23,13 @@ def get_activity_feed(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ActivityEventOut]:
+    """Return recent activity events of the players the caller follows.
+
+    Newest first, paged with `limit` (capped at 100) and `offset` (negative
+    values treated as 0). The caller's own events are not included unless
+    they follow themselves (which `follow_player` refuses). Returns an empty
+    list when the caller follows nobody. Each item carries the acting user
+    and the event's free-form `payload` as stored."""
     followee_ids = list(
         db.scalars(
             select(PlayerFollow.followee_id).where(

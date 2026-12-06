@@ -1,3 +1,4 @@
+/** Presentation helpers for user roles: badge colours and localized names. */
 import type { BadgeProps } from "@/components/ui/badge"
 import { useTranslation } from "@/lib/i18n"
 import type { UserRole } from "@/types"

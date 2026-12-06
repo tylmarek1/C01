@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
+/** Props of `EmptyState`; `action` is rendered below the text (typically a button to the next step). */
 interface EmptyStateProps {
   title: string
   description?: string

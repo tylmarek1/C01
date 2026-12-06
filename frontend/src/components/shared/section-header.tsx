@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
+/** Props of `SectionHeader`; `eyebrow` is the small kicker above the title, `align` defaults to centred. */
 interface SectionHeaderProps {
   eyebrow?: string
   title: ReactNode

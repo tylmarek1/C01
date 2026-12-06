@@ -1,23 +1,39 @@
+/** Authentication state for the whole app: the JWT (ADR-003), the signed-in
+ * user, and login/register/logout. The token persists in `localStorage`
+ * under `courtly.token`; the live chat socket follows its lifetime. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 
 import { ApiError, api } from "@/lib/api"
 import { connectChatSocket, disconnectChatSocket } from "@/lib/chat-socket"
 import type { User } from "@/types"
 
+/** `localStorage` key holding the access token between reloads. */
 const TOKEN_STORAGE_KEY = "courtly.token"
 
+/** What `useAuth()` returns. */
 interface AuthContextValue {
+  /** The signed-in user; `null` while signed out or until `/auth/me` answers. */
   user: User | null
+  /** Bearer token for API calls; `null` when signed out. */
   token: string | null
+  /** True while a stored token is still being validated on startup. */
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
+  /** Forgets the token and user locally (stateless JWT — nothing to revoke server-side). */
   logout: () => void
+  /** Replaces the cached user after a profile edit, without refetching. */
   updateUser: (user: User) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+/** Provides {@link useAuth} to the tree.
+ *
+ * On mount with a stored token it validates it against `/auth/me`; only a
+ * 401 clears the token (a network error keeps the session). Whenever the
+ * token changes it (dis)connects the chat WebSocket. `login`/`register`
+ * store the returned token and user. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_STORAGE_KEY))
   const [user, setUser] = useState<User | null>(null)
@@ -96,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+/** The current auth state and actions. Throws when used outside {@link AuthProvider}. */
 export function useAuth() {
   const context = useContext(AuthContext)
   if (!context) throw new Error("useAuth must be used within an AuthProvider")

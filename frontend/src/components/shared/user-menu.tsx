@@ -24,6 +24,7 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
 
   if (!user) return null
 
+  /** Signs out: leaves the protected route first, then clears the session on the next tick. */
   function handleLogout() {
     // Navigate off the protected route first so ProtectedRoute's own
     // redirect-to-/login-with-state effect can't race the logout and win —

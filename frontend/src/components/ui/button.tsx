@@ -5,6 +5,7 @@ import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** `cva` class recipe behind `Button` (variant × size); exported so links and other elements can look like buttons. */
 const buttonVariants = cva(
   // Programme-style buttons: square-cut, semibold, a touch of tracking.
   // Filled variants press down 1px instead of scaling — printed paper doesn't bounce.
@@ -45,6 +46,7 @@ const buttonVariants = cva(
   },
 )
 
+/** Props of `Button`: native button attributes + `variant`/`size`, `asChild` and `isLoading`. */
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
@@ -53,6 +55,8 @@ export interface ButtonProps
   isLoading?: boolean
 }
 
+/** The app's button. `asChild` renders the child element (e.g. a router `Link`) via Radix Slot instead of a `<button>`;
+ * `isLoading` prepends a spinner, sets `aria-busy` and disables the button (not applied with `asChild`). */
 function Button({ className, variant, size, asChild = false, isLoading = false, children, disabled, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
   return (

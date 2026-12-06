@@ -28,6 +28,7 @@ ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 
 
 def _upload_subdir(name: str) -> Path:
+    """Return `settings.upload_dir / name`, creating the directory if needed."""
     directory = settings.upload_dir / name
     directory.mkdir(parents=True, exist_ok=True)
     return directory
@@ -36,6 +37,20 @@ def _upload_subdir(name: str) -> Path:
 def _compress_and_store(
     upload: UploadFile, raw: bytes, subdir: str, max_dimension: int
 ) -> str:
+    """Validate an uploaded image, normalise it and write it to disk.
+
+    Accepts JPEG/PNG/WEBP/GIF up to MAX_UPLOAD_BYTES and MAX_IMAGE_PIXELS;
+    applies the EXIF orientation, converts to RGB, shrinks it to fit within
+    `max_dimension` (never enlarges) and re-encodes it as JPEG under a random
+    UUID filename in `subdir`. The original bytes are never stored.
+
+    Returns:
+        The public URL path, `/static/<subdir>/<uuid>.jpg`.
+
+    Raises:
+        HTTPException: 400 for a disallowed content type, an oversized file,
+            undecodable data or too many pixels.
+    """
     if upload.content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "File must be a JPEG, PNG, WEBP or GIF image"
@@ -82,20 +97,30 @@ def _compress_and_store(
 
 
 def compress_and_store_avatar(upload: UploadFile, raw: bytes) -> str:
+    """Store a user avatar (max 512 px side) under `avatars/`; see
+    `_compress_and_store`."""
     return _compress_and_store(upload, raw, "avatars", AVATAR_MAX_DIMENSION)
 
 
 def compress_and_store_team_avatar(upload: UploadFile, raw: bytes) -> str:
+    """Store a team avatar (max 512 px side) under `team_avatars/`; see
+    `_compress_and_store`."""
     return _compress_and_store(upload, raw, "team_avatars", AVATAR_MAX_DIMENSION)
 
 
 def compress_and_store_court_image(upload: UploadFile, raw: bytes) -> str:
+    """Store a court photo (max 1600 px side) under `courts/`; see
+    `_compress_and_store`."""
     return _compress_and_store(upload, raw, "courts", COURT_IMAGE_MAX_DIMENSION)
 
 
 def compress_and_store_review_image(upload: UploadFile, raw: bytes) -> str:
+    """Store a review photo (max 1200 px side) under `reviews/`; see
+    `_compress_and_store`."""
     return _compress_and_store(upload, raw, "reviews", REVIEW_IMAGE_MAX_DIMENSION)
 
 
 def compress_and_store_chat_attachment(upload: UploadFile, raw: bytes) -> str:
+    """Store a chat image attachment (max 1200 px side) under `chat/`; see
+    `_compress_and_store`."""
     return _compress_and_store(upload, raw, "chat", CHAT_IMAGE_MAX_DIMENSION)

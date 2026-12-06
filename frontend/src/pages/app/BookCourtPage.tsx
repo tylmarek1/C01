@@ -31,8 +31,11 @@ import { firstBookableDate } from "@/lib/slots"
 import { cn } from "@/lib/utils"
 import type { Court, Reservation, SportType } from "@/types"
 
+/** Allowed reservation lengths in minutes — the BR-04 slot shape (the backend re-checks it). */
 const DURATIONS = [60, 90, 120]
+/** Choices for how many consecutive weeks a weekly recurring series spans. */
 const SERIES_WEEK_OPTIONS = [2, 4, 6, 8, 10, 12]
+/** Sport filter chips of the court picker. */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
 
 /** A numbered section of the booking form, set like a programme chapter:
@@ -74,6 +77,23 @@ function PassRow({ label, children, muted }: { label: string; children: React.Re
   )
 }
 
+/**
+ * Booking wizard at `/app/book` (`ProtectedRoute`, any signed-in role): 1) pick a court
+ * (favorites first, then recommended), 2) pick day, duration and a free start time,
+ * 3) optionally repeat weekly, then submit. `?court=`, `?date=` and `?start=` pre-fill
+ * the wizard (court detail "Book", "Book again", the command menu).
+ *
+ * Data: `useCourts()` (`GET /courts`), `GET /courts/recommended` and `GET /favorites/mine`
+ * for ordering; `GET /courts/{id}/availability?date=` for the slot grid (day view, outside the OP-02 baseline);
+ * `GET /courts/{id}/quote` for the exact price once a time is picked (ADR-009). Submitting
+ * calls `POST /reservations` (OP-01; creates a `PENDING` hold) or, for a weekly series,
+ * `POST /reservations/series` (shows how many weeks succeeded, then goes to `/app`).
+ * A single booking opens the "held" dialog with the BR-06 hold countdown, from which the
+ * user can confirm right away via `POST /reservations/{id}/confirm` (OP-03; ends in
+ * `PENDING_APPROVAL` on an approval-required court, BR-11). A `409` whose message mentions
+ * the waitlist, or picking a taken slot, offers `POST /waitlist` instead. All business
+ * rules are enforced by the backend; this page only reflects its errors.
+ */
 function BookCourtPage() {
   const { token } = useAuth()
   const navigate = useNavigate()
@@ -127,6 +147,7 @@ function BookCourtPage() {
     enabled: Boolean(selectedCourt),
   })
 
+  /** Selects a court, clears any previously picked start time and records `?court=` in the URL. */
   function chooseCourt(court: Court) {
     setSelectedCourt(court)
     setSelectedStart(null)

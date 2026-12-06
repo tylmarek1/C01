@@ -8,10 +8,14 @@ import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
 import type { Reservation } from "@/types"
 
+/** First hour drawn on the calendar grid (local time); earlier parts of a reservation are clipped. */
 const OPEN_HOUR = 7
+/** Hour where the calendar grid ends (exclusive); later parts of a reservation are clipped. */
 const CLOSE_HOUR = 22
+/** Pixel height of one hour row. */
 const HOUR_HEIGHT = 44 // px
 
+/** Local midnight of the Monday of `date`'s week. */
 function startOfWeek(date: Date): Date {
   const d = new Date(date)
   const day = d.getDay() // 0 = Sunday
@@ -21,6 +25,7 @@ function startOfWeek(date: Date): Date {
   return d
 }
 
+/** Colour classes of a reservation block by status; cancelled/expired/other statuses are muted and struck through. */
 function blockStyle(status: Reservation["status"]): string {
   switch (status) {
     case "PENDING":
@@ -37,6 +42,7 @@ function blockStyle(status: Reservation["status"]): string {
   }
 }
 
+/** A reservation placed on a day column: `top`/`height` in % of the grid, `lane` of `lanes` side-by-side columns. */
 interface PositionedReservation {
   reservation: Reservation
   top: number
@@ -45,6 +51,9 @@ interface PositionedReservation {
   lanes: number
 }
 
+/** Lays out one day's reservations: clips them to the drawn hours, drops those fully outside, and assigns each
+ * the first free lane (greedy, by start time) so overlapping reservations sit side by side. Every block of the day
+ * shares the same lane count; blocks are at least 3 % tall. */
 function layoutDay(reservations: Reservation[]): PositionedReservation[] {
   const dayStart = OPEN_HOUR * 60
   const dayEnd = CLOSE_HOUR * 60
@@ -84,11 +93,14 @@ function layoutDay(reservations: Reservation[]): PositionedReservation[] {
   }))
 }
 
+/** Props of `WeekCalendar`; `onSelectReservation` is called when a block is clicked. */
 interface WeekCalendarProps {
   reservations: Reservation[]
   onSelectReservation?: (reservation: Reservation) => void
 }
 
+/** Monday–Sunday calendar of the user's reservations (07:00–22:00 grid) with previous/this/next-week navigation,
+ * a live "now" line and per-status colouring. Below `sm` it shows one day at a time with a day switcher. */
 function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps) {
   const { t } = useTranslation()
   const fmt = useFormatters()
@@ -116,6 +128,7 @@ function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps) 
   const nowTop = ((nowMinutes - OPEN_HOUR * 60) / ((CLOSE_HOUR - OPEN_HOUR) * 60)) * 100
   const showNow = nowTop >= 0 && nowTop <= 100
 
+  /** Renders one day column: date header, hour lines, the now-line on today and the positioned reservation blocks. */
   function renderDayColumn(day: Date, dayIndex: number) {
     const isToday = isSameDay(day, today)
     return (

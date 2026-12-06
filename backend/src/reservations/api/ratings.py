@@ -1,3 +1,8 @@
+"""Match results and skill ratings API — reporting the outcome of a
+completed 1-on-1 booking, which feeds the per-sport Elo rating in
+`reservations.ratings`, plus the caller's ratings and a per-sport
+leaderboard."""
+
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -40,6 +45,20 @@ def report_match_result(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MatchResult:
+    """Report the winner (or a draw) of a completed 1-on-1 reservation.
+
+    Either participant — the booker or the single guest — may report, once
+    per reservation; `winner_user_id = null` means a draw. Updates both
+    players' Elo ratings for the court's sport, stores the `MatchResult`,
+    notifies the other participant (MATCH_RESULT_REPORTED) and emits a
+    MATCH_RESULT activity event for each player, all in one commit.
+
+    Raises:
+        404: the reservation does not exist.
+        409: the reservation is not COMPLETED, does not have exactly two
+            participants, or already has a reported result.
+        403: the caller is neither the booker nor a guest.
+        400: `winner_user_id` is not one of the two participants."""
     reservation = db.get(Reservation, reservation_id)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -106,6 +125,7 @@ def report_match_result(
     )
 
     def _outcome_for(user_id: uuid.UUID) -> str:
+        """Return 'win', 'loss' or 'draw' from `user_id`'s point of view."""
         if payload.winner_user_id is None:
             return "draw"
         return "win" if payload.winner_user_id == user_id else "loss"
@@ -134,6 +154,8 @@ def report_match_result(
 def my_ratings(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[SkillRating]:
+    """List the caller's skill ratings — one row per sport they have a rated
+    match in (no row exists for a sport never played)."""
     return list(
         db.scalars(select(SkillRating).where(SkillRating.user_id == current_user.id))
     )
@@ -146,6 +168,10 @@ def rating_leaderboard(
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> list[RatingLeaderboardEntry]:
+    """Top-rated players for one sport, highest rating first.
+
+    Any signed-in user. `rank` is 1-based position in this result (ties get
+    distinct ranks in database order); `limit` defaults to 20."""
     rows = db.execute(
         select(SkillRating, User)
         .join(User, User.id == SkillRating.user_id)

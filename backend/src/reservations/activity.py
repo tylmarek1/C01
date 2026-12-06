@@ -15,4 +15,10 @@ from reservations.models import ActivityEvent
 def emit_activity(
     db: Session, user_id: uuid.UUID, type_: str, **payload: object
 ) -> None:
+    """Append an ActivityEvent for `user_id` to the caller's session.
+
+    `type_` is the event kind (a plain string, see models/activity_event.py)
+    and the keyword arguments become its JSON `payload`. Only `db.add` — no
+    flush or commit; the event lands with the caller's transaction.
+    """
     db.add(ActivityEvent(user_id=user_id, type=type_, payload=payload))

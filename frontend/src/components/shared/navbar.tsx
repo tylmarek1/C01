@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth-context"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** Desktop navbar link; the active route gets an ink underline that slides in from the left. */
 function NavItem({ to, children, onClick }: { to: string; children: ReactNode; onClick?: () => void }) {
   return (
     <NavLink
@@ -30,7 +31,9 @@ function NavItem({ to, children, onClick }: { to: string; children: ReactNode; o
   )
 }
 
-/** Marketing / public navbar. The signed-in product lives in the sidebar shell (app-layout.tsx). */
+/** Sticky navbar of the public site: logo, page links, log in / sign up (or "Open app" + account menu when signed in),
+ * language and theme switches, and a slide-out sheet with the same links on mobile. Its bottom rule darkens once the
+ * page is scrolled. The signed-in product uses the masthead shell instead (app-nav.tsx via app-layout.tsx). */
 function Navbar() {
   const { user, isLoading } = useAuth()
   const { t } = useTranslation()

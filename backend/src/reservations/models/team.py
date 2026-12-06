@@ -1,3 +1,5 @@
+"""`Team` and `TeamRole` — player teams and the roles within them."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -10,6 +12,9 @@ from reservations.models.court import SportType
 
 
 class TeamRole(enum.StrEnum):
+    """A member's role within a `Team`: OWNER (full control), CAPTAIN (manages
+    members and join requests) or MEMBER."""
+
     OWNER = "OWNER"
     # Can add/remove non-owner members and manage join requests, but can't
     # delete the team, change its public/private setting, or promote/demote
@@ -19,6 +24,10 @@ class TeamRole(enum.StrEnum):
 
 
 class Team(Base):
+    """A named group of players with its own chat thread. `name` is unique;
+    `is_public` decides whether other players can discover it and request
+    to join. Membership lives in `TeamMember`."""
+
     __tablename__ = "teams"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

@@ -1,3 +1,5 @@
+"""`MatchResult` — the reported outcome of a 1-on-1 reservation (feeds `SkillRating`)."""
+
 import uuid
 from datetime import datetime
 

@@ -25,8 +25,14 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { SportType } from "@/types"
 
+/** Teams loaded per "load more" step of the Discover tab (the limit grows; offset stays 0). */
 const DISCOVER_PAGE_SIZE = 12
 
+/**
+ * Dialog for creating a team (name required; optional sport — "any" sends none — and
+ * description) via `POST /teams`; the creator becomes its owner. On success it resets the
+ * form, refreshes "my teams" and navigates to the new team's page.
+ */
 function CreateTeamDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -55,6 +61,7 @@ function CreateTeamDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("teams.error.createFailed")),
   })
 
+  /** Creates the team unless the trimmed name is empty. */
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (name.trim().length === 0) return
@@ -95,6 +102,11 @@ function CreateTeamDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
   )
 }
 
+/**
+ * Cards for the teams the user belongs to (`GET /teams/mine`) with sport, the user's role
+ * (owner/captain), a private marker and the first five member avatars; each links to the
+ * team page. The empty state offers `onCreate`.
+ */
 function MyTeamsList({ onCreate }: { onCreate: () => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -187,6 +199,12 @@ function MyTeamsList({ onCreate }: { onCreate: () => void }) {
   )
 }
 
+/**
+ * Browse public teams the user is not in (`GET /teams/discover`), searchable (debounced
+ * 300 ms) and filterable by sport, growing by `DISCOVER_PAGE_SIZE`. Each card offers
+ * "request to join" (`POST /teams/{id}/join-requests`) or, while a request is pending
+ * (`GET /teams/join-requests/mine`), cancelling it (`DELETE /teams/{id}/join-requests/{request_id}`).
+ */
 function DiscoverTeams() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -307,6 +325,10 @@ function DiscoverTeams() {
   )
 }
 
+/**
+ * Teams at `/app/teams` (`ProtectedRoute`, any signed-in role): the "My teams" and
+ * "Discover" tabs (`?tab=discover`) plus the create-team dialog. Each tab fetches its own data.
+ */
 function TeamsPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()

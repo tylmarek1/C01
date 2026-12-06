@@ -14,9 +14,10 @@ import { useFormatters } from "@/lib/format"
 import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import type { AuditAction, AuditLogEntry } from "@/types"
 
+/** Audit entries fetched per page of the infinite list. */
 const PAGE_SIZE = 50
 
-// The tables backend audit.AUDITED_FIELDS covers.
+/** Table names offered as filters — the tables backend audit.AUDITED_FIELDS covers. */
 const ENTITY_TYPES = [
   "reservations",
   "payments",
@@ -29,6 +30,7 @@ const ENTITY_TYPES = [
   "users",
 ] as const
 
+/** Translation key for each audited table's filter chip and row label. */
 const ENTITY_LABEL: Record<(typeof ENTITY_TYPES)[number], TranslationKey> = {
   reservations: "admin.audit.entity.reservations",
   payments: "admin.audit.entity.payments",
@@ -41,18 +43,21 @@ const ENTITY_LABEL: Record<(typeof ENTITY_TYPES)[number], TranslationKey> = {
   users: "admin.audit.entity.users",
 }
 
+/** Translation key of each audit action badge. */
 const ACTION_LABEL: Record<AuditAction, TranslationKey> = {
   CREATE: "admin.audit.action.CREATE",
   UPDATE: "admin.audit.action.UPDATE",
   DELETE: "admin.audit.action.DELETE",
 }
 
+/** Badge colour per audit action: create green, update blue, delete red. */
 const ACTION_VARIANT: Record<AuditAction, BadgeProps["variant"]> = {
   CREATE: "success",
   UPDATE: "info",
   DELETE: "destructive",
 }
 
+/** Matches a canonical UUID string, which the value formatter shortens to 8 characters. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** Readable form of a logged value: minutes as HH:MM, a weekday by name,
@@ -70,6 +75,11 @@ function useValueFormatter() {
   }
 }
 
+/**
+ * One audit entry: action badge, table, shortened entity id, actor ("system" for the worker),
+ * time and request id, then the changed fields — the new value for CREATE, the old value for
+ * DELETE, and "before → after" for UPDATE.
+ */
 function AuditRow({ entry }: { entry: AuditLogEntry }) {
   const { t } = useTranslation()
   const fmt = useFormatters()
@@ -108,6 +118,11 @@ function AuditRow({ entry }: { entry: AuditLogEntry }) {
   )
 }
 
+/**
+ * Admin-only "Audit" tab (ADR-007; `AdminPage` renders it only for `ADMIN`, the backend
+ * answers 403 to anyone else): the audit log from `GET /admin/audit-log`, newest first,
+ * 50 entries per "load more" page, filterable by table.
+ */
 function AuditTab() {
   const { token } = useAuth()
   const { t } = useTranslation()

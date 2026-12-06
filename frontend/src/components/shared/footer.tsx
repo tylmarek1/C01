@@ -4,11 +4,14 @@ import { useSportLabels } from "@/components/shared/sport-icon"
 import { useAuth } from "@/lib/auth-context"
 import { useTranslation } from "@/lib/i18n"
 
+/** One link in a footer column; a `to` starting with `http` opens externally in a new tab. */
 interface FooterLink {
   label: string
   to: string
 }
 
+/** Public-site footer: tagline, three link columns (product, sports, company), the big Courtly wordmark and a copyright bar.
+ * The "Book" link goes to `/app/book` for a signed-in user and to `/register` otherwise. */
 function Footer() {
   const { user } = useAuth()
   const { t } = useTranslation()

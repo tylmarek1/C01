@@ -21,9 +21,17 @@ import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import { useNow } from "@/lib/use-now"
 import type { ChallengeMetric, SportType } from "@/types"
 
+/** What a challenge can count: completed reservations, distinct courts, invited guests or written reviews. */
 const CHALLENGE_METRICS: ChallengeMetric[] = ["RESERVATIONS_COMPLETED", "COURTS_PLAYED", "GUESTS_INVITED", "REVIEWS_WRITTEN"]
+/** Sports a challenge can be restricted to ("any sport" sends none). */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
 
+/**
+ * Admin "Challenges" tab: all community challenges (`GET /challenges`), sorted active →
+ * upcoming → ended relative to now, with how many players completed each; plus a dialog
+ * creating a new one (title, description, optional sport, metric, target ≥ 1 and a
+ * start < end window) via `POST /challenges`. Challenges are global, not per venue.
+ */
 function ChallengesTab() {
   const { token } = useAuth()
   const { t } = useTranslation()

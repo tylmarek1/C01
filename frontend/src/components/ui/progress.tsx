@@ -3,6 +3,7 @@ import { Progress as ProgressPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Thin progress bar (Radix Progress). `value` is a 0–100 percentage, clamped; `tone` picks the fill colour. */
 function Progress({
   className,
   value,

@@ -3,6 +3,7 @@ import * as React from "react"
 import { fieldBase } from "@/components/ui/field-styles"
 import { cn } from "@/lib/utils"
 
+/** Multi-line text input styled with the shared `fieldBase` look. */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea

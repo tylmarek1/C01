@@ -19,6 +19,7 @@ function Card({ className, interactive = false, ...props }: React.ComponentProps
   )
 }
 
+/** Card header grid: title/description column, plus a right-aligned column when a `CardAction` is present. */
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -32,6 +33,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Card heading text. */
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -42,10 +44,12 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Muted secondary line under the card title. */
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card-description" className={cn("text-[13px] text-muted-foreground", className)} {...props} />
 }
 
+/** Slot for a control (button, menu) aligned to the top-right of the card header. */
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -56,10 +60,12 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Card body wrapper. */
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card-content" className={cn(className)} {...props} />
 }
 
+/** Bottom row of the card, for actions or summary text. */
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

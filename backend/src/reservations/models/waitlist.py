@@ -1,3 +1,5 @@
+"""`WaitlistEntry` and `WaitlistStatus` — queueing for a slot that is currently taken."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -11,6 +13,10 @@ from reservations.models.user import User
 
 
 class WaitlistStatus(enum.StrEnum):
+    """Lifecycle of a `WaitlistEntry`: WAITING in the queue, OFFERED a
+    time-boxed hold on the freed slot, then ACCEPTED, EXPIRED (offer
+    lapsed) or CANCELLED."""
+
     WAITING = "WAITING"
     OFFERED = "OFFERED"
     ACCEPTED = "ACCEPTED"
@@ -29,9 +35,15 @@ class WaitlistEntry(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    status: Mapped[WaitlistStatus] = mapped_column(Enum(WaitlistStatus, name="waitlist_status"), default=WaitlistStatus.WAITING)
-    offer_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    status: Mapped[WaitlistStatus] = mapped_column(
+        Enum(WaitlistStatus, name="waitlist_status"), default=WaitlistStatus.WAITING
+    )
+    offer_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
     court: Mapped[Court] = relationship()
     user: Mapped[User] = relationship()

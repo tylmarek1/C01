@@ -155,6 +155,7 @@ function SlotGrid({
 
   // A render function, not a nested component, so React doesn't remount the
   // whole grid (and drop keyboard focus) on every parent render.
+  /** Renders the morning/afternoon/evening groups of slot buttons with their free counts. */
   function renderSlotButtons() {
     return (
       <div className="@container flex flex-col">

@@ -1364,3 +1364,16 @@ backend/src frontend/src` is empty).
 - **Still open, for people, not code:** C12 session (R-09); clean checkout by Josef Glogar or Adam
   Mikoláš (R-01, I-3); peer-review comment on PR #100 (I-1); then the `final-submission` tag and
   the ZIP (`SUBMISSION.md` §1).
+
+### Follow-up 2026-12-06 (2) — G-01 was closed in September; the closure was not recorded
+
+- **G-01 is closed.** The gap recorded under "Evidence C02" (the day-view availability ignores
+  facility blocks) was fixed by PR #52, commit `9f80d51` (2026-09-22): `GET
+  /courts/{court_id}/availability` (`get_court_availability` in `backend/src/reservations/api/courts.py`)
+  returns facility-block ranges next to the reservations, with a test in
+  `backend/tests/test_courts_api.py`. Checked again in the current code on 2026-12-06.
+- **What went wrong:** the fix was recorded only in that PR and `CHANGELOG.md`; this file, the
+  glossary (`docs/wiki/06-glosar.md`) and `SUBMISSION.md` kept calling G-01 an open gap. Both now
+  say it is closed. The day view itself stays outside the specification baseline (spec §9); OP-02
+  is the interval verdict `GET /courts/{court_id}/availability/check`.
+- The entry under "Evidence C02" is left as written (append-only); this note supersedes it.

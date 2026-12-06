@@ -21,12 +21,16 @@ DEFAULT_RATING = 1000
 
 
 def _expected_score(rating_a: int, rating_b: int) -> float:
+    """Elo expected score of a player rated `rating_a` against one rated
+    `rating_b` (0..1)."""
     return 1 / (1 + 10 ** ((rating_b - rating_a) / 400))
 
 
 def _get_or_create_rating(
     db: Session, user_id: uuid.UUID, sport_type: SportType
 ) -> SkillRating:
+    """The user's SkillRating for `sport_type`, creating (and flushing) one at
+    DEFAULT_RATING with zero matches if it doesn't exist."""
     rating = db.scalar(
         select(SkillRating)
         .where(SkillRating.user_id == user_id)
@@ -51,6 +55,14 @@ def record_result(
     user_b: uuid.UUID,
     winner_user_id: uuid.UUID | None,
 ) -> None:
+    """Apply one Elo update (K = K_FACTOR) to both players' ratings for
+    `sport_type` and count the match for each.
+
+    `winner_user_id` None is a draw (0.5 each); equal to `user_a` is a win for
+    A; any other value is treated as a win for B — the caller must have
+    validated it is one of the two players. Ratings are rounded to integers.
+    Does not commit.
+    """
     rating_a = _get_or_create_rating(db, user_a, sport_type)
     rating_b = _get_or_create_rating(db, user_b, sport_type)
 

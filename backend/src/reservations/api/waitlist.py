@@ -1,3 +1,12 @@
+"""Waitlist for a taken slot: join, list, accept an offer, cancel.
+
+A player waits for one exact court + start + end. When that slot frees up
+(cancel, rejection, expiry) `waitlist_service.offer_next` offers it to the
+earliest WAITING entry for a limited time; accepting books it through the
+same lifecycle as a normal booking (BR-07 limits, BR-09 transitions, BR-11
+approval).
+"""
+
 import uuid
 from datetime import datetime, timezone
 
@@ -35,6 +44,7 @@ router = APIRouter(prefix="/waitlist", tags=["waitlist"])
 
 
 def _get_active_court(db: Session, court_id: uuid.UUID) -> Court:
+    """Load a bookable court; 404 if it doesn't exist or is inactive."""
     court = db.get(Court, court_id)
     if court is None or not court.active:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
@@ -44,6 +54,10 @@ def _get_active_court(db: Session, court_id: uuid.UUID) -> Court:
 def _get_owned_entry(
     db: Session, current_user: User, entry_id: uuid.UUID
 ) -> WaitlistEntry:
+    """Load a waitlist entry belonging to the caller.
+
+    Raises 404 if it doesn't exist, 403 if it belongs to someone else.
+    """
     entry = db.get(WaitlistEntry, entry_id)
     if entry is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Waitlist entry not found")
@@ -58,6 +72,15 @@ def join_waitlist(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> WaitlistEntry:
+    """Join the waitlist for a slot that is currently taken.
+
+    Requires authentication. The slot is matched exactly: a reservation in a
+    blocking state (BR-02) must exist with this court, start and end, otherwise
+    the slot is free and the request is 400 ("book it directly"). 404 for an
+    unknown or inactive court; 409 if the caller already has a WAITING or
+    OFFERED entry for the same slot. Creates a WAITING entry and sends the
+    caller a WAITLIST_JOINED notification.
+    """
     court = _get_active_court(db, payload.court_id)
 
     taken = db.scalar(
@@ -111,6 +134,7 @@ def join_waitlist(
 def list_my_waitlist(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[WaitlistEntry]:
+    """List the caller's waitlist entries in every status, newest first."""
     stmt = (
         select(WaitlistEntry)
         .where(WaitlistEntry.user_id == current_user.id)
@@ -125,6 +149,21 @@ def accept_waitlist_offer(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
+    """Accept a waitlist offer, booking the offered slot for the caller.
+
+    Only the entry's owner (403 otherwise; 404 if unknown). The entry must be
+    OFFERED and its offer not yet expired (409 otherwise). Accepting is booking,
+    so the BR-07 active-reservation limit and no-show pause apply; a refusal
+    leaves the offer OFFERED.
+
+    The new reservation is created as a PENDING hold priced at today's rates
+    (ADR-009) and then moved through the lifecycle like a Confirm: to
+    PENDING_APPROVAL on an approval-required court (BR-11 — managers are asked
+    to decide), otherwise to CONFIRMED with a confirmation notification. If
+    someone booked the slot directly in the meantime, the exclusion constraint
+    (ADR-001) rejects the insert and the answer is 409 with nothing changed.
+    On success the entry becomes ACCEPTED and a CREATED event is recorded.
+    """
     entry = _get_owned_entry(db, current_user, entry_id)
     if entry.status != WaitlistStatus.OFFERED:
         raise HTTPException(
@@ -195,6 +234,13 @@ def cancel_waitlist_entry(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> WaitlistEntry:
+    """Leave the waitlist for a slot.
+
+    Only the entry's owner (403 otherwise; 404 if unknown). An entry already
+    ACCEPTED, CANCELLED or EXPIRED is 409. If the entry held a live offer, the
+    slot is offered straight to the next WAITING player
+    (`waitlist_service.offer_next`).
+    """
     entry = _get_owned_entry(db, current_user, entry_id)
     if entry.status in (
         WaitlistStatus.ACCEPTED,

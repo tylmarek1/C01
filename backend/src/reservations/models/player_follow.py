@@ -1,3 +1,5 @@
+"""`PlayerFollow` — a one-directional "follow this player" edge."""
+
 import uuid
 from datetime import datetime
 

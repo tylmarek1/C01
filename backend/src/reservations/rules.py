@@ -50,4 +50,5 @@ MAX_GUESTS_PER_RESERVATION = 10
 
 
 def max_active_reservations(role: UserRole) -> int:
+    """BR-07 active limit for `role`; an unknown role gets the PLAYER limit."""
     return MAX_ACTIVE_RESERVATIONS.get(role, MAX_ACTIVE_RESERVATIONS[UserRole.PLAYER])

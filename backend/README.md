@@ -12,10 +12,10 @@ domain model and team info.
 ## Run
 
 ```bash
-cp .env.example .env             # optional, and only read via `uv run --env-file .env …`: the app reads real environment variables, with the same defaults
+cp .env.example .env             # optional, and only read via `uv run --env-file .env …`: the app reads real environment variables; unset ones fall back to the defaults below (.env.example lists a subset, SECRET_KEY as a placeholder)
 docker compose up -d --wait db   # from the repo root — starts PostgreSQL on localhost:5432
 uv sync                          # create .venv and install dependencies
-uv run python -m reservations.seed   # migrates the schema to head (adopting a pre-Alembic DB), then demo courts
+uv run python -m reservations.seed   # migrates the schema to head (adopting a pre-Alembic DB), then demo venue, courts, accounts and reservations
 uv run fastapi dev src/reservations/main.py   # API at http://localhost:8000 (docs: /docs)
 curl localhost:8000/health       # -> {"status":"ok"}
 ```
@@ -66,18 +66,20 @@ run while the dev server is up.
 That's the core reservation lifecycle. The API has grown well past it:
 check-in, reschedule, guests/cost-split, join requests and
 calendar export are more endpoints on this same `reservations` router;
-achievements/leaderboard live in `stats.py`; and `favorites`,
-`facility_blocks`, `notifications`, `reviews`, `waitlist`, `venues`
-(venue details, managers, opening hours), `payments`, and the
-venue-manager `admin` endpoints (stats, user roles, reservation export,
-court utilization, and the admin-only audit log) each have their own
-router under `src/reservations/api/` (see Layout below). Court rates and
-the price quote are on the `courts` router. A venue manager reaches only
-the venues they're assigned to (ADR-008). `UserRole` has a third value, `ADMIN`, above
-`VENUE_MANAGER` — it inherits every venue-manager endpoint plus two
-admin-only ones: changing anyone's role (including granting/revoking
-`ADMIN` itself) and `DELETE /courts/{id}` (only for a court with no
-reservation history). Rather than hand-duplicating a table that goes stale
+court rates and the price quote are on the `courts` router; every other
+area (venues, payments, the venue desk's `admin` endpoints, the community
+features, …) has its own router under `src/reservations/api/` — the
+current list is in [`docs/codebase-map.md`](../docs/codebase-map.md), not
+repeated here. A venue manager reaches only the venues they're assigned to
+(ADR-008). `UserRole` has a third value, `ADMIN`, above `VENUE_MANAGER` —
+it inherits every venue-manager endpoint, and only an admin may create a
+venue (`POST /venues`), assign or remove a venue's managers
+(`PUT`/`DELETE /venues/{id}/managers/{user_id}`), read the audit log
+(`GET /admin/audit-log`), and delete a court (`DELETE /courts/{id}`, only
+for a court with no reservation history). Changing a role
+(`PATCH /admin/users/{id}/role`) is open to venue managers for the
+`PLAYER` ↔ `VENUE_MANAGER` toggle; granting or revoking `ADMIN`, or
+changing an admin's role, is admin-only. Rather than hand-duplicating a table that goes stale
 the next time an endpoint is added, browse the live, always-current
 reference: run the server and open `/docs` (Swagger UI) or `/openapi.json`.
 

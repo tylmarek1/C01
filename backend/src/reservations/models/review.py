@@ -1,3 +1,5 @@
+"""`Review` — a player's 1–5 star rating of a court after a reservation."""
+
 import uuid
 from datetime import datetime
 

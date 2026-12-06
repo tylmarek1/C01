@@ -1,3 +1,7 @@
+"""Database plumbing: the SQLAlchemy declarative base, engine and session
+factory construction, and the Alembic-driven schema helpers (ADR-006)
+used by the app at startup and by the tests."""
+
 from pathlib import Path
 
 from alembic import command
@@ -13,6 +17,9 @@ BASELINE_REVISION = "0001"
 
 
 class Base(DeclarativeBase):
+    """Declarative base every ORM model in `reservations.models` inherits from;
+    its metadata is what Alembic autogenerate compares against."""
+
     pass
 
 
@@ -23,6 +30,8 @@ CONNECT_TIMEOUT_SECONDS = 5
 
 
 def make_engine(url: str | None = None) -> Engine:
+    """Create an engine for `url` (default: `settings.database_url`) with a libpq
+    connect timeout so a down database fails fast instead of hanging."""
     return create_engine(
         url or settings.database_url,
         connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
@@ -30,6 +39,12 @@ def make_engine(url: str | None = None) -> Engine:
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:
+    """Return a sessionmaker bound to `engine`, with the audit-log flush
+    listener installed (ADR-007, `audit.install`).
+
+    `expire_on_commit=False` keeps loaded objects readable after a commit,
+    which route handlers rely on when serialising the response.
+    """
     from reservations import audit  # imports the models, so not at module top
 
     factory = sessionmaker(bind=engine, expire_on_commit=False)
@@ -38,6 +53,8 @@ def make_session_factory(engine: Engine) -> sessionmaker:
 
 
 def alembic_config() -> Config:
+    """Build an in-memory Alembic Config pointing at this package's `migrations/`
+    directory (no alembic.ini needed)."""
     config = Config()
     config.set_main_option("script_location", str(MIGRATIONS_DIR))
     return config
@@ -60,6 +77,8 @@ def upgrade_schema(engine: Engine, revision: str = "head") -> None:
 
 
 def downgrade_schema(engine: Engine, revision: str) -> None:
+    """Run Alembic downgrades to `revision` in one transaction on `engine` (used
+    by the migration tests)."""
     config = alembic_config()
     with engine.begin() as conn:
         config.attributes["connection"] = conn

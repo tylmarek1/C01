@@ -1,3 +1,5 @@
+"""`Payment`, `PaymentStatus`, `PaymentMethod` and `LIVE_PAYMENT_STATUSES` (ADR-010)."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -22,6 +24,10 @@ from reservations.models.user import User
 
 
 class PaymentStatus(enum.StrEnum):
+    """Lifecycle of a `Payment` (ADR-010). PENDING, PAID and REFUND_PENDING
+    are "live" (see `LIVE_PAYMENT_STATUSES`); FAILED, REFUNDED and
+    REFUND_FAILED are final."""
+
     PENDING = "PENDING"  # created, the gateway hasn't answered yet
     PAID = "PAID"
     FAILED = "FAILED"  # the charge was declined (or abandoned) — nothing was taken
@@ -33,6 +39,8 @@ class PaymentStatus(enum.StrEnum):
 
 
 class PaymentMethod(enum.StrEnum):
+    """How a `Payment` was taken: online through the gateway or cash at the desk."""
+
     ONLINE = "ONLINE"  # through the payment gateway (a mock for now, ADR-010)
     CASH = "CASH"  # recorded by a venue manager at the desk
 
@@ -46,6 +54,16 @@ LIVE_PAYMENT_STATUSES = (
 
 
 class Payment(Base):
+    """One payment attempt for a reservation (ADR-010).
+
+    The partial unique index `payment_one_live_per_reservation` lets a
+    reservation have at most one live payment (PENDING, PAID or
+    REFUND_PENDING) at a time — a failed or refunded attempt may be followed
+    by a new one, but the reservation can never be charged twice.
+    `payment_amount_positive` rejects a zero or negative amount. Online
+    refunds are made against `provider_ref` by the worker, which counts
+    `refund_attempts` before giving up with REFUND_FAILED."""
+
     __tablename__ = "payments"
     __table_args__ = (
         Index(

@@ -28,6 +28,9 @@ access_logger = logging.getLogger("reservations.access")
 
 @dataclass
 class RequestContext:
+    """Per-request logging context: the request id and, once authenticated, the
+    user id (both strings)."""
+
     request_id: str
     # Filled in by deps.get_current_user once the bearer token is decoded.
     # A mutable field rather than a second ContextVar: the dependency runs in
@@ -42,10 +45,14 @@ _current: contextvars.ContextVar[RequestContext | None] = contextvars.ContextVar
 
 
 def current_context() -> RequestContext | None:
+    """The RequestContext of the request being handled, or None outside a request
+    (e.g. in the background worker)."""
     return _current.get()
 
 
 def bind_user(user_id: uuid.UUID) -> None:
+    """Record `user_id` on the current request's context so later log lines and
+    audit rows carry it. No-op outside a request."""
     context = _current.get()
     if context is not None:
         context.user_id = str(user_id)
@@ -57,9 +64,19 @@ class RequestContextMiddleware:
     it's sent."""
 
     def __init__(self, app: ASGIApp) -> None:
+        """Wrap the downstream ASGI `app`."""
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Handle one ASGI connection.
+
+        Non-HTTP scopes (WebSockets, lifespan) pass straight through. For HTTP it
+        adopts a valid incoming `X-Request-ID` (else generates one), installs the
+        RequestContext, adds the id to the response headers, and after the
+        response — even if the app raised — writes one `reservations.access` line
+        with method, route template, status (500 if no response started), user and
+        duration.
+        """
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -80,6 +97,8 @@ class RequestContextMiddleware:
         started = time.perf_counter()
 
         async def send_with_request_id(message: Message) -> None:
+            """Wrap `send`: remember the response status and append the
+            X-Request-ID header to the response start message."""
             nonlocal status_code
             if message["type"] == "http.response.start":
                 status_code = message["status"]
@@ -129,6 +148,8 @@ class ContextFilter(logging.Filter):
     caller already passed them (the access log line does)."""
 
     def filter(self, record: logging.LogRecord) -> bool:
+        """Set `request_id`/`user_id` on `record` from the current context where
+        missing; never drops a record."""
         context = _current.get()
         if not hasattr(record, "request_id"):
             record.request_id = context.request_id if context else None
@@ -138,6 +159,8 @@ class ContextFilter(logging.Filter):
 
 
 def _fields(record: logging.LogRecord) -> dict[str, object]:
+    """The structured fields of `record`: request/user id plus any `extra=`
+    attributes, with None values dropped."""
     fields: dict[str, object] = {
         "request_id": getattr(record, "request_id", None),
         "user_id": getattr(record, "user_id", None),
@@ -153,6 +176,8 @@ def _fields(record: logging.LogRecord) -> dict[str, object]:
 
 
 def _timestamp(record: logging.LogRecord) -> str:
+    """The record's creation time as an ISO-8601 UTC string with millisecond
+    precision."""
     return datetime.fromtimestamp(record.created, timezone.utc).isoformat(
         timespec="milliseconds"
     )
@@ -162,6 +187,8 @@ class JsonFormatter(logging.Formatter):
     """One JSON object per line — for anything that ships logs somewhere."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """Render `record` as one JSON object (ts, level, logger, message,
+        structured fields, and `exc` if there is an exception)."""
         payload: dict[str, object] = {
             "ts": _timestamp(record),
             "level": record.levelname,
@@ -178,6 +205,8 @@ class KeyValueFormatter(logging.Formatter):
     """Readable in a terminal, still greppable: `... message key=value`."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """Render `record` as `<ts> <LEVEL> <logger> <message> key=value ...`,
+        followed by the traceback if there is one."""
         line = f"{_timestamp(record)} {record.levelname:<7} {record.name} {record.getMessage()}"
         fields = " ".join(f"{k}={v}" for k, v in _fields(record).items())
         if fields:
@@ -188,6 +217,11 @@ class KeyValueFormatter(logging.Formatter):
 
 
 def configure_logging(log_format: str, level: str) -> None:
+    """Install one stderr handler on the `reservations` logger with the context
+    filter and the formatter for `log_format` ("json", anything else = key=value),
+    set its level, stop propagation to the root logger, and disable uvicorn's
+    duplicate access log. Called only from the server's lifespan.
+    """
     handler = logging.StreamHandler()
     handler.addFilter(ContextFilter())
     handler.setFormatter(

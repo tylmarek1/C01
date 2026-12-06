@@ -39,6 +39,7 @@ router = APIRouter(prefix="/venues", tags=["venues"])
 
 
 def _get_venue(db: Session, venue_id: uuid.UUID) -> Venue:
+    """Load a venue by id (active or not), or raise 404 if it doesn't exist."""
     venue = db.get(Venue, venue_id)
     if venue is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Venue not found")
@@ -46,6 +47,11 @@ def _get_venue(db: Session, venue_id: uuid.UUID) -> Venue:
 
 
 def _with_court_counts(db: Session, venues: list[Venue]) -> list[VenueOut]:
+    """Serialize venues as `VenueOut`, filling in `court_count`.
+
+    Counts only active courts, in one grouped query for the whole list rather
+    than one query per venue; a venue with no active court gets 0.
+    """
     counts = dict(
         db.execute(
             select(Court.venue_id, func.count())
@@ -63,6 +69,10 @@ def _with_court_counts(db: Session, venues: list[Venue]) -> list[VenueOut]:
 
 
 def _managers(db: Session, venue_id: uuid.UUID) -> list[VenueManager]:
+    """The venue's manager assignments, oldest first.
+
+    Each assignment's `User` is eager-loaded, as `VenueManagerOut` nests it.
+    """
     stmt = (
         select(VenueManager)
         .options(selectinload(VenueManager.user))
@@ -78,6 +88,12 @@ def list_venues(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ) -> list[VenueOut]:
+    """List venues by name, each with its number of active courts.
+
+    Public: anonymous callers and players see active venues only.
+    `include_inactive=true` also returns deactivated venues and is admin-only —
+    anyone else gets 403.
+    """
     if include_inactive and (
         current_user is None or current_user.role != UserRole.ADMIN
     ):
@@ -93,7 +109,11 @@ def list_my_venues(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> list[VenueOut]:
-    """The venues the caller manages — every venue for an admin."""
+    """List the venues the caller manages (ADR-008) — every venue for an admin.
+
+    Unlike `GET /venues`, includes inactive venues the caller manages.
+    Requires a venue manager or admin (403 otherwise).
+    """
     venues = managed_venue_ids(db, manager)
     stmt = select(Venue).order_by(Venue.name)
     if venues is not None:
@@ -103,6 +123,11 @@ def list_my_venues(
 
 @router.get("/{venue_id}", response_model=VenueOut)
 def get_venue(venue_id: uuid.UUID, db: Session = Depends(get_db)) -> VenueOut:
+    """Return one venue with its active-court count.
+
+    Public, and does not filter on `active`: a deactivated venue is still
+    returned. 404 if the id doesn't exist.
+    """
     return _with_court_counts(db, [_get_venue(db, venue_id)])[0]
 
 
@@ -112,6 +137,13 @@ def create_venue(
     db: Session = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ) -> VenueOut:
+    """Create a venue (admin only, ADR-008).
+
+    The venue starts with default opening hours of 07:00–22:00 on every weekday
+    (ADR-009) until its managers set real ones via
+    `PUT /venues/{id}/opening-hours`. Venue names are unique: 409 if the name is
+    taken. 403 for a non-admin.
+    """
     if db.scalar(select(Venue.id).where(Venue.name == payload.name)) is not None:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "A venue with that name already exists"
@@ -133,6 +165,12 @@ def update_venue(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> VenueOut:
+    """Partially update a venue's name, address, description or `active` flag.
+
+    Only a manager of this venue or an admin (403 otherwise; 404 for an unknown
+    venue). Only fields present in the body change. Renaming to a name another
+    venue already has is 409.
+    """
     venue = _get_venue(db, venue_id)
     require_venue_manager(db, manager, venue.id)
     changes = payload.model_dump(exclude_unset=True)
@@ -154,6 +192,11 @@ def list_venue_managers(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> list[VenueManager]:
+    """List who manages this venue, oldest assignment first.
+
+    Visible to the venue's own managers and to admins (403 otherwise; 404 for
+    an unknown venue).
+    """
     venue = _get_venue(db, venue_id)
     require_venue_manager(db, manager, venue.id)
     return _managers(db, venue.id)
@@ -166,8 +209,13 @@ def assign_venue_manager(
     db: Session = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ) -> list[VenueManager]:
-    """Idempotent. The user must already hold the VENUE_MANAGER role (granted
-    through PATCH /admin/users/{id}/role) — assigning doesn't promote."""
+    """Assign a venue manager to a venue (admin only, ADR-008). Idempotent.
+
+    The user must already hold the VENUE_MANAGER role (granted through
+    `PATCH /admin/users/{id}/role`) — assigning doesn't promote, so any other
+    role is 409. 404 for an unknown venue or user. Returns the venue's full
+    manager list after the change.
+    """
     venue = _get_venue(db, venue_id)
     user = db.get(User, user_id)
     if user is None:
@@ -194,6 +242,11 @@ def unassign_venue_manager(
     db: Session = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ) -> None:
+    """Remove a manager's assignment to a venue (admin only).
+
+    The user keeps the VENUE_MANAGER role — only the link to this venue is
+    deleted. 404 if that user isn't assigned to this venue.
+    """
     assignment = db.scalar(
         select(VenueManager)
         .where(VenueManager.venue_id == venue_id)
@@ -208,6 +261,10 @@ def unassign_venue_manager(
 
 
 def _opening_hours_out(db: Session, venue_id: uuid.UUID) -> list[OpeningHoursDay]:
+    """The venue's open weekdays as `OpeningHoursDay` rows, Monday first.
+
+    Stored minutes are rendered back as venue-local "HH:MM" labels.
+    """
     return [
         OpeningHoursDay(
             weekday=weekday,
@@ -224,7 +281,11 @@ def _opening_hours_out(db: Session, venue_id: uuid.UUID) -> list[OpeningHoursDay
 def get_opening_hours(
     venue_id: uuid.UUID, db: Session = Depends(get_db)
 ) -> list[OpeningHoursDay]:
-    """The open weekdays (ADR-009); a weekday not listed is closed."""
+    """Return the venue's weekly opening hours (ADR-009, BR-04).
+
+    Public. Only open weekdays are listed; a weekday not in the list is closed.
+    Times are venue-local (Europe/Prague) "HH:MM". 404 for an unknown venue.
+    """
     venue = _get_venue(db, venue_id)
     return _opening_hours_out(db, venue.id)
 
@@ -236,9 +297,17 @@ def replace_opening_hours(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> list[OpeningHoursDay]:
-    """Replaces the whole week. Applies to bookings made from now on —
-    existing reservations outside the new hours are kept, as with a court
-    switched to approval-required (D-19)."""
+    """Replace the venue's whole weekly opening hours (ADR-009, BR-04).
+
+    Only a manager of this venue or an admin (403 otherwise; 404 for an
+    unknown venue). A weekday left out of `days` becomes closed. Rows are
+    updated in place rather than deleted and recreated, so the audit log
+    (ADR-007) records only the days that actually changed.
+
+    Applies to bookings made from now on — existing reservations outside the
+    new hours are kept, the same grandfathering as a court switched to
+    approval-required (D-19).
+    """
     venue = _get_venue(db, venue_id)
     require_venue_manager(db, manager, venue.id)
     # Change rows in place rather than delete-and-recreate, so the audit log

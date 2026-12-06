@@ -24,6 +24,7 @@ import { useStatusLabels } from "@/lib/reservation-status"
 import type { ReservationAdmin, ReservationStatus } from "@/types"
 import { useReservationActions } from "@/pages/app/admin/use-reservation-actions"
 
+/** Order of the status-breakdown rows, following the lifecycle (BR-09). */
 const STATUS_ORDER: ReservationStatus[] = [
   "PENDING",
   "PENDING_APPROVAL",
@@ -35,8 +36,15 @@ const STATUS_ORDER: ReservationStatus[] = [
   "REJECTED",
   "NO_SHOW",
 ]
+/** Selectable look-back windows (days) for the "reservations in window" figure. */
 const STATS_WINDOW_OPTIONS = [7, 30, 90] as const
 
+/**
+ * The approval queue: up to 50 `PENDING_APPROVAL` reservations in the caller's scope
+ * (`GET /reservations/admin?status=PENDING_APPROVAL`), soonest approval deadline (BR-12)
+ * first, showing six with a link to the full filtered list. Approve runs at once (OP-05);
+ * reject asks for confirmation first (OP-06). Both go through `useReservationActions`.
+ */
 function ApprovalQueue() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -118,6 +126,12 @@ function ApprovalQueue() {
   )
 }
 
+/**
+ * Admin "Overview" tab: the approval queue plus venue statistics from `GET /admin/stats?days=`
+ * (`useAdminStats`, scoped to the manager's venues by the backend): pending-approval count,
+ * reservations in the chosen window vs. all time, users, courts, no-show rate, a busiest-hours
+ * chart, the all-time status breakdown and the top courts.
+ */
 function OverviewTab() {
   const { t } = useTranslation()
   const fmt = useFormatters()

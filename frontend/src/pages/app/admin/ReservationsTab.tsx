@@ -35,7 +35,9 @@ import { useStatusLabels } from "@/lib/reservation-status"
 import type { ReservationAdmin, ReservationStatus } from "@/types"
 import { useReservationActions } from "@/pages/app/admin/use-reservation-actions"
 
+/** Reservations fetched per page of the infinite list (`limit`/`offset` on `GET /reservations/admin`). */
 const PAGE_SIZE = 50
+/** Status filter chips, approval queue first; also the allow-list for the `?status=` URL parameter. */
 const STATUS_FILTERS: ReservationStatus[] = [
   "PENDING_APPROVAL",
   "PENDING",
@@ -47,8 +49,19 @@ const STATUS_FILTERS: ReservationStatus[] = [
   "REJECTED",
   "NO_SHOW",
 ]
+/**
+ * Statuses whose reservation still offers "cancel" in the row menu (only before its start;
+ * mirrors the manager branch of BR-03 — the backend decides).
+ */
 const CANCELLABLE_STATUSES: ReservationStatus[] = ["PENDING", "PENDING_APPROVAL", "CONFIRMED"]
 
+/**
+ * Per-row actions, chosen by status: approve / reject for `PENDING_APPROVAL` (OP-05/OP-06),
+ * confirm for `PENDING` (OP-03 on the player's behalf), check-in for `CONFIRMED`. The menu
+ * adds the status history, a link to the player, "record cash payment" for an unpaid priced
+ * reservation (ADR-010) and cancel (OP-04). Reject and cancel only open the parent's
+ * confirm dialog via `onReject` / `onCancel`; everything else runs `actions` directly.
+ */
 function RowActions({
   reservation,
   actions,
@@ -131,6 +144,9 @@ function RowActions({
   )
 }
 
+/**
+ * Dialog content with the reservation's status-change timeline (`ReservationTimeline`, `GET /reservations/{id}/history`).
+ */
 function HistoryDialogBody({ reservation }: { reservation: ReservationAdmin }) {
   const { t } = useTranslation()
   const fmt = useFormatters()
@@ -147,6 +163,16 @@ function HistoryDialogBody({ reservation }: { reservation: ReservationAdmin }) {
   )
 }
 
+/**
+ * Admin "Reservations" tab: every reservation the caller may manage — all of them for an
+ * admin, those on their venues' courts for a venue manager (ADR-008, filtered by the
+ * backend) — from `GET /reservations/admin`, paged 50 at a time, filterable by status via
+ * `?status=` and searchable client-side (court, owner, email, guests) over the loaded
+ * pages. Shows a desktop table and mobile cards with payment, guest, open-game and
+ * approval-deadline (BR-12) markers. Row actions go through `useReservationActions`;
+ * "Export CSV" downloads `GET /admin/reservations/export.csv` for the current status filter.
+ * Per-status counts on the chips come from `useAdminStats(30)`.
+ */
 function ReservationsTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -184,6 +210,7 @@ function ReservationsTab() {
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("admin.error.export")),
   })
 
+  /** Sets or clears the `?status=` filter (which also keys the query, so it refetches from page 1). */
   function setStatus(next: ReservationStatus | null) {
     setSearchParams(
       (prev) => {

@@ -4,22 +4,27 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/** Dropdown menu root (Radix DropdownMenu) — owns the open state. */
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
+/** Portals menu content to the end of `document.body`. */
 function DropdownMenuPortal(props: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   return <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 }
 
+/** Element that toggles the menu. */
 function DropdownMenuTrigger(props: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
+/** Groups related menu items (no visual chrome of its own). */
 function DropdownMenuGroup(props: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
   return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
+/** The floating menu panel, portalled and animated. */
 function DropdownMenuContent({
   className,
   sideOffset = 8,
@@ -42,6 +47,7 @@ function DropdownMenuContent({
   )
 }
 
+/** A selectable menu row; supports `inset` alignment and a `destructive` variant. */
 function DropdownMenuItem({
   className,
   inset,
@@ -67,6 +73,7 @@ function DropdownMenuItem({
   )
 }
 
+/** Menu row with a toggleable check mark (`checked` / `onCheckedChange`). */
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -93,10 +100,12 @@ function DropdownMenuCheckboxItem({
   )
 }
 
+/** Holds radio items; exactly one value is selected (`value` / `onValueChange`). */
 function DropdownMenuRadioGroup(props: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
 }
 
+/** Menu row in a radio group, with a check mark when selected. */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -121,6 +130,7 @@ function DropdownMenuRadioItem({
   )
 }
 
+/** Non-interactive section heading inside the menu; `inset` aligns it with icon-bearing items. */
 function DropdownMenuLabel({
   className,
   inset,
@@ -136,6 +146,7 @@ function DropdownMenuLabel({
   )
 }
 
+/** Hairline between menu sections. */
 function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
@@ -146,6 +157,7 @@ function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typ
   )
 }
 
+/** Right-aligned keyboard-shortcut hint inside a menu item. */
 function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -156,10 +168,12 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   )
 }
 
+/** Root of a nested sub-menu. */
 function DropdownMenuSub(props: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />
 }
 
+/** Menu row that opens a sub-menu; shows a trailing chevron. */
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -183,6 +197,7 @@ function DropdownMenuSubTrigger({
   )
 }
 
+/** Floating panel of a nested sub-menu. */
 function DropdownMenuSubContent({
   className,
   ...props

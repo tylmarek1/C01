@@ -121,6 +121,9 @@ class TransitionRejected(HTTPException):
     `booking_validation.py`), so routes need no mapping of their own."""
 
     def __init__(self, reason: Rejection, detail: str | None = None) -> None:
+        """Build a 409 carrying `reason`; `detail` overrides the default
+        message from `_MESSAGES` (used for ILLEGAL_TRANSITION and
+        NOT_CANCELLABLE, which name the actual states)."""
         super().__init__(status.HTTP_409_CONFLICT, detail or _MESSAGES[reason])
         self.reason = reason
 
@@ -137,39 +140,53 @@ Guard = Callable[[Reservation, datetime, bool], Rejection | None]
 
 
 def _hold_alive(r: Reservation, now: datetime, _: bool) -> Rejection | None:
+    """Guard: the PENDING hold must not have lapsed (BR-06), else HOLD_EXPIRED."""
     # Dead at its deadline even if the worker has not swept it yet (BR-06).
     return Rejection.HOLD_EXPIRED if _lapsed(r.hold_expires_at, now) else None
 
 
 def _hold_lapsed(r: Reservation, now: datetime, _: bool) -> Rejection | None:
+    """Guard for PENDING -> EXPIRED: the hold deadline must already have
+    passed (BR-06), else HOLD_NOT_EXPIRED — the worker can't expire early."""
     return None if _lapsed(r.hold_expires_at, now) else Rejection.HOLD_NOT_EXPIRED
 
 
 def _court_active(r: Reservation, _now: datetime, _: bool) -> Rejection | None:
+    """Guard: the reservation's court must still be active, else COURT_INACTIVE."""
     return None if r.court.active else Rejection.COURT_INACTIVE
 
 
 def _no_approval_needed(r: Reservation, _now: datetime, _: bool) -> Rejection | None:
+    """Guard for PENDING -> CONFIRMED: the court must not require approval
+    (BR-11), else APPROVAL_REQUIRED."""
     # BR-11: on an approval-required court CONFIRMED is reachable through Approve alone.
     return Rejection.APPROVAL_REQUIRED if r.court.requires_approval else None
 
 
 def _approval_needed(r: Reservation, _now: datetime, _: bool) -> Rejection | None:
+    """Guard for PENDING -> PENDING_APPROVAL: the court must require
+    approval, else APPROVAL_NOT_REQUIRED."""
     return None if r.court.requires_approval else Rejection.APPROVAL_NOT_REQUIRED
 
 
 def _manager_decision(
     _r: Reservation, _now: datetime, decision: bool
 ) -> Rejection | None:
+    """Guard for leaving PENDING_APPROVAL by decision: the caller must be
+    Approve/Reject (`decision=True`, BR-10), else DECISION_REQUIRED."""
     # Only Approve/Reject (which check the venue-manager role) pass a decision.
     return None if decision else Rejection.DECISION_REQUIRED
 
 
 def _request_alive(r: Reservation, now: datetime, _: bool) -> Rejection | None:
+    """Guard: the approval deadline must not have lapsed (BR-12), else
+    APPROVAL_EXPIRED — an expired request can be neither approved nor rejected."""
     return Rejection.APPROVAL_EXPIRED if _lapsed(r.approval_expires_at, now) else None
 
 
 def _request_lapsed(r: Reservation, now: datetime, _: bool) -> Rejection | None:
+    """Guard for PENDING_APPROVAL -> EXPIRED: the approval deadline must
+    already have passed (BR-12), else APPROVAL_NOT_EXPIRED."""
     if _lapsed(r.approval_expires_at, now):
         return None
     return Rejection.APPROVAL_NOT_EXPIRED
@@ -213,7 +230,16 @@ def check_transition(
     now: datetime | None = None,
 ) -> None:
     """Decide whether `reservation` may move to `new_status` now. Pure: reads
-    the reservation and its court, changes nothing; raises TransitionRejected."""
+    the reservation and its court, changes nothing; raises TransitionRejected.
+
+    Order: the edge must be in `ALLOWED_TRANSITIONS` (else ILLEGAL_TRANSITION);
+    an `approval_decision` is only accepted from PENDING_APPROVAL (else
+    NOT_AWAITING_APPROVAL); then the edge's `GUARDS` run in order and the
+    first failing one is raised. `now` defaults to the current UTC instant.
+
+    Raises:
+        TransitionRejected: 409 with the `Rejection` reason as described above.
+    """
     now = now or datetime.now(timezone.utc)
     old_status = reservation.status
     if new_status not in ALLOWED_TRANSITIONS[old_status]:
@@ -243,7 +269,16 @@ def check_cancellable(
     CONFIRMED booking cancelled by anyone but a manager of its venue also only
     strictly before `start - CANCEL_CUTOFF` (item 4, C08 CR-01). Who the
     caller is — owner or manager — is checked by the caller and passed in as
-    `by_manager`; the default is the stricter player rule."""
+    `by_manager`; the default is the stricter player rule.
+
+    Pure like `check_transition`: changes nothing. Called by the Cancel
+    operation before `transition(..., CANCELLED)`; a facility block cancels
+    without it (see `GUARDS` comment).
+
+    Raises:
+        TransitionRejected: 409 with NOT_CANCELLABLE, ALREADY_STARTED or
+            CANCEL_CUTOFF_PASSED.
+    """
     now = now or datetime.now(timezone.utc)
     if reservation.status not in CANCELLABLE_STATUSES:
         raise TransitionRejected(
@@ -285,6 +320,18 @@ def transition(
     in this codebase does; a new one that doesn't would silently reopen the
     race two concurrent transitions on the same reservation would otherwise
     hit — this function only checks the state-machine edge, not isolation.
+
+    Side effects on success: sets `status`; clears `hold_expires_at` on
+    entering CONFIRMED or PENDING_APPROVAL; clears `approval_expires_at` on
+    entering anything but PENDING_APPROVAL; adds a `ReservationEvent` for the
+    new status; calls `payments.release_for` (for CANCELLED, REJECTED or
+    EXPIRED it selects the payments FOR UPDATE — which autoflushes the
+    session — marks a PAID one REFUND_PENDING and fails a PENDING one; no
+    network I/O). Does not set `approval_expires_at` (the caller does,
+    BR-12) and never commits.
+
+    Raises:
+        TransitionRejected: 409, from `check_transition`; nothing is changed.
     """
     check_transition(
         reservation, new_status, approval_decision=approval_decision, now=now

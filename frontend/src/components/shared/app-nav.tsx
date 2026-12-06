@@ -19,6 +19,7 @@ import { useRoleLabels } from "@/lib/user-role"
 import { cn } from "@/lib/utils"
 import { venueStatus } from "@/lib/venue"
 
+/** One section link of the app navigation; `badge` is an optional count (unread chat, pending approvals). */
 interface NavEntry {
   to: string
   labelKey: TranslationKey
@@ -27,7 +28,8 @@ interface NavEntry {
   end?: boolean
 }
 
-/** One flat list — the masthead and the mobile menu render the same entries. */
+/** One flat list — the masthead and the mobile menu render the same entries. Venue staff (manager/admin)
+ * additionally get the venue desk link, badged with the pending-approval count. */
 function useNavEntries(): NavEntry[] {
   const { user } = useAuth()
   const unreadChat = useUnreadChatCount()
@@ -46,12 +48,14 @@ function useNavEntries(): NavEntry[] {
   return entries
 }
 
+/** Returns a predicate telling whether a nav entry matches the current path (exact for `end` entries, otherwise the path or any sub-path). */
 function useIsActive() {
   const { pathname } = useLocation()
   return (entry: { to: string; end?: boolean }) =>
     entry.end ? pathname === entry.to : pathname === entry.to || pathname.startsWith(`${entry.to}/`)
 }
 
+/** Small clay count chip next to a nav label (capped at "99+"); renders nothing for 0 or undefined. */
 function CountBadge({ count, className }: { count?: number; className?: string }) {
   if (!count) return null
   return (
@@ -186,6 +190,7 @@ function MobileTopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
   )
 }
 
+/** Fixed entries of the mobile tab bar (before the "More" button). */
 const TAB_ITEMS: { to: string; labelKey: TranslationKey; icon: LucideIcon; end?: boolean }[] = [
   { to: "/app", labelKey: "nav.overview", icon: LayoutDashboard, end: true },
   { to: "/courts", labelKey: "nav.courts", icon: MapPin },

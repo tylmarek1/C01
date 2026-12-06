@@ -25,6 +25,7 @@ import { ROLE_VARIANT, useRoleLabels } from "@/lib/user-role"
 import { cn } from "@/lib/utils"
 import type { NotificationType } from "@/types"
 
+/** Human-readable kilobyte size (at least "1 KB") for the avatar-compression toast. */
 function formatKb(bytes: number) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
@@ -56,6 +57,7 @@ function SettingsSection({
   )
 }
 
+/** A labelled switch row; the whole row is the click target and `disabled` dims it. */
 function ToggleRow({
   title,
   description,
@@ -80,6 +82,12 @@ function ToggleRow({
   )
 }
 
+/**
+ * Account settings: avatar and display name. The avatar is shown as a local preview, compressed
+ * client-side and uploaded via `POST /auth/me/avatar` (the toast reports the size before/after);
+ * the name is saved via `PATCH /auth/me`. Both push the returned user into the auth context
+ * so the shell updates immediately. Email and role are shown read-only.
+ */
 function AccountSection() {
   const { user, token, updateUser } = useAuth()
   const { t } = useTranslation()
@@ -119,6 +127,7 @@ function AccountSection() {
     if (avatarPreview) URL.revokeObjectURL(avatarPreview)
   }, [avatarPreview])
 
+  /** Previews the picked file at once, then compresses and uploads it; resets the input. */
   function handleAvatarChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ""
@@ -127,6 +136,7 @@ function AccountSection() {
     avatarMutation.mutate(file)
   }
 
+  /** Saves the trimmed name; an empty name is ignored. */
   function handleNameSubmit(event: FormEvent) {
     event.preventDefault()
     if (name.trim().length === 0) return
@@ -182,6 +192,11 @@ function AccountSection() {
   )
 }
 
+/**
+ * Public-profile settings: the "profile is public" switch and the bio, both saved via
+ * `PUT /users/me/profile` (the response replaces the cached own profile). Reads the current
+ * values from `GET /users/{id}/profile`.
+ */
 function PublicProfileSection() {
   const { user, token } = useAuth()
   const { t } = useTranslation()
@@ -226,6 +241,10 @@ function PublicProfileSection() {
   )
 }
 
+/**
+ * Bio editor (max 300 characters) with its own draft state; the parent remounts it (via
+ * `key`) whenever the saved bio changes, so the draft resets to the stored value.
+ */
 function BioForm({
   initialBio,
   profileUserId,
@@ -271,6 +290,13 @@ function BioForm({
   )
 }
 
+/**
+ * Notification settings: the browser Web Push subscription for this device (ADR-005; hidden
+ * behind a notice when the browser lacks push support) and one switch per notification
+ * category. Category switches update the muted-type list via
+ * `PUT /notifications/preferences` optimistically, rolling back on error; push uses the
+ * `lib/push` helpers (`GET /push/public-key`, `POST`/`DELETE /push/subscribe`).
+ */
 function NotificationsSection() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -314,6 +340,7 @@ function NotificationsSection() {
     onError: (error) => toast.error(error instanceof Error ? error.message : t("notificationPrefs.push.error")),
   })
 
+  /** Un-mutes (enabled) or mutes (disabled) every notification type of one category and saves the list. */
   function toggleCategory(types: NotificationType[], enabled: boolean) {
     const next = enabled ? mutedTypes.filter((type) => !types.includes(type)) : [...new Set([...mutedTypes, ...types])]
     prefsMutation.mutate(next)
@@ -352,6 +379,11 @@ function NotificationsSection() {
   )
 }
 
+/**
+ * Calendar sync: issues a personal `.ics` feed token (`POST /auth/me/calendar-token`) and shows
+ * the subscribable feed URL with a copy button. Regenerating issues a new token, which
+ * invalidates any previously shared URL; the URL itself is never stored client-side.
+ */
 function CalendarSection() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -362,6 +394,7 @@ function CalendarSection() {
   })
   const feedUrl = calendarTokenMutation.data ? api.getCalendarFeedUrl(calendarTokenMutation.data.calendar_token) : null
 
+  /** Copies the feed URL to the clipboard and shows a "copied" state for two seconds. */
   function copyFeedUrl() {
     if (!feedUrl) return
     navigator.clipboard.writeText(feedUrl).then(() => {
@@ -398,6 +431,7 @@ function CalendarSection() {
   )
 }
 
+/** Light/dark theme picker (radio-style cards bound to `useTheme`); purely client-side. */
 function AppearanceSection() {
   const { t } = useTranslation()
   const { theme, toggleTheme } = useTheme()
@@ -452,6 +486,12 @@ function AppearanceSection() {
   )
 }
 
+/**
+ * Settings at `/app/settings` (`ProtectedRoute`, any signed-in role): account, public profile,
+ * notifications, calendar sync and appearance sections, each owning its own queries and
+ * mutations. A URL hash (e.g. `#public-profile`, used by the profile pages) scrolls to the
+ * matching section.
+ */
 function SettingsPage() {
   const { t } = useTranslation()
   const location = useLocation()

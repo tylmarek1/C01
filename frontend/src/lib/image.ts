@@ -1,6 +1,12 @@
+/** Client-side image preprocessing for uploads (avatars, court/review/chat pictures). */
+
 /** Downscale + re-encode an image client-side before it ever hits the network —
  * a 12MB phone photo becomes a ~100KB upload instead. The server re-compresses
- * on arrival too, so this is an optimization, not the only safety net. */
+ * on arrival too, so this is an optimization, not the only safety net.
+ *
+ * Honours EXIF orientation, scales so the longer side is at most
+ * `maxDimension` px (never upscales) and re-encodes as JPEG at `quality`.
+ * Rejects when the browser has no 2D canvas or the encode fails. */
 export async function compressImageFile(file: File, maxDimension = 512, quality = 0.85): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
   try {

@@ -8,6 +8,7 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { ActivityEvent } from "@/types"
 
+/** Corner badge icon per activity type (achievements use their own `AchievementIcon` instead). */
 const ICON_BY_TYPE: Record<ActivityEvent["type"], typeof Trophy> = {
   FOLLOWED_PLAYER: UserPlus,
   JOINED_TEAM: Users,
@@ -23,6 +24,7 @@ function ActivityFeedItem({ event, dense = false }: { event: ActivityEvent; dens
   const fmt = useFormatters()
   const Icon = ICON_BY_TYPE[event.type]
 
+  /** Translated sentence for the event (what the user did), filled from its type-specific `payload`. */
   function describe(): string {
     const p = event.payload
     switch (event.type) {

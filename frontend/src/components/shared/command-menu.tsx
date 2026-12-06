@@ -30,6 +30,7 @@ import { isVenueStaff, useCourts } from "@/lib/queries"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
+/** One palette entry; `keywords` are extra searchable text not shown, `run` performs the entry's action. */
 interface CommandItem {
   id: string
   group: "pages" | "courts" | "actions"
@@ -40,6 +41,7 @@ interface CommandItem {
   run: () => void
 }
 
+/** Lower-cases and strips diacritics so "kurt" matches "Kurt" and Czech queries match without accents. */
 function normalize(value: string): string {
   return value
     .toLowerCase()
@@ -60,6 +62,7 @@ function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    /** Global ⌘K / Ctrl+K shortcut that toggles the palette. */
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
@@ -139,12 +142,14 @@ function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
     listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" })
   }, [activeIndex])
 
+  /** Closes the palette, clears the query and performs the item's action. */
   function run(item: CommandItem) {
     onOpenChange(false)
     setQuery("")
     item.run()
   }
 
+  /** ↑/↓ move the highlighted entry, Enter runs it. */
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.key === "ArrowDown") {
       event.preventDefault()

@@ -1,3 +1,5 @@
+"""`MessageReaction` and the fixed `ALLOWED_REACTION_EMOJI` palette for chat reactions."""
+
 import uuid
 from datetime import datetime
 

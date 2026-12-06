@@ -37,9 +37,11 @@ import { useCourts } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import type { SportType } from "@/types"
 
+/** Sports offered, in the order the "Sports" section and the hero ticker list them. */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
+/** Hour columns (16:00–21:00) of the decorative hero board. */
 const BOARD_HOURS = [16, 17, 18, 19, 20, 21]
-// Purely illustrative availability pattern for the hero board — not data.
+/** Purely illustrative availability pattern for the hero board (one row per showcased court) — not data. */
 const BOARD_PATTERN: ("free" | "taken" | "yours")[][] = [
   ["taken", "free", "taken", "taken", "free", "free"],
   ["free", "free", "yours", "taken", "taken", "free"],
@@ -124,6 +126,17 @@ function Ticker({ items }: { items: string[] }) {
   )
 }
 
+/**
+ * Public landing page at `/` (index route inside `AppLayout`, no login required; loaded
+ * eagerly as the first thing an anonymous visitor sees). Renders the hero with the
+ * decorative board, a sport ticker, per-sport court counts, "how it works", the feature
+ * list, a court showcase, the venue-manager pitch, pricing, FAQ and a closing CTA.
+ *
+ * Data: `useCourts()` (`GET /courts`) for the sport counts and fallback showcase, and
+ * `api.listTrendingCourts(7, 4)` (`GET /courts/trending?days=7&limit=4`) — the trending
+ * courts are shown only when at least three come back, otherwise the first three courts.
+ * `useAuth()` decides whether CTAs lead to `/app/book` (signed in) or `/register`.
+ */
 function LandingPage() {
   const { user } = useAuth()
   const { t } = useTranslation()

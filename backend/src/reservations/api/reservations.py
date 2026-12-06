@@ -1,3 +1,15 @@
+"""HTTP API for reservations: `/reservations/...`.
+
+Covers the reservation lifecycle operations of the specification (OP-01
+Create, OP-03 Confirm, OP-04 Cancel, OP-05 Approve, OP-06 Reject) plus the
+product features built around a booking: recurring series, check-in,
+rescheduling, guests, "open game" join requests, calendar (.ics) export
+and the cost-split calculator. Business rules are enforced here through
+`booking_validation`, `lifecycle` and the database itself (the
+`no_overlapping_active_reservations` exclusion constraint, ADR-001); every
+state change goes through `lifecycle.transition` under a row lock (REQ-07).
+"""
+
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -104,6 +116,7 @@ def _attach_guests(db: Session, reservations: list[Reservation]) -> list[Reserva
 
 
 def _guest_count(db: Session, reservation_id: uuid.UUID) -> int:
+    """Number of guests currently on a reservation (one COUNT query); used for the `MAX_GUESTS_PER_RESERVATION` cap."""
     return (
         db.scalar(
             select(func.count())
@@ -115,6 +128,12 @@ def _guest_count(db: Session, reservation_id: uuid.UUID) -> int:
 
 
 def _get_court_or_404(db: Session, court_id: uuid.UUID) -> Court:
+    """Load a court that can be booked.
+
+    Raises:
+        HTTPException: 404 if the court doesn't exist or is inactive — an
+            inactive court is treated as absent for booking purposes.
+    """
     court = db.get(Court, court_id)
     if court is None or not court.active:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
@@ -127,6 +146,22 @@ def create_reservation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
+    """OP-01 Create — hold a court slot for the caller as a `PENDING` reservation.
+
+    Any authenticated user. The slot shape (60/90/120 min, start on :00/:30,
+    BR-04) is validated by the request schema (422); the handler then checks the
+    booking window (BR-05, 409), the venue's opening hours (BR-04, 422),
+    facility blocks (BR-08, 409), the active-reservation limit and the no-show
+    pause (BR-07, 409). The hold expires `HOLD_MINUTES` after creation (BR-06)
+    unless confirmed via `POST /reservations/{id}/confirm`; the price is quoted
+    and frozen now (ADR-009).
+
+    Overlap with another blocking reservation (BR-02) is rejected by the
+    PostgreSQL exclusion constraint at flush time and returned as 409 with a
+    hint to join the waitlist (REQ-02). On success writes a `CREATED` audit
+    event and a "Slot held" notification, then commits. Returns 404 if the
+    court doesn't exist or is inactive.
+    """
     court = _get_court_or_404(db, payload.court_id)
     check_within_booking_window(payload.start_time)
     check_within_opening_hours(db, court, payload.start_time, payload.end_time)
@@ -181,6 +216,9 @@ def list_my_reservations(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[Reservation]:
+    """List the caller's own reservations, newest start first, paginated with
+    `limit`/`offset`; each item carries the status of its latest payment.
+    """
     stmt = (
         select(Reservation)
         .where(Reservation.user_id == current_user.id)
@@ -199,6 +237,11 @@ def list_all_reservations(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> list[Reservation]:
+    """Manager view: reservations on the courts the caller manages (every court
+    for an admin, ADR-008), newest start first, optionally filtered by
+    `status`, paginated. Each item also carries its guests and latest payment
+    status. 403 for a plain player.
+    """
     stmt = (
         select(Reservation)
         .where(managed_courts_filter(db, manager, Reservation.court_id))
@@ -214,6 +257,7 @@ def list_all_reservations(
 def list_shared_reservations(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[Reservation]:
+    """Reservations on which the caller is a guest (invited or accepted via a join request), newest start first."""
     stmt = (
         select(Reservation)
         .join(ReservationGuest, ReservationGuest.reservation_id == Reservation.id)
@@ -295,6 +339,7 @@ def list_frequent_teammates(
 def list_my_join_requests(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[JoinRequest]:
+    """The caller's own join requests to other players' open games, with their status, newest first."""
     stmt = (
         select(JoinRequest)
         .where(JoinRequest.user_id == current_user.id)
@@ -338,6 +383,22 @@ def create_reservation_series(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ReservationSeriesOut:
+    """Book the same weekly slot for `weeks` consecutive weeks as `PENDING` holds.
+
+    Any authenticated user. The first occurrence is checked against the booking
+    window (BR-05, 409) and opening hours (BR-04, 422) and stands for all of
+    them; the no-show pause and active limit (BR-07) reject the request
+    outright (409) only if the caller is already blocked or at the cap.
+
+    Each week is then created in its own savepoint, so a week that conflicts
+    (facility block, overlap via the exclusion constraint) or that would push
+    the caller past the BR-07 active limit is skipped and reported in
+    `failed_weeks` instead of failing the whole series. If no week could be
+    booked the request fails with 409 and nothing is stored. Otherwise writes
+    a `CREATED` event per occurrence, one summary notification, and commits.
+    Every occurrence is a normal PENDING hold that must be confirmed
+    individually. 404 if the court doesn't exist or is inactive.
+    """
     court = _get_court_or_404(db, payload.court_id)
     check_within_booking_window(payload.start_time)
     # Every occurrence falls on the same weekday at the same local time, so
@@ -454,6 +515,18 @@ def _get_owned_reservation(
     # state changes of the same reservation run one after the other and the
     # later one sees the earlier one's result (REQ-07) — without it, a late
     # Confirm could overwrite a just-committed Cancel.
+    """Load a reservation the caller may act on: its owner, or a manager of the
+    court's venue (an admin manages every venue).
+
+    Args:
+        lock: take a row lock (`SELECT ... FOR UPDATE`) — required before any
+            state change so concurrent transitions on the same reservation are
+            serialised (REQ-07, `lifecycle.transition`'s contract).
+
+    Raises:
+        HTTPException: 404 if the reservation doesn't exist, 403 if the caller
+            is neither its owner nor a manager of its venue.
+    """
     reservation = db.get(Reservation, reservation_id, with_for_update=lock)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -470,6 +543,10 @@ def get_reservation_history(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ReservationEvent]:
+    """Audit trail of one reservation: every recorded event (created, state
+    transitions, time changes) in chronological order. Owner or a manager of
+    the court's venue; 403 otherwise, 404 if the reservation doesn't exist.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     stmt = (
         select(ReservationEvent)
@@ -485,6 +562,18 @@ def confirm_reservation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
+    """OP-03 Confirm — the player's confirmation of a `PENDING` hold.
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if missing).
+    On a normal court the reservation becomes `CONFIRMED` and the owner is
+    notified. On an approval-required court (BR-11) Confirm is a submission:
+    the reservation becomes `PENDING_APPROVAL` with an approval deadline
+    (BR-12) and the venue's managers are notified instead.
+
+    The row is locked first (REQ-07). The lifecycle guards return 409 when the
+    hold has expired (BR-06), the court is inactive, or the reservation isn't
+    `PENDING` (REQ-04). Commits on success.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id, lock=True)
     if (
         reservation.status == ReservationStatus.PENDING
@@ -524,7 +613,16 @@ def approve_reservation(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Reservation:
-    """OP-05 — a venue manager accepts a PENDING_APPROVAL request."""
+    """OP-05 Approve — a venue manager accepts a `PENDING_APPROVAL` request.
+
+    Venue manager or admin only (403 for a player, and 403 for a manager of
+    a different venue — BR-10); 404 if the reservation doesn't exist. The
+    lifecycle returns 409 unless the reservation is `PENDING_APPROVAL`, its
+    approval deadline hasn't passed (BR-12) and the court is active
+    (REQ-08). The row is locked first (REQ-07). On success the reservation
+    becomes `CONFIRMED` — the only way to get there on an approval-required
+    court (BR-11) — the audit event is written and the player is notified.
+    """
     reservation = _get_owned_reservation(db, manager, reservation_id, lock=True)
     # Owning the request isn't enough here: only a manager of its venue
     # decides (BR-10, v0.3).
@@ -555,7 +653,16 @@ def reject_reservation(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Reservation:
-    """OP-06 — a venue manager declines a PENDING_APPROVAL request; the slot is released."""
+    """OP-06 Reject — a venue manager declines a `PENDING_APPROVAL` request; the slot is released.
+
+    Venue manager or admin only (403 for a player, and 403 for a manager of
+    a different venue — BR-10); 404 if the reservation doesn't exist. The
+    lifecycle returns 409 unless the reservation is `PENDING_APPROVAL` and
+    its approval deadline hasn't passed (REQ-09). The row is locked first
+    (REQ-07). On success the reservation becomes `REJECTED`, any payment is
+    queued for refund (ADR-010), the player is notified and the freed slot
+    is offered to the first waitlisted player.
+    """
     reservation = _get_owned_reservation(db, manager, reservation_id, lock=True)
     # Owning the request isn't enough here: only a manager of its venue
     # decides (BR-10, v0.3).
@@ -594,6 +701,13 @@ def check_in_reservation(
 ) -> Reservation:
     # Locked like every other transition: a Cancel racing this check-in must
     # see its result, not overwrite it (REQ-07, lifecycle.transition's contract).
+    """Mark a `CONFIRMED` reservation as `CHECKED_IN` (the player has arrived).
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if missing).
+    409 from the lifecycle if the reservation isn't `CONFIRMED`. Locks the row
+    first so a concurrent Cancel can't interleave (REQ-07); writes the audit
+    event and commits.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id, lock=True)
     transition(db, reservation, ReservationStatus.CHECKED_IN, actor_id=current_user.id)
     db.commit()
@@ -607,6 +721,18 @@ def cancel_reservation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
+    """OP-04 Cancel — withdraw a `PENDING` hold, a `PENDING_APPROVAL` request or
+    a `CONFIRMED` booking.
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if missing).
+    BR-03 applies: only those three states and strictly before the start
+    (409 otherwise); a player — but not a manager of the venue or an admin —
+    can cancel a `CONFIRMED` booking only before `start − CANCEL_CUTOFF` (409
+    after). The row is locked first (REQ-07). The transition writes an audit
+    event and queues a refund of any payment (ADR-010); the owner is
+    notified and the freed slot is offered to the first waitlisted player.
+    Commits on success.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id, lock=True)
     # BR-03 item 4: the cancellation cutoff binds the player, not the venue.
     check_cancellable(
@@ -651,6 +777,23 @@ def reschedule_reservation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
+    """Move a `PENDING` or `CONFIRMED` reservation to a different time on the
+    same court.
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if missing).
+    Returns 409 when the reservation is in any other state, when it is a
+    `CONFIRMED` booking on an approval-required court (BR-11 — the approval
+    was for the old slot), or when BR-03 forbids giving up the old slot
+    (already started, or a player past the cancellation cutoff), so moving
+    can't be used to dodge the cutoff. The new slot must pass the slot-shape
+    (schema, 422), booking-window (BR-05, 409), opening-hours (BR-04, 422) and
+    facility-block (BR-08, 409) checks; an overlap with another reservation is
+    caught by the exclusion constraint at commit and returned as 409.
+
+    The price is re-quoted for the new slot, a `TIME_CHANGED` audit event and
+    a notification are written, and the old slot is offered to the waitlist.
+    The status (and a PENDING hold's deadline) is unchanged.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id, lock=True)
     if reservation.status not in (
         ReservationStatus.PENDING,
@@ -736,6 +879,7 @@ def list_guests(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ReservationGuest]:
+    """Guests on a reservation in invitation order. Owner or a manager of the court's venue; 403 otherwise, 404 if missing."""
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     stmt = (
         select(ReservationGuest)
@@ -756,6 +900,15 @@ def invite_guest(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ReservationGuest:
+    """Add a registered user (by `user_id` or `email`) as a guest on a reservation.
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if missing).
+    409 if the reservation is no longer `PENDING`, `CONFIRMED` or
+    `CHECKED_IN`, if it already has `MAX_GUESTS_PER_RESERVATION` guests, if the
+    invitee is the booker, or if they are already invited (unique constraint);
+    404 if no account matches. Notifies the invitee, re-evaluates the
+    inviter's achievements, and commits.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     if reservation.status not in (
         ReservationStatus.PENDING,
@@ -823,6 +976,7 @@ def remove_guest(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Remove a guest from a reservation (204). Owner or a manager of the court's venue (403 otherwise); 404 if the reservation or the guest isn't found."""
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     guest = db.scalar(
         select(ReservationGuest)
@@ -844,6 +998,13 @@ def set_open_to_join(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
+    """Open or close a `CONFIRMED` reservation for "find a partner" join requests.
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if missing);
+    409 unless the reservation is `CONFIRMED`. The note is kept only while the
+    game is open. Opening it also records an `OPENED_GAME` activity-feed
+    event. Commits.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     if reservation.status != ReservationStatus.CONFIRMED:
         raise HTTPException(
@@ -874,6 +1035,7 @@ def list_join_requests(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[JoinRequest]:
+    """Join requests received for a reservation, oldest first. Owner or a manager of the court's venue; 403 otherwise, 404 if missing."""
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     stmt = (
         select(JoinRequest)
@@ -894,6 +1056,14 @@ def request_to_join(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> JoinRequest:
+    """Ask to join another player's open game as a guest.
+
+    Any authenticated user except the booker. 404 if the reservation doesn't
+    exist; 409 if it isn't `CONFIRMED` and open to join, if the caller is the
+    host or already a guest, if the game is full, or if the caller already
+    sent a request (unique constraint). Creates a `PENDING` join request,
+    notifies the booker, and commits.
+    """
     reservation = db.get(Reservation, reservation_id)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -955,6 +1125,15 @@ def accept_join_request(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ReservationGuest:
+    """Accept a pending join request: the requester becomes a guest.
+
+    Owner or a manager of the court's venue (403 otherwise). 404 if the
+    reservation or the request (on this reservation) isn't found; 409 if the
+    request was already answered, the reservation already has
+    `MAX_GUESTS_PER_RESERVATION` guests, or the requester is already a guest.
+    Marks the request `ACCEPTED`, notifies the requester, re-evaluates their
+    achievements, and commits.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     join_request = db.get(JoinRequest, request_id)
     if join_request is None or join_request.reservation_id != reservation.id:
@@ -1007,6 +1186,12 @@ def decline_join_request(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> JoinRequest:
+    """Decline a pending join request and notify the requester.
+
+    Owner or a manager of the court's venue (403 otherwise). 404 if the
+    reservation or the request (on this reservation) isn't found; 409 if the
+    request was already answered.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     join_request = db.get(JoinRequest, request_id)
     if join_request is None or join_request.reservation_id != reservation.id:
@@ -1035,6 +1220,7 @@ def download_reservation_ics(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Response:
+    """Download one reservation as an .ics calendar file (attachment). Owner or a manager of the court's venue; 403 otherwise, 404 if missing."""
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     return Response(
         content=build_single_event_ics(reservation),
@@ -1051,8 +1237,14 @@ def split_reservation_cost(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ReservationSplit:
-    """A calculator only — nothing is charged. Splits the court's published
-    hourly rate evenly across the booker and their guests."""
+    """A calculator only — nothing is charged. Splits the reservation's
+    `price_total` (the price frozen when it was booked, ADR-009) evenly
+    across the booker and their guests.
+
+    Owner or a manager of the court's venue (403 otherwise, 404 if
+    missing). `total_cost` and `per_person` are null when the reservation
+    has no stored price.
+    """
     reservation = _get_owned_reservation(db, current_user, reservation_id)
     duration_hours = (
         reservation.end_time - reservation.start_time

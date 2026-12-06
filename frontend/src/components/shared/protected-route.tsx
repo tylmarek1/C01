@@ -11,6 +11,10 @@ import type { UserRole } from "@/types"
  * flash on every hard refresh of an authenticated route. */
 const AuthCheckFallback = RouteLoadingFallback
 
+/** Route guard for `/app/*`. While the auth check runs it shows a loading fallback; a signed-out visitor is
+ * redirected to `/login` with the original location in `state.from` (so login can send them back); a signed-in
+ * user whose role is not in `requireRole` gets a "forbidden" toast and is redirected to `/app`.
+ * This is UX only — the backend enforces roles on every endpoint. */
 function ProtectedRoute({
   children,
   requireRole,

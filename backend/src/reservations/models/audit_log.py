@@ -1,3 +1,5 @@
+"""`AuditLog` and `AuditAction` — the generic who-changed-what log (ADR-007)."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -12,6 +14,8 @@ from reservations.models.user import User
 
 
 class AuditAction(enum.StrEnum):
+    """What happened to the audited entity in the flush that wrote the row."""
+
     CREATE = "CREATE"
     UPDATE = "UPDATE"
     DELETE = "DELETE"

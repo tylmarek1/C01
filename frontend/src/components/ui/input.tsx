@@ -4,6 +4,7 @@ import { fieldBase } from "@/components/ui/field-styles"
 import { cn } from "@/lib/utils"
 
 
+/** Single-line text input styled with the shared `fieldBase` look; also styles native file inputs. */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input

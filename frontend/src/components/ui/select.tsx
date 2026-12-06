@@ -4,18 +4,22 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/** Select root (Radix Select) — owns the chosen value and open state. */
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
+/** Groups related options, optionally with a `SelectLabel`. */
 function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
+/** Renders the selected option's text (or the placeholder) inside the trigger. */
 function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
+/** The field-like button that opens the select, with a trailing chevron. */
 function SelectTrigger({
   className,
   children,
@@ -38,6 +42,7 @@ function SelectTrigger({
   )
 }
 
+/** Portalled option list; defaults to `popper` positioning so it is at least as wide as the trigger. */
 function SelectContent({
   className,
   children,
@@ -68,6 +73,7 @@ function SelectContent({
   )
 }
 
+/** Non-interactive heading for a group of options. */
 function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
   return (
     <SelectPrimitive.Label
@@ -78,6 +84,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   )
 }
 
+/** One selectable option, with a check mark when chosen. */
 function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item
@@ -98,6 +105,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
   )
 }
 
+/** Hairline between option groups. */
 function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
   return (
     <SelectPrimitive.Separator
@@ -108,6 +116,7 @@ function SelectSeparator({ className, ...props }: React.ComponentProps<typeof Se
   )
 }
 
+/** Scroll affordance shown at the top of a long option list. */
 function SelectScrollUpButton({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
   return (
     <SelectPrimitive.ScrollUpButton
@@ -120,6 +129,7 @@ function SelectScrollUpButton({ className, ...props }: React.ComponentProps<type
   )
 }
 
+/** Scroll affordance shown at the bottom of a long option list. */
 function SelectScrollDownButton({
   className,
   ...props

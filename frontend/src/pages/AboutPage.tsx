@@ -6,8 +6,16 @@ import { SectionHeader } from "@/components/shared/section-header"
 import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import { initials } from "@/lib/utils"
 
+/**
+ * The VTG Courts team members shown as initials avatars on the About page (proper names, so not translated).
+ */
 const TEAM = ["Adam Vrána", "Marek Tyl", "Josef Glogar", "Adam Mikoláš"]
 
+/**
+ * Public `/about` page (inside `AppLayout`, no login required): the product's three
+ * values (no double-booking, one schedule, built for venues), the team roster and a
+ * link to the GitHub repository. Purely static — makes no API calls.
+ */
 function AboutPage() {
   const { t } = useTranslation()
 

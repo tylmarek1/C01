@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 
 import { cn } from "@/lib/utils"
 
+/** Props of `StatTile`; `to` turns the whole tile into a router link. */
 interface StatTileProps {
   label: string
   value: ReactNode

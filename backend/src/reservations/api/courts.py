@@ -1,3 +1,13 @@
+"""HTTP API for courts: `/courts/...`.
+
+Public browsing (list, trending, detail, day availability, OP-02
+availability check, price quote and rate rules) and the venue-manager
+operations on courts of their own venues (create, edit, images, rate rules;
+ADR-008, ADR-009). Permanent deletion is admin-only. Ratings and gallery
+images are attached to the returned courts as transient attributes with one
+bulk query per list, never one per court.
+"""
+
 import uuid
 from datetime import date as date_type
 from datetime import datetime, timedelta, timezone
@@ -77,6 +87,9 @@ _REAL_BOOKING_STATUSES = (
 
 
 def _get_court(db: Session, court_id: uuid.UUID) -> Court:
+    """Load a court by id regardless of its `active` flag (manager endpoints work
+    on inactive courts too); raises 404 if it doesn't exist.
+    """
     court = db.get(Court, court_id)
     if court is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
@@ -132,6 +145,14 @@ def list_courts(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ) -> list[Court]:
+    """Search courts, ordered by name and paginated; public.
+
+    Filters: `sport`, free-text `q` (case-insensitive match in name or
+    description), `amenity`. Inactive courts are hidden unless
+    `include_inactive=true`, which requires a venue manager or admin (403
+    otherwise, including anonymous callers). Each court carries its average
+    rating, review count and gallery images.
+    """
     if include_inactive and (
         current_user is None
         or current_user.role not in (UserRole.VENUE_MANAGER, UserRole.ADMIN)
@@ -161,6 +182,11 @@ def list_trending_courts(
     limit: int = Query(default=5, ge=1, le=20),
     db: Session = Depends(get_db),
 ) -> list[Court]:
+    """Most-booked active courts over the last `days` days (by reservations
+    *created* in that window that actually became bookings — confirmed,
+    checked in, completed or no-show), most bookings first; public. Gallery
+    images are not attached.
+    """
     since = datetime.now(timezone.utc) - timedelta(days=days)
     rows = db.execute(
         select(Reservation.court_id, func.count())
@@ -204,6 +230,7 @@ def list_recommended_courts(
     ).first()
 
     def _ranked(stmt) -> list[Court]:
+        """Run a court query, attach ratings, and sort best-rated first with unrated courts last."""
         courts = _attach_ratings(db, list(db.scalars(stmt)))
         courts.sort(key=lambda c: (c.average_rating is None, -(c.average_rating or 0)))
         return courts
@@ -227,6 +254,7 @@ def list_recommended_courts(
 
 @router.get("/{court_id}", response_model=CourtOut)
 def get_court(court_id: uuid.UUID, db: Session = Depends(get_db)) -> Court:
+    """Detail of one active court with its rating summary and gallery images; public. 404 if missing or inactive."""
     court = _get_court(db, court_id)
     if not court.active:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
@@ -246,6 +274,14 @@ def get_court_availability(
     ),
     db: Session = Depends(get_db),
 ) -> CourtAvailability:
+    """Busy timeline of one court for a venue-local calendar day; public.
+
+    Returns the venue's opening and closing instants for that weekday and every
+    interval inside them that blocks a new booking: reservations in a blocking
+    state (BR-02, `ACTIVE_RESERVATION_STATUSES`) and facility blocks (BR-08),
+    sorted by start. A day without opening hours comes back with
+    `closed=true` and no busy slots. 404 if the court doesn't exist.
+    """
     court = _get_court(db, court_id)
 
     hours = opening_hours.hours_on(db, court.venue_id, date)
@@ -356,6 +392,13 @@ def create_court(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Court:
+    """Create a court in a venue the caller manages (ADR-008).
+
+    Venue manager or admin. `venue_id` may be omitted only when the caller
+    manages exactly one venue (an admin: when exactly one venue exists),
+    otherwise 422. 404 if the venue doesn't exist, 403 if the caller doesn't
+    manage it, 409 if a court with the same name already exists. Commits.
+    """
     venue_id = payload.venue_id or _only_venue_of(db, manager)
     if db.get(Venue, venue_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Venue not found")
@@ -381,6 +424,10 @@ def update_court(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Court:
+    """Partially update a court (only the fields sent are changed), including
+    `active` to retire or restore it. Manager of the court's venue or admin;
+    403 otherwise, 404 if the court doesn't exist.
+    """
     court = _get_court(db, court_id)
     require_court_manager(db, manager, court)
     for field, value in payload.model_dump(exclude_unset=True).items():
@@ -397,6 +444,11 @@ def upload_court_image(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Court:
+    """Replace the court's main (cover) image. The upload is validated and
+    re-compressed by `images.compress_and_store_court_image` (400 if it isn't
+    an acceptable image). Manager of the court's venue or admin; 403
+    otherwise, 404 if the court doesn't exist.
+    """
     court = _get_court(db, court_id)
     require_court_manager(db, manager, court)
     raw = file.file.read()
@@ -415,6 +467,11 @@ def add_court_gallery_image(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Court:
+    """Append a photo to the court's gallery (201), returning the court with its
+    updated gallery. Manager of the court's venue or admin (403 otherwise),
+    404 if the court doesn't exist; 400 once the gallery already has
+    `MAX_GALLERY_IMAGES` photos or if the upload isn't an acceptable image.
+    """
     court = _get_court(db, court_id)
     require_court_manager(db, manager, court)
     existing_count = db.scalar(
@@ -444,6 +501,10 @@ def delete_court_gallery_image(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Court:
+    """Remove one gallery photo and return the court with its remaining gallery.
+    Manager of the court's venue or admin (403 otherwise); 404 if the court or
+    the image (on this court) isn't found. The stored file is not deleted.
+    """
     court = _get_court(db, court_id)
     require_court_manager(db, manager, court)
     image = db.get(CourtImage, image_id)
@@ -515,6 +576,7 @@ def delete_court(
 
 
 def _price_rules_out(db: Session, court_id: uuid.UUID) -> list[PriceRuleIn]:
+    """The court's rate rules as API objects (`HH:MM` labels, float price), ordered by weekday then start time."""
     stmt = (
         select(CourtPriceRule)
         .where(CourtPriceRule.court_id == court_id)

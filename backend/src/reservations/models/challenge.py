@@ -1,3 +1,5 @@
+"""`Challenge` and `ChallengeMetric` — manager-authored, time-boxed player goals."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -10,6 +12,9 @@ from reservations.models.court import SportType
 
 
 class ChallengeMetric(enum.StrEnum):
+    """What a `Challenge` counts towards its `target` (reservations completed,
+    distinct courts played, guests invited, reviews written)."""
+
     RESERVATIONS_COMPLETED = "RESERVATIONS_COMPLETED"
     COURTS_PLAYED = "COURTS_PLAYED"
     GUESTS_INVITED = "GUESTS_INVITED"

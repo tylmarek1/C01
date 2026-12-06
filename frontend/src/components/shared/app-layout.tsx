@@ -10,6 +10,7 @@ import { Navbar } from "@/components/shared/navbar"
 import { useAuth } from "@/lib/auth-context"
 import { useTranslation } from "@/lib/i18n"
 
+/** Skeleton page (header, three tiles, a block) shown while a lazy route chunk or the auth check loads. */
 function RouteLoadingFallback() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8" aria-busy>
@@ -51,6 +52,8 @@ function AppLayout() {
   )
 }
 
+/** Chrome of the signed-in app: skip-to-content link, desktop masthead, mobile top bar, mobile slide-out nav
+ * sheet, the ⌘K command menu and the mobile tab bar around `children`. Owns the open state of the mobile menu and search. */
 function ShellFrame({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [mobileOpen, setMobileOpen] = useState(false)

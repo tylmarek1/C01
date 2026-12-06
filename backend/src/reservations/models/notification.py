@@ -1,3 +1,5 @@
+"""`Notification` and `NotificationType` — the in-app notification inbox."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -9,6 +11,9 @@ from reservations.db import Base
 
 
 class NotificationType(enum.StrEnum):
+    """Every kind of in-app notification `notify()` can create. A user can
+    mute individual types via `User.muted_notification_types`."""
+
     RESERVATION_CREATED = "RESERVATION_CREATED"
     RESERVATION_CONFIRMED = "RESERVATION_CONFIRMED"
     RESERVATION_CANCELLED = "RESERVATION_CANCELLED"

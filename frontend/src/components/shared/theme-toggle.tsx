@@ -6,6 +6,7 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useTheme } from "@/lib/theme"
 
+/** Icon button that switches between light and dark theme (`useTheme`); sun/moon icons cross-fade and the tooltip names the target theme. */
 function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme()
   const { t } = useTranslation()

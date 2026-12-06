@@ -1,3 +1,5 @@
+"""`TeamJoinRequest` and `TeamJoinRequestStatus` — requests to join a public team."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -10,6 +12,9 @@ from reservations.models.user import User
 
 
 class TeamJoinRequestStatus(enum.StrEnum):
+    """Lifecycle of a `TeamJoinRequest`: PENDING until an owner/captain accepts
+    or declines it, or the requester cancels it."""
+
     PENDING = "PENDING"
     ACCEPTED = "ACCEPTED"
     DECLINED = "DECLINED"

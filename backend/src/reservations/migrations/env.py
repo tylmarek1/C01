@@ -15,13 +15,20 @@ from reservations.config import settings
 from reservations.db import Base, make_engine
 
 config = context.config
-if config.config_file_name is not None and config.attributes.get("configure_logger", True):
+if config.config_file_name is not None and config.attributes.get(
+    "configure_logger", True
+):
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
 
 def _run(connection: Connection) -> None:
+    """Run the pending migrations on `connection` in one transaction.
+
+    `compare_type`/`compare_server_default` make autogenerate (and the
+    model-vs-migration drift test) notice column type and default changes.
+    """
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
@@ -33,6 +40,8 @@ def _run(connection: Connection) -> None:
 
 
 def run_migrations_offline() -> None:
+    """Emit the migrations as SQL (`alembic upgrade --sql`) without connecting,
+    using `settings.database_url` only to pick the dialect."""
     context.configure(
         url=settings.database_url,
         target_metadata=target_metadata,
@@ -44,6 +53,12 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    """Apply the migrations against a live database.
+
+    Reuses the connection `db.migrate()` put in `config.attributes` when
+    present (tests, seed); otherwise opens its own engine from the app
+    settings and disposes it afterwards (the plain `alembic` CLI).
+    """
     connection = config.attributes.get("connection")
     if connection is not None:
         _run(connection)

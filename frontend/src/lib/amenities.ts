@@ -1,9 +1,11 @@
+/** Court amenities: the canonical order, an icon per amenity and their localized names. */
 import type { LucideIcon } from "lucide-react"
 import { Accessibility, Armchair, CircleParking, Coffee, Lightbulb, Lock, Package, ShowerHead } from "lucide-react"
 
 import { useTranslation } from "@/lib/i18n"
 import type { Amenity } from "@/types"
 
+/** Every amenity in display order (filters, the court editor). Must list each `Amenity` value. */
 export const ALL_AMENITIES: Amenity[] = [
   "LIGHTING",
   "PARKING",
@@ -15,6 +17,7 @@ export const ALL_AMENITIES: Amenity[] = [
   "CAFE",
 ]
 
+/** Lucide icon shown next to each amenity. */
 export const AMENITY_ICON: Record<Amenity, LucideIcon> = {
   LIGHTING: Lightbulb,
   PARKING: CircleParking,

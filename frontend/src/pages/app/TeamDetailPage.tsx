@@ -38,8 +38,13 @@ import { compressImageFile } from "@/lib/image"
 import { cn } from "@/lib/utils"
 import type { PlayerSearchResult, SportType, Team, TeamRole } from "@/types"
 
+/** Sort rank of team roles for the roster: owner, then captains, then members. */
 const ROLE_ORDER: Record<TeamRole, number> = { OWNER: 0, CAPTAIN: 1, MEMBER: 2 }
 
+/**
+ * The team's avatar; when `canManage` (owner or captain) it is a button that picks an image,
+ * shows a local preview, compresses it and uploads it via `POST /teams/{id}/avatar`.
+ */
 function TeamAvatarUpload({ team, canManage }: { team: Team; canManage: boolean }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -60,6 +65,7 @@ function TeamAvatarUpload({ team, canManage }: { team: Team; canManage: boolean 
     },
   })
 
+  /** Previews the picked image and uploads it; resets the input so the same file can be re-picked. */
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ""
@@ -89,6 +95,11 @@ function TeamAvatarUpload({ team, canManage }: { team: Team; canManage: boolean 
   )
 }
 
+/**
+ * Dialog editing a team's name, sport and description via `PATCH /teams/{id}`. The
+ * public/private switch is shown — and `is_public` sent — only for the owner (`isOwner`);
+ * the backend enforces who may change what.
+ */
 function EditTeamDialog({ team, isOwner, open, onOpenChange }: { team: Team; isOwner: boolean; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -115,6 +126,7 @@ function EditTeamDialog({ team, isOwner, open, onOpenChange }: { team: Team; isO
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("teams.error.updateFailed")),
   })
 
+  /** Saves the edits unless the trimmed name is empty. */
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (name.trim().length === 0) return
@@ -164,6 +176,11 @@ function EditTeamDialog({ team, isOwner, open, onOpenChange }: { team: Team; isO
   )
 }
 
+/**
+ * Pending join requests for a team (`GET /teams/{id}/join-requests`), each with accept
+ * (`POST .../accept`, adds the requester to the roster) and decline (`POST .../decline`).
+ * Renders nothing when no request is pending; shown only to the owner and captains.
+ */
 function JoinRequestsPanel({ teamId }: { teamId: string }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -174,6 +191,7 @@ function JoinRequestsPanel({ teamId }: { teamId: string }) {
     queryFn: () => api.listTeamJoinRequests(token!, teamId),
     enabled: Boolean(token),
   })
+  /** Refetches the request list and the team (an accepted request changes the roster). */
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["team-join-requests", teamId] })
     queryClient.invalidateQueries({ queryKey: ["team", teamId] })
@@ -224,6 +242,19 @@ function JoinRequestsPanel({ teamId }: { teamId: string }) {
   )
 }
 
+/**
+ * One team at `/app/teams/:id` (`ProtectedRoute`; the backend only returns teams the caller
+ * belongs to, anything else renders the error state). Loads `GET /teams/{id}` and shows the
+ * header, the team chat button (`GET /teams/{id}/chat`, then navigates to it), pending join
+ * requests and the roster sorted by role.
+ *
+ * Permissions as reflected in the UI (enforced by the backend): owner and captains may edit
+ * the team, change its avatar, add members (`POST /teams/{id}/members`) and handle join
+ * requests; the owner may change roles (`PATCH .../members/{user_id}/role`), remove anyone
+ * and delete the team (`DELETE /teams/{id}`); a captain may remove plain members; any
+ * non-owner may leave, which is a self-removal (`DELETE .../members/{own_id}`) followed by
+ * a redirect to `/app/teams`.
+ */
 function TeamDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { token, user } = useAuth()
@@ -243,6 +274,7 @@ function TeamDetailPage() {
     enabled: Boolean(token && id),
   })
 
+  /** Refetches this team and the "my teams" list after any roster/settings change. */
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["team", id] })
     queryClient.invalidateQueries({ queryKey: ["teams-mine"] })

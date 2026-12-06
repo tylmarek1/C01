@@ -1,6 +1,9 @@
+/** Small generic helpers shared across components. */
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
+/** Joins class names (clsx syntax: strings, arrays, conditional objects) and
+ * lets later Tailwind utilities override conflicting earlier ones (tailwind-merge). */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }

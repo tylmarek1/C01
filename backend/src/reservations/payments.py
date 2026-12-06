@@ -65,6 +65,11 @@ REFUND_BATCH = 50
 
 
 def _amount_due(reservation: Reservation) -> Decimal:
+    """The reservation's `price_total`, which is what a payment charges.
+
+    Raises:
+        HTTPException: 409 when the reservation has no positive price.
+    """
     if reservation.price_total is None or reservation.price_total <= 0:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "This reservation has no price to pay"
@@ -73,6 +78,12 @@ def _amount_due(reservation: Reservation) -> Decimal:
 
 
 def _add(db: Session, payment: Payment) -> Payment:
+    """Add and flush a new Payment. A flush that violates the database's
+    one-live-payment-per-reservation uniqueness rolls the session back.
+
+    Raises:
+        HTTPException: 409 "already paid or being paid" on that IntegrityError.
+    """
     db.add(payment)
     try:
         db.flush()
@@ -89,7 +100,19 @@ def pay_online(
 ) -> Payment:
     """Charge the booker for their reservation. Commits twice, around the
     gateway call; returns the payment as PAID, FAILED or — if the
-    reservation was released while the charge ran — REFUND_PENDING."""
+    reservation was released while the charge ran — REFUND_PENDING.
+
+    Step 1 locks the reservation (`FOR UPDATE`), records a PENDING payment
+    and commits; step 2 calls the gateway with no transaction open; step 3
+    re-reads and locks the payment and records the outcome (notifying the
+    payer on PAID). The gateway is never called while a reservation lock is
+    held (ADR-010).
+
+    Raises:
+        HTTPException: 404 unknown reservation; 403 the payer is not the
+            booker; 409 the reservation isn't in a payable status, has no
+            price, or already has a live payment.
+    """
     reservation = db.get(Reservation, reservation_id, with_for_update=True)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -161,7 +184,12 @@ def pay_online(
 
 def record_cash(db: Session, reservation: Reservation, manager: User) -> Payment:
     """A venue manager took the price in cash. Caller holds the reservation
-    lock, has checked the manager's venue, and commits."""
+    lock, has checked the manager's venue, and commits.
+
+    Creates a PAID cash payment for the booker, recorded by `manager`, and
+    notifies the booker. Raises HTTPException 409 if the reservation is not
+    CONFIRMED/CHECKED_IN/COMPLETED, has no price, or already has a live
+    payment."""
     if reservation.status not in CASH_PAYABLE_STATUSES:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -185,7 +213,9 @@ def record_cash(db: Session, reservation: Reservation, manager: User) -> Payment
 
 def refund_cash(db: Session, payment: Payment) -> None:
     """A venue manager handed a released reservation's cash back. Caller
-    holds the payment lock, has checked the manager's venue, and commits."""
+    holds the payment lock, has checked the manager's venue, and commits.
+
+    Raises HTTPException 409 unless it is a CASH payment in REFUND_PENDING."""
     if (
         payment.method != PaymentMethod.CASH
         or payment.status != PaymentStatus.REFUND_PENDING
@@ -198,7 +228,9 @@ def refund_cash(db: Session, payment: Payment) -> None:
 
 
 def retry_refund(db: Session, payment: Payment) -> None:
-    """Put a refund the gateway kept refusing back in the worker's queue."""
+    """Put a refund the gateway kept refusing back in the worker's queue:
+    REFUND_FAILED -> REFUND_PENDING with the attempt counter reset. The
+    caller commits. Raises HTTPException 409 for any other status."""
     if payment.status != PaymentStatus.REFUND_FAILED:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Only a failed refund can be retried"
@@ -223,10 +255,13 @@ def latest_status_by_reservation(db: Session, reservation_ids: list) -> dict:
 
 
 def _money(payment: Payment) -> str:
+    """Format the payment's amount for a notification, e.g. `"300.00 CZK"`."""
     return f"{payment.amount:.2f} {payment.currency}"
 
 
 def _notify_paid(db: Session, payment: Payment) -> None:
+    """Tell the payer their payment for the reservation's court was received
+    (PAYMENT_RECEIVED notification)."""
     court = payment.reservation.court.name
     notify(
         db,
@@ -238,6 +273,8 @@ def _notify_paid(db: Session, payment: Payment) -> None:
 
 
 def _mark_refunded(db: Session, payment: Payment) -> None:
+    """Mark `payment` REFUNDED now, clear its failure reason and notify the payer
+    (PAYMENT_REFUNDED). Does not commit."""
     payment.status = PaymentStatus.REFUNDED
     payment.refunded_at = datetime.now(timezone.utc)
     payment.failure_reason = None
@@ -274,7 +311,14 @@ def release_for(db: Session, reservation: Reservation) -> None:
 
 def process_refunds(db: Session) -> None:
     """Worker sub-task: refund queued payments, and give up abandoned ones.
-    Holds only the payment rows' locks (SKIP LOCKED), never a reservation's."""
+    Holds only the payment rows' locks (SKIP LOCKED), never a reservation's.
+
+    PENDING payments older than ABANDONED_AFTER become FAILED. Up to
+    REFUND_BATCH online REFUND_PENDING payments are sent to the gateway:
+    success marks them REFUNDED (payer notified); a failure counts an
+    attempt, and after REFUND_MAX_ATTEMPTS the payment becomes REFUND_FAILED
+    and the venue's staff are notified to resolve it by hand. The worker
+    commits."""
     now = datetime.now(timezone.utc)
     abandoned = (
         select(Payment)

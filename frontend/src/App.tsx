@@ -1,3 +1,4 @@
+/** Route table of the single-page app. */
 import { lazy } from "react"
 import { Route, Routes } from "react-router-dom"
 
@@ -30,6 +31,11 @@ const OpenGamesPage = lazy(() => import("@/pages/app/OpenGamesPage").then((m) =>
 const SettingsPage = lazy(() => import("@/pages/app/SettingsPage").then((m) => ({ default: m.SettingsPage })))
 const AdminPage = lazy(() => import("@/pages/app/AdminPage").then((m) => ({ default: m.AdminPage })))
 
+/** Top-level routes in three layout groups: public pages (`AppLayout`;
+ * login/register redirect away when already signed in), the court catalogue
+ * (`AdaptiveLayout`, readable signed in or out) and the signed-in app under
+ * `/app` (`AppShellLayout`, each page behind `ProtectedRoute`; `/app/admin`
+ * additionally requires VENUE_MANAGER or ADMIN). Unknown paths render the 404 page. */
 function App() {
   return (
     <Routes>

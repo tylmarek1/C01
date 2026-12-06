@@ -17,7 +17,8 @@ nevznikají.
 - **Databáze:** PostgreSQL 16. Některá pravidla vynucuje sama, ne aplikace (viz níže). Schéma mění
   jen Alembic migrace (ADR-006).
 - **Worker:** smyčka ve stejném procesu jako API. Vyřizuje vše, co závisí na čase: vypršení holdu
-  a žádosti, připomínky, čekací listinu a odesílání push notifikací z outboxu.
+  a žádosti, připomínky, automatické dokončení nebo no-show po skončení slotu, vypršení nabídek
+  z čekací listiny, vrácení plateb a odesílání push notifikací z outboxu.
 
 Diagramy: kontext [G1](../architecture-and-decisions.md#g1-system-context), statický pohled
 [G2](../architecture-and-decisions.md#g2-to-be-static-architecture), runtime a nasazení

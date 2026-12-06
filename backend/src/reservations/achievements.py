@@ -28,6 +28,11 @@ from reservations.schemas.reservation import VENUE_TZ
 
 @dataclass
 class _Stats:
+    """Per-user counters the achievement predicates read, all derived from
+    history (`_compute_stats`). `weeks_played` holds ISO (year, week) pairs of
+    completed games in venue-local time; it only feeds `current_streak_weeks`.
+    """
+
     completed_count: int = 0
     no_show_count: int = 0
     distinct_courts_played: int = 0
@@ -43,6 +48,11 @@ class _Stats:
 
 @dataclass
 class AchievementDef:
+    """One catalog entry: a stable `key` (stored in UserAchievement), the
+    user-facing `title`/`description`/`icon`, and `check`, the predicate over
+    `_Stats` that decides whether it is earned.
+    """
+
     key: str
     title: str
     description: str
@@ -51,6 +61,15 @@ class AchievementDef:
 
 
 def _compute_stats(db: Session, user_id: uuid.UUID) -> _Stats:
+    """Recompute every `_Stats` counter for `user_id` from the database.
+
+    COMPLETED reservations drive the play counters (distinct courts, sports,
+    early-bird starts before 08:00 and night-owl starts at/after 20:00 venue
+    local); NO_SHOW reservations, guests invited, ACCEPTED join requests and
+    reviews are counted separately. The streak counts consecutive ISO weeks
+    with a completed game going back from the *current* week — a week without
+    a game so far resets it to 0. Read-only; one query per counter.
+    """
     stats = _Stats()
 
     completed = list(
@@ -245,4 +264,6 @@ def evaluate_and_award(db: Session, user_id: uuid.UUID) -> list[AchievementDef]:
 
 
 def player_stats(db: Session, user_id: uuid.UUID) -> _Stats:
+    """Public read-only access to the computed `_Stats` for `user_id`
+    (profile/statistics views); same as `_compute_stats`."""
     return _compute_stats(db, user_id)

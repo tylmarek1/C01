@@ -1,3 +1,10 @@
+"""`Reservation`, `ReservationStatus` and `ACTIVE_RESERVATION_STATUSES`.
+
+The core aggregate of the system. Its table carries the PostgreSQL exclusion
+constraint `no_overlapping_active_reservations` that enforces BR-02 (no two
+blocking reservations of one court overlap) under concurrency (ADR-001,
+REQ-02). Status changes go only through `lifecycle.transition()` (BR-09)."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -23,6 +30,10 @@ from reservations.models.user import User
 
 
 class ReservationStatus(enum.StrEnum):
+    """The reservation lifecycle states (BR-09). PENDING, PENDING_APPROVAL,
+    CONFIRMED and CHECKED_IN block the court (`ACTIVE_RESERVATION_STATUSES`);
+    CANCELLED, EXPIRED, REJECTED, COMPLETED and NO_SHOW are absorbing."""
+
     PENDING = "PENDING"  # temporary hold; must be confirmed before it expires
     # Submitted on a court that requires approval; waiting for a venue manager
     # to approve or reject it before approval_expires_at.
@@ -47,6 +58,25 @@ ACTIVE_RESERVATION_STATUSES = (
 
 
 class Reservation(Base):
+    """One player's booking of one court for a half-open interval
+    [start_time, end_time) (BR-01). `user_id` is the owner.
+
+    Database constraints:
+
+    - `no_overlapping_active_reservations` — GiST exclusion constraint: no two
+      reservations of one court in a blocking status may have overlapping
+      `tstzrange(start, end, '[)')`. This is the enforcement of BR-02 and the
+      reason concurrent creates cannot double-book (ADR-001, REQ-02); its
+      status list must equal `ACTIVE_RESERVATION_STATUSES`.
+    - `reservation_time_order` — `end_time > start_time` (BR-01).
+    - `reservation_pending_approval_has_deadline` — a PENDING_APPROVAL row
+      always has `approval_expires_at` (BR-12, risk R-07).
+
+    `hold_expires_at` is the BR-06 hold deadline and `approval_expires_at`
+    the BR-12 approval deadline; `lifecycle.transition()` clears the hold on
+    entering CONFIRMED/PENDING_APPROVAL and the approval deadline on leaving
+    PENDING_APPROVAL."""
+
     __tablename__ = "reservations"
     __table_args__ = (
         CheckConstraint("end_time > start_time", name="reservation_time_order"),

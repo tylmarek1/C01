@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
  * text tokens, never the series colour. See DESIGN.md "Data visualisation".
  */
 
+/** One bar/row of a chart; `tooltip` overrides the default "label: value" tooltip. */
 export interface BarDatum {
   key: string
   label: string
@@ -18,6 +19,7 @@ export interface BarDatum {
   tooltip?: ReactNode
 }
 
+/** Rounds a data maximum up to a "nice" axis maximum (1/2/2.5/5/10 × a power of ten, at least 4). */
 function niceMax(value: number): number {
   if (value <= 4) return 4
   const magnitude = 10 ** Math.floor(Math.log10(value))
@@ -144,6 +146,7 @@ function Heatmap({
   tooltip: (row: string | number, column: string | number, v: number) => string
   ariaLabel: string
 }) {
+  /** Heat step for a 0–1 occupancy ratio: neutral track at 0, then four opacity steps. */
   function cellClass(v: number) {
     if (v <= 0) return "bg-chart-track"
     if (v < 0.25) return "bg-heat/20"
