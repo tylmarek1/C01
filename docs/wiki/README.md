@@ -10,6 +10,9 @@ Tato wiki slouží k **orientaci**. Nic v ní není jediný zdroj pravdy: každ�
 dokumentu, kde daná věc skutečně je (specifikace, ADR, evidence, kód, testy). Pokud se wiki
 s odkazovaným dokumentem rozchází, platí dokument.
 
+Na webu je stejná wiki jako [GitHub Wiki](https://github.com/tylmarek1/C01/wiki). Generuje se
+z této složky skriptem [`to-github-wiki.py`](to-github-wiki.py), takže zdroj je jen jeden.
+
 ## Kudy začít
 
 | Máte… | Čtěte |
