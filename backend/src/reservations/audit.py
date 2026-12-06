@@ -79,6 +79,9 @@ AUDITED_FIELDS: dict[type, tuple[str, ...]] = {
 
 
 def _jsonable(value: Any) -> Any:
+    """Convert one attribute value to a JSON-safe form for `audit_log.changes`:
+    enums to their value, UUIDs and dates/times to strings, Decimals to float,
+    lists/tuples element-wise; anything else unchanged."""
     if isinstance(value, enum.Enum):
         return value.value
     if isinstance(value, uuid.UUID):
@@ -97,6 +100,12 @@ def _jsonable(value: Any) -> Any:
 def _row(
     obj: Any, action: AuditAction, changes: dict[str, list[Any]]
 ) -> dict[str, Any]:
+    """Build one `audit_log` insert row for `obj`.
+
+    The actor and request id come from the current request context
+    (observability.py); outside a request — e.g. the background worker — both
+    are None. `changes` maps field name to `[old, new]`.
+    """
     context = current_context()
     return {
         "id": uuid.uuid4(),
@@ -110,6 +119,8 @@ def _row(
 
 
 def _updated_fields(obj: Any, fields: tuple[str, ...]) -> dict[str, list[Any]]:
+    """Return `{field: [old, new]}` for every audited field of a dirty `obj` whose
+    value really changed in this flush, read from SQLAlchemy attribute history."""
     state = inspect(obj)
     changes: dict[str, list[Any]] = {}
     for field in fields:
@@ -124,6 +135,13 @@ def _updated_fields(obj: Any, fields: tuple[str, ...]) -> dict[str, list[Any]]:
 
 
 def _record_changes(session: Session, _flush_context: Any) -> None:
+    """`after_flush` listener: write audit rows for this flush.
+
+    For each new, dirty or deleted object of a type in AUDITED_FIELDS it
+    records a CREATE (non-null fields as `[None, value]`), UPDATE (only changed
+    fields; skipped if none) or DELETE (`[value, None]`). All rows go in one
+    INSERT on the session's own connection, so they share the transaction.
+    """
     rows: list[dict[str, Any]] = []
     for obj in session.new:
         fields = AUDITED_FIELDS.get(type(obj))
@@ -154,6 +172,9 @@ def _record_changes(session: Session, _flush_context: Any) -> None:
 
 
 def install(factory: sessionmaker) -> None:
+    """Register `_record_changes` as an `after_flush` listener on `factory`,
+    exactly once per factory (idempotent; see the comment for why a flag is
+    used)."""
     # A flag on the factory itself, not event.contains(factory, ...): SQLAlchemy
     # keys that registry by id(factory). A freed factory's id can be reused by
     # the next one while the old Session class still awaits garbage collection,

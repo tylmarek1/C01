@@ -115,15 +115,15 @@ sweeping multi-file edits, whichever workflow applies.
 
 ```
 docs/codebase-map.md                where modules/pages live and what they're responsible for — not a source-of-truth layer, a navigation aid (see below)
-docs/wiki/                          reader's guide (Czech): grading criteria / exercises / IDs → artifacts; links only, restates no counts or statuses; mirrored to the GitHub Wiki by `docs/wiki/to-github-wiki.py` (edit here, then regenerate)
+docs/wiki/                          reader's guide (Czech): grading criteria / exercises / IDs → artifacts; links only, restates no counts or statuses; mirrored to the GitHub Wiki by `docs/wiki/to-github-wiki.py` (edit here, then regenerate); pages 07–09 (API/backend/frontend code reference) are generated from docstrings by `docs/wiki/gen-code-reference.py` — never edit them by hand
 docs/capability-map.md              engineering maturity map + backlog — strong/weak/missing across security/testing/backend/frontend/product; not a source-of-truth layer either
 docs/course/                        the course assignments, verbatim (C01.md, C02.md, ...) — layer 1
 docs/project-state.md               current phase, gates, drivers — layer 3
 docs/definition-of-done.md          the evidence-backed-completion rule (not a checklist)
 docs/intent-and-change.md           Project Frame (domain, states, rules) — graded, still accurate as decisions
 docs/architecture-and-decisions.md  ADR-000..010 (stack, exclusion constraint, repo split, JWT, WebSocket chat, Web Push outbox, Alembic, logging/audit, venues, opening hours/rates, payments); C03 Part A AS-IS trace + C03 architecture (Confirm Reservation); C05 detailed design (Reservation Lifecycle)
-docs/evidence-and-evolution.md      the executed C01 spike write-up + the C02, C03, C05 evidence, the C06 owner disposition and the C07–C08 risk register
-docs/specification.md               current specification v0.3 (approval process + venue-scoped managers); v0.1 and v0.2 (the C02 baselines) frozen in specification-v0.1.md / -v0.2.md
+docs/evidence-and-evolution.md      the executed C01 spike write-up + the C02, C03, C05, C08–C10 evidence, the C06 owner disposition, the C12 pilot, release records and the current risk register
+docs/specification.md               current specification v0.4 (approval process, venue-scoped managers, cancellation cutoff); v0.1–v0.3 frozen in specification-v0.1.md / -v0.2.md / -v0.3.md
 docs/change-c02-impact.md           impact analysis of the C02 change + architectural drivers handed to C03
 .claude/workflows/                  the process files "How work gets routed" (above) points into
 .claude/scripts/check-project-state.sh   structural check for this system — see "Mechanical checks" below
@@ -146,7 +146,9 @@ docker-compose.yml                  single `db` service (Postgres 16) shared by 
 | Lint | not configured (a stray `.ruff_cache` is the only trace of ruff) | `oxlint`, default rules |
 
 CI is GitHub Actions (`.github/workflows/ci.yml`, added 2026-11-02 for risk
-R-02): backend suite on PostgreSQL 16 + frontend build/lint on every PR. No CD.
+R-02): backend suite on PostgreSQL 16 + frontend build/lint + a `docs` job
+(`gen-code-reference.py --check`: fails if any module, class, function,
+method, component or hook lacks a docstring/JSDoc) on every PR. No CD.
 Schema changes go through Alembic migrations (ADR-006, `backend/CLAUDE.md`). There is one narrow pre-commit hook (blocks commits
 on `main`, see "Git workflow" below) plus the existing ruff-format
 post-edit hook — neither is a substitute for CI.
@@ -410,6 +412,12 @@ fallback — that's a deliberate, documented local-dev convenience (ADR-003),
 not a bug to "fix" by hardcoding a different secret; flag it if you're ever
 asked to prepare this for anything beyond local development. Never log
 tokens, passwords, or password hashes.
+
+**Every new module, class, function, method, React component and hook gets
+a docstring/JSDoc** saying what it does and why (preconditions, error
+codes, side effects, rule IDs) — CI's `docs` job enforces presence, not
+quality; `lifecycle.py` is the model. A route handler's docstring is also
+its Swagger `/docs` description.
 
 ## Known gaps — flag, don't silently fix
 

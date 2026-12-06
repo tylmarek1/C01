@@ -1,3 +1,5 @@
+"""`VenueOpeningHours` — per-venue, per-weekday opening hours (BR-04, ADR-009)."""
+
 import uuid
 
 from sqlalchemy import CheckConstraint, ForeignKey, SmallInteger, UniqueConstraint

@@ -16,10 +16,14 @@ _connections: dict[uuid.UUID, set[WebSocket]] = {}
 
 
 def register(user_id: uuid.UUID, websocket: WebSocket) -> None:
+    """Add `websocket` to the set of live sockets for `user_id` (a user may have
+    several tabs open)."""
     _connections.setdefault(user_id, set()).add(websocket)
 
 
 def unregister(user_id: uuid.UUID, websocket: WebSocket) -> None:
+    """Remove `websocket` from `user_id`'s sockets, dropping the user's entry once
+    none remain. Safe to call for an unknown user or socket."""
     sockets = _connections.get(user_id)
     if sockets is None:
         return
@@ -29,6 +33,12 @@ def unregister(user_id: uuid.UUID, websocket: WebSocket) -> None:
 
 
 async def broadcast(user_ids: list[uuid.UUID], payload: dict) -> None:
+    """Send `payload` as JSON to every live socket of every user in `user_ids`.
+
+    A socket whose send raises is logged as dead and unregistered; the
+    broadcast carries on with the remaining sockets. Users with no open
+    socket are silently skipped (they see the message on next fetch).
+    """
     for user_id in user_ids:
         for websocket in list(_connections.get(user_id, ())):
             try:

@@ -33,9 +33,9 @@ import { NOTIFICATION_CATEGORIES } from "@/lib/notification-categories"
 import { cn } from "@/lib/utils"
 import type { Notification, NotificationType } from "@/types"
 
-// Notifications don't carry a specific reservation id (backend intentionally
-// keeps them lightweight), so clicking one routes by *type* to the screen
-// where that kind of update actually lives, rather than a dead end.
+/** Notifications don't carry a specific reservation id (backend intentionally
+ * keeps them lightweight), so clicking one routes by *type* to the screen
+ * where that kind of update actually lives, rather than a dead end. */
 const NOTIFICATION_DESTINATION: Record<NotificationType, string> = {
   RESERVATION_CREATED: "/app",
   RESERVATION_CONFIRMED: "/app",
@@ -64,6 +64,7 @@ const NOTIFICATION_DESTINATION: Record<NotificationType, string> = {
   REFUND_FAILED: "/app/admin?tab=payments&status=REFUND_FAILED",
 }
 
+/** Icon per notification-preference category key (see `NOTIFICATION_CATEGORIES`). */
 const CATEGORY_ICON: Record<string, LucideIcon> = {
   reservations: CalendarCheck2,
   reminders: AlarmClock,
@@ -78,11 +79,13 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
   payments: Wallet,
 }
 
+/** Icon of the category a notification type belongs to; the plain bell for an uncategorised type. */
 function iconFor(type: NotificationType): LucideIcon {
   const category = NOTIFICATION_CATEGORIES.find((entry) => entry.types.includes(type))
   return (category && CATEGORY_ICON[category.key]) ?? Bell
 }
 
+/** One notification in the popover — category icon, title, message, relative time; unread rows are bold with a clay dot. */
 function NotificationRow({ notification, onOpen }: { notification: Notification; onOpen: (n: Notification) => void }) {
   const fmt = useFormatters()
   const isUnread = notification.read_at === null
@@ -114,6 +117,10 @@ function NotificationRow({ notification, onOpen }: { notification: Notification;
   )
 }
 
+/** Bell button with an unread-count badge (polled every 20 s) that opens the notification popover.
+ * The list is only fetched while the popover is open and can be filtered to unread; "mark all read" and a
+ * link to notification settings sit in its header. Opening a notification marks it read and navigates by type
+ * (`NOTIFICATION_DESTINATION`). */
 function NotificationsBell() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -153,6 +160,7 @@ function NotificationsBell() {
   const unreadCount = unread?.count ?? 0
   const visible = (notifications ?? []).filter((n) => filter === "all" || n.read_at === null)
 
+  /** Marks the notification read (if unread), closes the popover and goes to its type's destination. */
   function handleOpen(notification: Notification) {
     if (notification.read_at === null) markReadMutation.mutate(notification.id)
     setOpen(false)

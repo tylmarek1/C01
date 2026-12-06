@@ -1,3 +1,5 @@
+"""`Message` — one chat message in a `Conversation` (ADR-004)."""
+
 import uuid
 from datetime import datetime
 
@@ -9,6 +11,10 @@ from reservations.models.user import User
 
 
 class Message(Base):
+    """One message in a `Conversation`, sent by a participant. Text, an image,
+    or both; deleting soft-deletes it (`deleted_at` set, content cleared)
+    so the thread keeps a tombstone in place."""
+
     __tablename__ = "messages"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

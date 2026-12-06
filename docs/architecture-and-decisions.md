@@ -64,6 +64,10 @@ React SPA (frontend/) ──fetch, JWT bearer──► FastAPI (backend/src/rese
 - **Decision:** `POST /conversations/{id}/messages` (REST) is the single path a message is created through; a FastAPI `@router.websocket("/ws/chat")` route then pushes it to any of that conversation's other participants who happen to be connected, tracked in `chat_hub.py`'s in-process `dict[user_id, set[WebSocket]]`. The client authenticates the socket by sending `{"type":"auth","token":...}` as its first frame after connecting, not a `?token=` query string — the browser `WebSocket` API can't set an `Authorization` header, and a token in the URL risks landing in access/proxy logs.
 - **Consequences:** delivery only reaches a recipient connected to the *same* process handling their socket — this design does not fan out across multiple workers/processes. That's the same single-process tradeoff already accepted for `rate_limit.py`'s in-memory store and `worker.py`'s in-process background task, made explicit here because it's the first time it applies to something user-visible in real time rather than a background job. If this app is ever deployed with more than one server process, chat delivery would need a shared broker (e.g. Redis pub/sub) or sticky sessions on the WebSocket route — not a change to make speculatively before it's actually needed.
 
+#### Amendment (2026-12-06): a second route creates a message
+
+The decision says `POST /conversations/{id}/messages` is the single path a message is created through. Since PR #56 (photo attachments) there is a second one: `POST /conversations/{id}/messages/image` (multipart, image plus optional caption) creates the message the same way and broadcasts it through the same `chat_hub.py` registry. The decision itself is unchanged: messages are created over REST only, never over the socket, and delivery is still single-process.
+
 ## C03 Part A — AS-IS trace: Confirm Reservation
 
 Assignment: `docs/course/C03.md` (Part A). This section shows how the code
@@ -895,6 +899,10 @@ The last consequence above ("no UI for venues yet") no longer holds. PR #88 adde
   - Specification v0.3 changes BR-04 (VE-01.11, VE-01.12, VE-02.8). Every older example is unchanged because of the default hours.
   - The frontend still shows the default hours in its "open now" strip. It does use the day's real hours from the availability endpoint.
   - New endpoints: `GET/PUT /venues/{id}/opening-hours`, `GET/PUT /courts/{id}/price-rules`, `GET /courts/{id}/quote`. `ReservationOut.price_total`, `CourtAvailability.closed`.
+
+#### Amendment (2026-12-06): the "open now" strip uses the real hours
+
+The consequence "the frontend still shows the default hours in its 'open now' strip" no longer holds. Since the same day's follow-up (commit `2b89b75`, 2026-10-08), `frontend/src/lib/venue.ts` `venueStatus()` computes the strip from each venue's opening hours as returned by `GET /venues/{id}/opening-hours`, in venue-local time. It is display only; the backend still enforces BR-04. The decision itself is unchanged.
 
 ### ADR-010: Payments behind a gateway boundary, charged between two commits, refunded by the worker
 

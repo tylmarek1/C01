@@ -4,6 +4,8 @@ import { CircleCheck, Info, Loader2, OctagonX, TriangleAlert } from "lucide-reac
 
 import { useTheme } from "@/lib/theme"
 
+/** App-wide toast host (sonner), themed to the current light/dark theme with the app's status icons and colours;
+ * sits higher on mobile so toasts clear the bottom navigation. */
 function Toaster(props: ToasterProps) {
   const { theme } = useTheme()
 

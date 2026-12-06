@@ -217,7 +217,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 **Success postcondition:** `CANCELLED` (row retained); interval available again; audit event `CANCELLED`; owner notified; a waitlisted player for exactly that slot is offered it.
 **State change:** `PENDING | PENDING_APPROVAL | CONFIRMED → CANCELLED`. **Referenced rules:** BR-02, 03, 09, 10.
 
-**Main success scenario:** 1. Player asks to cancel X. 2. System loads X and serialises. 3. System checks ownership, state, `now < start`. 4. System sets `CANCELLED`, records event and notification. 5. System returns `CANCELLED`.
+**Main success scenario:** 1. Player asks to cancel X. 2. System loads X and serialises. 3. System checks ownership, state, `now < start`, and **(v0.4)** for a `CONFIRMED` reservation cancelled by someone other than a manager of the court's venue (or an Admin) `now < start − 2 h` (BR-03 item 4). 4. System sets `CANCELLED`, records event and notification. 5. System returns `CANCELLED`.
 
 **Alternative / failure outcomes** (state unchanged): unknown `NOT_FOUND`; not owner/manager `FORBIDDEN`; no token `UNAUTHENTICATED`; any other state (`CANCELLED`, `EXPIRED`, **`REJECTED`**, `CHECKED_IN`, `COMPLETED`, `NO_SHOW`) `CONFLICT`; `now ≥ start` `CONFLICT`; **(v0.4)** a player's `CONFIRMED` reservation with `now ≥ start − 2 h` `CONFLICT` (reason `CANCEL_CUTOFF_PASSED`; state, payment and audit unchanged); races → REQ-07.
 
@@ -238,11 +238,11 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 - **REQ-10** — An undecided `PENDING_APPROVAL` request whose deadline passed shall become `EXPIRED` and stop blocking within one background cycle; until then it can be neither approved nor rejected. The player is notified.
 - **REQ-11** — For an approval-required Resource no reservation shall reach `CONFIRMED` except through this operation (BR-11): Confirm, waitlist acceptance and manager-on-behalf Confirm yield `PENDING_APPROVAL`; a `CONFIRMED` reservation on such a court cannot be rescheduled.
 
-**Preconditions:** X exists; `state = PENDING_APPROVAL`; `approval_deadline ≥ now`; court active; caller has the Venue Manager role.
+**Preconditions:** X exists; `state = PENDING_APPROVAL`; `approval_deadline ≥ now`; court active; caller is a manager of the court's venue or an Admin (v0.3, BR-10).
 **Success postcondition:** `state = CONFIRMED`; approval deadline cleared; still blocking; audit event `CONFIRMED` with the approving manager as actor; the owner notified "Reservation approved". BR-02 holds.
 **State change:** `PENDING_APPROVAL → CONFIRMED`. **Referenced rules:** BR-02, 09, 10, 11, 12.
 
-**Main success scenario:** 1. Manager opens the pending requests and asks to approve X. 2. System checks the Venue Manager role. 3. System loads X and serialises against other changes to X. 4. System checks state, deadline, court active. 5. System sets `CONFIRMED`, clears the deadline, records event and notification. 6. System returns `CONFIRMED`.
+**Main success scenario:** 1. Manager opens the pending requests and asks to approve X. 2. System checks the caller manages the court's venue or is an Admin (v0.3). 3. System loads X and serialises against other changes to X. 4. System checks state, deadline, court active. 5. System sets `CONFIRMED`, clears the deadline, records event and notification. 6. System returns `CONFIRMED`.
 
 **Alternative / failure outcomes** (state unchanged): no token `UNAUTHENTICATED`; caller not a Venue Manager of the court's venue — including the reservation's owner, and a manager of another venue (v0.3) — `FORBIDDEN`; unknown `NOT_FOUND`; not `PENDING_APPROVAL` (already decided, cancelled, a mere `PENDING` hold, …) `CONFLICT`; approval deadline passed `CONFLICT` (the reservation stays `PENDING_APPROVAL` until the system expires it, then `EXPIRED`); court deactivated `CONFLICT`. **Approve races Cancel/Reject/expiry:** one order wins, the other is `CONFLICT` (Approve‖Reject: exactly one succeeds; Approve‖Cancel: final state `CANCELLED`, as for Confirm‖Cancel).
 
@@ -262,7 +262,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 | VE-05.9 *(v0.3)* | a manager of another venue approves | `FORBIDDEN`; still `PENDING_APPROVAL` |
 | VE-05.10 *(v0.3)* | a manager of another venue approves **their own** request at this venue | `FORBIDDEN` — owning the request doesn't make them an approver here |
 
-**Rationale:** The approver's explicit decision is the whole point of the change; requiring the Venue Manager role and a deadline keeps a request from blocking a slot indefinitely.
+**Rationale:** The approver's explicit decision is the whole point of the change; requiring a venue manager's decision and a deadline keeps a request from blocking a slot indefinitely.
 **Assumption / TBD:** A-05 (24 h), A-06 (no separation of duties).
 
 ### OP-06 — Reject Reservation — *New*
@@ -273,11 +273,11 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 **Observable requirement**
 - **REQ-09** — The system shall let a Venue Manager **of the court's venue (v0.3)** reject a reservation only if it is `PENDING_APPROVAL` and its approval deadline has not passed; the reservation then becomes `REJECTED` (terminal), no longer blocks its court, and its owner is notified. Any other caller is `FORBIDDEN`.
 
-**Preconditions:** X exists; `state = PENDING_APPROVAL`; `approval_deadline ≥ now`; caller has the Venue Manager role.
+**Preconditions:** X exists; `state = PENDING_APPROVAL`; `approval_deadline ≥ now`; caller is a manager of the court's venue or an Admin (v0.3, BR-10).
 **Success postcondition:** `state = REJECTED`; the interval is available again (OP-02); audit event `REJECTED` (manager as actor); owner notified "Request rejected"; a waitlisted player for exactly that slot is offered it (§9).
 **State change:** `PENDING_APPROVAL → REJECTED`. **Referenced rules:** BR-02, 09, 10, 12.
 
-**Main success scenario:** 1. Manager asks to reject X. 2. System checks the Venue Manager role. 3. System loads X and serialises. 4. System checks state and deadline. 5. System sets `REJECTED`, records event and notification, offers the slot to the waitlist. 6. System returns `REJECTED`.
+**Main success scenario:** 1. Manager asks to reject X. 2. System checks the caller manages the court's venue or is an Admin (v0.3). 3. System loads X and serialises. 4. System checks state and deadline. 5. System sets `REJECTED`, records event and notification, offers the slot to the waitlist. 6. System returns `REJECTED`.
 
 **Alternative / failure outcomes** (state unchanged): no token `UNAUTHENTICATED`; not a Venue Manager `FORBIDDEN`; unknown `NOT_FOUND`; not `PENDING_APPROVAL` `CONFLICT`; deadline passed `CONFLICT`; races as OP-05.
 
@@ -343,7 +343,7 @@ flowchart LR
     classDef new stroke:#c60,stroke-width:2px;
 ```
 
-Orange use cases are new in v0.2. **No new actor** — the Venue Manager is the approver — and **no external actor**: notifications remain in-app. Hold and approval expiry are system-triggered behaviour and appear in the activity diagrams, not as an actor goal.
+Orange use cases are new in v0.2. **No new actor** — the Venue Manager is the approver — and **no external actor**: notifications remain in-app. (Outside this baseline the in-app notifications are also sent as browser Web Push through an outbox, ADR-005; the push service is not an actor of these use cases.) Hold and approval expiry are system-triggered behaviour and appear in the activity diagrams, not as an actor goal.
 
 ### 5.2 State diagram — *Changed*
 
@@ -433,11 +433,11 @@ flowchart TD
     Q -- no --> E["Set CONFIRMED, clear hold, record event, notify owner"]
     E --> F([Return CONFIRMED])
     Q -- yes --> G["Set PENDING_APPROVAL, clear hold, set approval deadline BR-12"]
-    G --> H["Record SUBMITTED event, notify owner and every Venue Manager"]
+    G --> H["Record SUBMITTED event, notify owner, the managers of the court's venue and every Admin (v0.3)"]
     H --> I([Return PENDING_APPROVAL])
 ```
 
-**OP-04 Cancel Reservation** — *Changed: PENDING_APPROVAL added*
+**OP-04 Cancel Reservation** — *Changed: PENDING_APPROVAL added; cancellation cutoff (v0.4)*
 ```mermaid
 flowchart TD
     S([Owner or manager cancels X]) --> A{Authenticated, owner or manager?}
@@ -449,7 +449,11 @@ flowchart TD
     C -- no --> R3[/Reject: CONFLICT/]
     C -- yes --> D{"now before start? BR-03"}
     D -- no --> R3
-    D -- yes --> E["Set CANCELLED, record event, notify owner, offer slot to waitlist"]
+    D -- yes --> K{"(v0.4) CONFIRMED and caller is not a manager of the court's venue or an Admin?"}
+    K -- yes --> K2{"now before start - 2 h? BR-03 item 4"}
+    K2 -- no --> R5[/Reject: CONFLICT, CANCEL_CUTOFF_PASSED/]
+    K2 -- yes --> E
+    K -- no --> E["Set CANCELLED, record event, notify owner, offer slot to waitlist"]
     E --> F([Return CANCELLED, slot is free again])
 ```
 
@@ -458,7 +462,7 @@ flowchart TD
 flowchart TD
     S([Manager approves X]) --> A{Authenticated?}
     A -- no --> R1[/Reject: UNAUTHENTICATED/]
-    A -- yes --> M{Venue Manager role?}
+    A -- yes --> M{"Manager of the court's venue, or Admin? (v0.3, BR-10)"}
     M -- no --> R2[/Reject: FORBIDDEN/]
     M -- yes --> L["Load X and lock it against concurrent changes"]
     L --> B{"X exists?"}
@@ -478,7 +482,7 @@ flowchart TD
 flowchart TD
     S([Manager rejects X]) --> A{Authenticated?}
     A -- no --> R1[/Reject: UNAUTHENTICATED/]
-    A -- yes --> M{Venue Manager role?}
+    A -- yes --> M{"Manager of the court's venue, or Admin? (v0.3, BR-10)"}
     M -- no --> R2[/Reject: FORBIDDEN/]
     M -- yes --> L["Load X and lock it against concurrent changes"]
     L --> B{"X exists?"}
@@ -546,7 +550,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | D-15 | BR-11 is enforced in the lifecycle itself, and waitlist acceptance / reschedule are closed | Enforce in the confirm endpoint only | A guard in one endpoint is bypassed by the next path (found: waitlist, reschedule) |
 | D-16 | A `PENDING_APPROVAL` request can be cancelled (withdrawn) before start | Only the manager can end it | The player must be able to retract a request |
 | D-17 | An undecided request ends as `EXPIRED`; `REJECTED` is a separate terminal state | New `APPROVAL_EXPIRED`; fold `REJECTED` into `CANCELLED` | Same effect and meaning as a hold timeout; a manager's decision is not a withdrawal |
-| D-18 | Notifications are in-app: managers on submission; the player on approve/reject/expiry | E-mail | U-01 |
+| D-18 | Notifications are in-app: managers on submission; the player on approve/reject/expiry (the same notifications also go out as browser Web Push, outside this baseline, ADR-005) | E-mail | U-01 |
 | D-19 | Switching the flag is grandfathered (BR-11) | Re-approve everything | Existing confirmed bookings were valid when made |
 | D-20 | Approve does not re-check overlap | Re-check | It cannot fail: the request already blocks (D-13) |
 | D-22 *(v0.4)* | The cancellation cutoff binds the player on a `CONFIRMED` booking only; a manager of the venue may cancel until start; no grandfathering of bookings made before the change | Forfeit the payment instead of refusing (option B); a cutoff per venue (option D, deferred); cutoff on `PENDING_APPROVAL` too | B moves risk into refunds without stopping the late cancel; a hold or request is not a commitment yet; bookings are at most 14 days ahead (BR-05), so the effect on old bookings ends after 14 days (`intent-and-change.md` § "C08 / CR-01") |
@@ -568,7 +572,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | U-04 | Should moving a `CONFIRMED` booking on an approval court trigger re-approval instead of being refused? | Open; refusing is the safe minimum (D-15). |
 
 ## 9. Outside this baseline
-As in v0.1: check-in/completion/no-show; facility blocks (they also cancel `PENDING_APPROVAL` requests they overlap); waitlist (offered after a Cancel, Reject or either expiry; **on an approval-required court an accepted offer becomes `PENDING_APPROVAL`, REQ-11**); rescheduling (**refused for a `CONFIRMED` reservation on an approval-required court, REQ-11**); recurring series (each occurrence is confirmed individually, so each is approved individually); guests, join requests, cost split; reviews, favourites, achievements; calendar export; admin reports; the day-view availability read model (G-01); the UI and i18n. The UI change for C02 (badges, the manager's approval queue, the court flag) is implemented but not specified here. **v0.3:** court pricing (rates by weekday and time, the price quoted when booking — ADR-009) is outside the baseline like the cost split it feeds. So are payments (ADR-010): paying never changes a reservation's state, and a released reservation's online payment is refunded.
+As in v0.1: check-in/completion/no-show; facility blocks (they also cancel `PENDING_APPROVAL` requests they overlap); waitlist (offered after a Cancel, Reject or either expiry; **on an approval-required court an accepted offer becomes `PENDING_APPROVAL`, REQ-11**); rescheduling (**refused for a `CONFIRMED` reservation on an approval-required court, REQ-11**); recurring series (each occurrence is confirmed individually, so each is approved individually); guests, join requests, cost split; reviews, favourites, achievements; calendar export; admin reports; the day-view availability read model (G-01, closed: it now shows facility blocks); the community layer (chat, teams, follows and player profiles, the activity feed, skill ratings, challenges and the leaderboard) and Web Push subscriptions; the UI and i18n. The UI change for C02 (badges, the manager's approval queue, the court flag) is implemented but not specified here. **v0.3:** court pricing (rates by weekday and time, the price quoted when booking — ADR-009) is outside the baseline like the cost split it feeds. So are payments (ADR-010): paying never changes a reservation's state, and a released reservation's online payment is refunded.
 
 ## 10. Verification traceability
 Every `VE-*` is executable: VE-01…VE-04 in `backend/tests/test_spec_baseline.py` (v0.1, still green under v0.2), VE-01.10, VE-02.7, VE-03.8/03.9, VE-04.8 and VE-05…VE-08 in `backend/tests/test_approval_api.py`, including the v0.3 examples VE-03.8c, VE-05.9, VE-05.10 and VE-06.6; the v0.3 opening-hours examples VE-01.11, VE-01.12 and VE-02.8 are in `backend/tests/test_opening_hours_api.py`; the v0.4 examples VE-04.9…VE-04.12 are in `backend/tests/test_cancel_cutoff_api.py`. Tests carry the VE id as the start of their name. Two further tests in `test_approval_api.py` are guards rather than examples: the exclusion constraint must block exactly the states in `ACTIVE_RESERVATION_STATUSES` (mechanising known pitfall #4 / driver AD-2), and a `PENDING_APPROVAL` reservation must be `TENTATIVE` in the calendar export. The live run of the operations is recorded in `evidence-and-evolution.md`.

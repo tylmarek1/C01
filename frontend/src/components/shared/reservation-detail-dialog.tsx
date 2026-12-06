@@ -22,6 +22,7 @@ import { usePaymentMethodLabels } from "@/lib/payment-status"
 import { cn } from "@/lib/utils"
 import type { Reservation, ReservationEventType, ReservationGuest } from "@/types"
 
+/** Translation key of each reservation history event type. */
 const EVENT_KEYS: Record<ReservationEventType, TranslationKey> = {
   CREATED: "event.CREATED",
   SUBMITTED: "event.SUBMITTED",
@@ -35,6 +36,7 @@ const EVENT_KEYS: Record<ReservationEventType, TranslationKey> = {
   TIME_CHANGED: "event.TIME_CHANGED",
 } as const
 
+/** Timeline dot colour per event type; types not listed use the info colour. */
 const EVENT_TONE: Partial<Record<ReservationEventType, string>> = {
   CONFIRMED: "bg-success",
   CHECKED_IN: "bg-brand",
@@ -45,6 +47,7 @@ const EVENT_TONE: Partial<Record<ReservationEventType, string>> = {
   NO_SHOW: "bg-danger",
 }
 
+/** Titled block inside the reservation sheet, with an optional item count after the title. */
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2.5">
@@ -57,7 +60,8 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   )
 }
 
-/** Shared timeline used by the reservation sheet and the admin history dialog. */
+/** Shared timeline used by the reservation sheet and the admin history dialog: every status event of a reservation
+ * (`api.getReservationHistory`) with time, actor (or "system") and note. `enabled={false}` defers the fetch. */
 function ReservationTimeline({ reservationId, enabled = true }: { reservationId: string; enabled?: boolean }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -91,13 +95,19 @@ function ReservationTimeline({ reservationId, enabled = true }: { reservationId:
   )
 }
 
+/** Props of `ReservationDetailDialog`; the sheet is open while `reservation` is non-null. */
 interface ReservationDetailDialogProps {
   reservation: Reservation | null
   onClose: () => void
 }
 
 /** Side sheet with everything about one reservation: when/where, who's
- * playing, join requests, cost, and the full status timeline. */
+ * playing, join requests, cost, and the full status timeline.
+ *
+ * Guests can be removed (after a `ConfirmDialog`) while the reservation is PENDING, CONFIRMED or CHECKED_IN;
+ * pending join requests are listed only for an open-to-join game and can be accepted or declined; "open chat"
+ * creates/opens the reservation's conversation and navigates to it. Payments are fetched only when a price was
+ * quoted, and the section stays hidden when the backend refuses them (not the booker or venue staff). */
 function ReservationDetailDialog({ reservation, onClose }: ReservationDetailDialogProps) {
   const { token } = useAuth()
   const { t } = useTranslation()

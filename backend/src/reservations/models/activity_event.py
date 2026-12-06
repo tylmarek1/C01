@@ -1,3 +1,5 @@
+"""`ActivityEvent` — the append-only source of the social activity feed."""
+
 import uuid
 from datetime import datetime
 

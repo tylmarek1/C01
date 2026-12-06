@@ -1,3 +1,5 @@
+"""Request/response schemas for Web Push subscriptions (ADR-005)."""
+
 from pydantic import BaseModel, Field
 
 
@@ -12,4 +14,7 @@ class PushSubscriptionCreate(BaseModel):
 
 
 class VapidPublicKeyOut(BaseModel):
+    """The server's VAPID public key, which the browser needs to create a push
+    subscription."""
+
     public_key: str

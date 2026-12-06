@@ -1,3 +1,5 @@
+"""`ReservationSeries` — a weekly-recurring booking request."""
+
 import uuid
 from datetime import datetime
 
@@ -22,7 +24,9 @@ class ReservationSeries(Base):
     first_start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     first_end_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     weeks: Mapped[int] = mapped_column(Integer)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
     court: Mapped[Court] = relationship()
     user: Mapped[User] = relationship()

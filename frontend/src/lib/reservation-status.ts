@@ -1,3 +1,5 @@
+/** Presentation helpers for reservation statuses (BR-09 lifecycle): badge
+ * tones, active/ended grouping, day grouping and localized labels. */
 import type { BadgeProps } from "@/components/ui/badge"
 import { useTranslation } from "@/lib/i18n"
 import type { Reservation, ReservationStatus } from "@/types"
@@ -19,8 +21,10 @@ export const STATUS_VARIANT: Record<ReservationStatus, BadgeProps["variant"]> = 
  * ACTIVE_RESERVATION_STATUSES — display grouping only, the backend's
  * exclusion constraint is what actually enforces it). */
 export const ACTIVE_STATUSES: ReservationStatus[] = ["PENDING", "PENDING_APPROVAL", "CONFIRMED", "CHECKED_IN"]
+/** Terminal statuses — the reservation no longer holds its court. */
 export const ENDED_STATUSES: ReservationStatus[] = ["COMPLETED", "CANCELLED", "EXPIRED", "REJECTED", "NO_SHOW"]
 
+/** Whether the reservation is in a blocking status (BR-02), see {@link ACTIVE_STATUSES}. */
 export function isActive(reservation: Pick<Reservation, "status">): boolean {
   return ACTIVE_STATUSES.includes(reservation.status)
 }

@@ -38,6 +38,10 @@ TICK_SECONDS = 30
 
 
 def _expire_stale_holds(db) -> None:
+    """BR-06 / REQ-05: move every PENDING reservation whose hold deadline has
+    passed to EXPIRED via `lifecycle.transition` (rows locked FOR UPDATE SKIP
+    LOCKED), notify the owner, and offer the freed slot to the waitlist.
+    """
     now = datetime.now(timezone.utc)
     stmt = (
         select(Reservation)
@@ -69,6 +73,10 @@ def _expire_stale_holds(db) -> None:
 
 
 def _expire_stale_approvals(db) -> None:
+    """BR-12 / REQ-10: move every PENDING_APPROVAL request whose approval
+    deadline has passed to EXPIRED (FOR UPDATE SKIP LOCKED), notify the owner,
+    and offer the freed slot to the waitlist.
+    """
     now = datetime.now(timezone.utc)
     stmt = (
         select(Reservation)
@@ -99,6 +107,10 @@ def _expire_stale_approvals(db) -> None:
 
 
 def _send_reminders(db) -> None:
+    """Send the one-time "Upcoming reservation" notification for CONFIRMED or
+    CHECKED_IN reservations starting within REMINDER_LEAD from now, stamping
+    `reminder_sent_at` so it never repeats.
+    """
     now = datetime.now(timezone.utc)
     window_end = now + rules.REMINDER_LEAD
     stmt = (
@@ -161,6 +173,8 @@ def _auto_complete(db) -> None:
 
 
 def _expire_waitlist_offers(db) -> None:
+    """Expire OFFERED waitlist entries whose offer window has passed and pass each
+    slot on to the next WAITING entry (`waitlist_service.offer_next`)."""
     now = datetime.now(timezone.utc)
     stmt = (
         select(WaitlistEntry)
@@ -188,6 +202,10 @@ _SUB_TASKS = (
 
 
 def tick(session_factory: sessionmaker) -> None:
+    """Run every housekeeping sub-task once, each in its own session and
+    transaction (committed on success). An exception in one sub-task is logged
+    and rolled back without affecting the others.
+    """
     for sub_task in _SUB_TASKS:
         try:
             with session_factory() as db:
@@ -198,6 +216,8 @@ def tick(session_factory: sessionmaker) -> None:
 
 
 async def run_forever(session_factory: sessionmaker) -> None:
+    """The main worker loop: run `tick` in a thread every TICK_SECONDS until the
+    task is cancelled (at app shutdown). A failing tick is logged, never fatal."""
     while True:
         try:
             await asyncio.to_thread(tick, session_factory)
@@ -207,6 +227,9 @@ async def run_forever(session_factory: sessionmaker) -> None:
 
 
 async def run_push_dispatcher(session_factory: sessionmaker) -> None:
+    """The Web Push outbox loop (ADR-005): run `push_delivery.dispatch_once` in a
+    thread every DISPATCH_SECONDS until cancelled; failures are logged, never
+    fatal."""
     while True:
         try:
             await asyncio.to_thread(push_delivery.dispatch_once, session_factory)

@@ -1,15 +1,17 @@
+/** User-facing groups of notification types for the mute settings. */
 import { useTranslation } from "@/lib/i18n"
 import type { NotificationType } from "@/types"
 
+/** One settings row: a stable `key` (also the i18n key segment) and the types it mutes together. */
 interface NotificationCategory {
   key: string
   types: NotificationType[]
 }
 
-// The backend mutes/unmutes individual NotificationType values, but toggling
-// 25 of them one by one isn't a settings UI anyone wants — these are the
-// user-facing groups shown instead. Every NotificationType must appear in
-// exactly one group.
+/** The backend mutes/unmutes individual NotificationType values, but toggling
+ * 25 of them one by one isn't a settings UI anyone wants — these are the
+ * user-facing groups shown instead. Every NotificationType must appear in
+ * exactly one group. */
 export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   {
     key: "reservations",
@@ -42,6 +44,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   { key: "payments", types: ["PAYMENT_RECEIVED", "PAYMENT_REFUNDED", "REFUND_FAILED"] },
 ]
 
+/** Localized title + description per category key — read live from the current language. */
 export function useNotificationCategoryLabels(): Record<string, { title: string; description: string }> {
   const { t } = useTranslation()
   return {

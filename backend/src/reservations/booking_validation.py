@@ -28,6 +28,8 @@ AVAILABILITY_FACILITY_BLOCK = "FACILITY_BLOCK"
 def _overlapping_facility_block(
     db: Session, court_id: uuid.UUID, start_time: datetime, end_time: datetime
 ) -> FacilityBlock | None:
+    """Return one FacilityBlock on `court_id` overlapping `[start_time, end_time)`
+    (half-open, BR-01), or None."""
     stmt = (
         select(FacilityBlock)
         .where(FacilityBlock.court_id == court_id)
@@ -61,6 +63,11 @@ def check_within_opening_hours(
 def check_facility_available(
     db: Session, court_id: uuid.UUID, start_time: datetime, end_time: datetime
 ) -> None:
+    """BR-08: reject a slot that overlaps a facility block on the court.
+
+    Raises:
+        HTTPException: 409 "Court unavailable: <block reason>".
+    """
     block = _overlapping_facility_block(db, court_id, start_time, end_time)
     if block is not None:
         raise HTTPException(
@@ -90,6 +97,13 @@ def find_availability_conflict(
 def check_within_booking_window(
     start_time: datetime, now: datetime | None = None
 ) -> None:
+    """BR-05: the start must be at least MIN_LEAD_MINUTES and at most
+    MAX_ADVANCE_DAYS from `now` (default: current UTC instant). Both bounds are
+    inclusive.
+
+    Raises:
+        HTTPException: 409 when the start is too soon or too far ahead.
+    """
     now = now or datetime.now(timezone.utc)
     if start_time < now + timedelta(minutes=rules.MIN_LEAD_MINUTES):
         raise HTTPException(
@@ -104,6 +118,12 @@ def check_within_booking_window(
 
 
 def check_active_reservation_limit(db: Session, user: User) -> None:
+    """BR-07 active limit: reject when `user` already owns as many reservations
+    in a blocking status (ACTIVE_RESERVATION_STATUSES) as their role allows.
+
+    Raises:
+        HTTPException: 409 when the limit is reached.
+    """
     limit = rules.max_active_reservations(user.role)
     stmt = (
         select(func.count())
@@ -120,6 +140,12 @@ def check_active_reservation_limit(db: Session, user: User) -> None:
 
 
 def check_no_show_penalty(db: Session, user: User) -> None:
+    """BR-07 no-show pause: reject when `user` has NO_SHOW_LIMIT or more NO_SHOW
+    reservations that started within the last NO_SHOW_WINDOW_DAYS.
+
+    Raises:
+        HTTPException: 409 with a message explaining the pause.
+    """
     since = datetime.now(timezone.utc) - timedelta(days=rules.NO_SHOW_WINDOW_DAYS)
     stmt = (
         select(func.count())

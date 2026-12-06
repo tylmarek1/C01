@@ -12,7 +12,9 @@ from reservations.models import NotificationType, WaitlistEntry, WaitlistStatus
 from reservations.notifications import notify
 
 
-def offer_next(db: Session, court_id: uuid.UUID, start_time: datetime, end_time: datetime) -> WaitlistEntry | None:
+def offer_next(
+    db: Session, court_id: uuid.UUID, start_time: datetime, end_time: datetime
+) -> WaitlistEntry | None:
     """Called right after a slot frees up (cancel/expire). Offers it to the
     earliest still-WAITING entry for that exact slot, if any."""
     stmt = (

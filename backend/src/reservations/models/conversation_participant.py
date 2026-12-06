@@ -1,3 +1,5 @@
+"""`ConversationParticipant` — chat membership and read position."""
+
 import uuid
 from datetime import datetime
 

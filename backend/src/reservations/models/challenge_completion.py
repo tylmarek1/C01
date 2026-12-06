@@ -1,3 +1,5 @@
+"""`ChallengeCompletion` — which user completed which `Challenge`, and when."""
+
 import uuid
 from datetime import datetime
 

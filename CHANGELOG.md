@@ -9,6 +9,30 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+### Documentation
+
+- **Reader's wiki** `docs/wiki/` (Czech): grading criteria, exercises and ID
+  families mapped to the artifacts that hold them, links only (PR #113).
+  Mirrored to the GitHub Wiki by `docs/wiki/to-github-wiki.py`, with
+  `docs/wiki/` as the single source (PR #114).
+- **Every backend module, class, function and method and every frontend
+  module, component, hook and function now has a docstring / JSDoc.** The
+  code reference pages `docs/wiki/07-api.md`, `08-backend.md` and
+  `09-frontend.md` are generated from them by
+  `docs/wiki/gen-code-reference.py`; a new CI job `docs` runs it with
+  `--check` and fails on an undocumented symbol.
+- **Documentation corrected against the code:** the lifecycle summary in
+  `README.md` (`NO_SHOW` comes from a `CONFIRMED` booking never checked in);
+  the OP-02 endpoint and the long-closed gap G-01 in `SUBMISSION.md` and the
+  glossary (closure recorded in `docs/evidence-and-evolution.md`); the
+  admin-only endpoints in `backend/README.md`; the v0.4 cancellation cutoff
+  in OP-04's main scenario and activity diagram and the venue scope (v0.3)
+  in the OP-03/05/06 diagrams of `docs/specification.md`, whose §9 now
+  names the community layer and Web Push; model, worker and `lib/` entries
+  in `docs/codebase-map.md`; amendments under ADR-004 (the image-message
+  route) and ADR-009 (the "open now" strip uses real hours); CI described
+  with its `docs` job.
+
 ## [4.2.3] - 2026-12-05
 
 Backend 0.5.2 -> 0.5.3, frontend 4.2.0 -> 4.2.1; schema head stays `0007`.

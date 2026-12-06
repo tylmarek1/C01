@@ -25,16 +25,25 @@ def managed_venue_ids(db: Session, user: User) -> set[uuid.UUID] | None:
 
 
 def manages_venue(db: Session, user: User, venue_id: uuid.UUID) -> bool:
+    """True iff `user` may manage `venue_id`: an admin always, a venue manager
+    only for an assigned venue."""
     venues = managed_venue_ids(db, user)
     return venues is None or venue_id in venues
 
 
 def require_venue_manager(db: Session, user: User, venue_id: uuid.UUID) -> None:
+    """Raise 403 unless `user` manages `venue_id` (ADR-008, BR-10 venue scope).
+
+    Raises:
+        HTTPException: 403 "You don't manage this venue".
+    """
     if not manages_venue(db, user, venue_id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You don't manage this venue")
 
 
 def require_court_manager(db: Session, user: User, court: Court) -> None:
+    """Raise 403 unless `user` manages the venue `court` belongs to (see
+    `require_venue_manager`)."""
     require_venue_manager(db, user, court.venue_id)
 
 

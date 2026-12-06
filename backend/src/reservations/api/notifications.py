@@ -1,3 +1,11 @@
+"""HTTP API for in-app notifications: `/notifications/...`.
+
+Notifications are created by `notifications.notify` inside the business
+transactions (ADR-005); this router lets a user read them, mark them read,
+and mute notification types. Every endpoint acts only on the caller's own
+notifications.
+"""
+
 import uuid
 from datetime import datetime, timezone
 
@@ -20,6 +28,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 def get_notification_preferences(
     current_user: User = Depends(get_current_user),
 ) -> NotificationPreferencesOut:
+    """The notification types the caller has muted (muted types are neither stored nor pushed)."""
     return NotificationPreferencesOut(muted_types=current_user.muted_notification_types)
 
 
@@ -29,6 +38,7 @@ def update_notification_preferences(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> NotificationPreferencesOut:
+    """Replace the caller's set of muted notification types (duplicates removed, stored sorted); returns the stored set."""
     # Dedupe (a repeated type in the payload is harmless but pointless to store).
     current_user.muted_notification_types = sorted(
         {t.value for t in payload.muted_types}
@@ -41,6 +51,7 @@ def update_notification_preferences(
 def list_notifications(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[Notification]:
+    """The caller's 100 most recent notifications, newest first, read and unread."""
     stmt = (
         select(Notification)
         .where(Notification.user_id == current_user.id)
@@ -54,6 +65,7 @@ def list_notifications(
 def unread_count(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict[str, int]:
+    """How many of the caller's notifications are unread, as `{"count": n}` — polled by the frontend's notification badge."""
     stmt = (
         select(func.count())
         .select_from(Notification)
@@ -69,6 +81,10 @@ def mark_read(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Notification:
+    """Mark one of the caller's notifications as read and return it. Idempotent:
+    an already-read notification keeps its original `read_at`. 404 if it
+    doesn't exist or belongs to someone else.
+    """
     notification = db.get(Notification, notification_id)
     if notification is None or notification.user_id != current_user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Notification not found")
@@ -83,6 +99,7 @@ def mark_read(
 def mark_all_read(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict[str, int]:
+    """Mark every unread notification of the caller as read; returns `{"updated": n}` with how many changed."""
     stmt = (
         select(Notification)
         .where(Notification.user_id == current_user.id)

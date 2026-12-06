@@ -22,6 +22,12 @@ import { useFormatters } from "@/lib/format"
 import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import type { FollowerEntry } from "@/types"
 
+/**
+ * Dialog listing a player's followers or followings, each linking to that player's
+ * profile. The list is fetched with the given `queryKey`/`queryFn` only once the dialog is
+ * opened; an error is shown as "this list is private" (the backend refuses to list the
+ * follows of a private profile). `trigger` renders the element that opens it.
+ */
 function FollowListDialog({
   title,
   queryKey,
@@ -72,6 +78,17 @@ function FollowListDialog({
   )
 }
 
+/**
+ * Another player's (or one's own) profile at `/app/players/:id` (`ProtectedRoute`, any
+ * signed-in role). Loads `GET /users/{id}/profile`; `stats` is absent when the profile is
+ * private, in which case only the header is shown with a "private profile" state.
+ * Otherwise it shows win rate over recent decided matches, skill ratings per sport,
+ * achievements and recent matches. Followers / following counts open
+ * `FollowListDialog` (`GET /users/{id}/followers` / `/following`). For someone else it
+ * offers follow / unfollow (`POST`/`DELETE /users/{id}/follow`) and "Message", which opens
+ * the DM (`POST /chat/dm/{id}`) and navigates to the chat; on one's own profile it links to
+ * the public-profile settings instead.
+ */
 function PlayerProfilePage() {
   const { id } = useParams<{ id: string }>()
   const { token } = useAuth()
@@ -87,6 +104,7 @@ function PlayerProfilePage() {
     enabled: Boolean(token && id),
   })
 
+  /** Refetches this profile (follow state and follower count change after follow/unfollow). */
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["player-profile", id] })
   const followMutation = useMutation({
     mutationFn: () => api.followPlayer(token!, id!),

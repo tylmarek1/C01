@@ -26,8 +26,13 @@ interface RuleDraft {
   price: string
 }
 
+/** Monotonic React key source for draft rows (ids are client-only; the backend has none per group). */
 let nextKey = 0
 
+/**
+ * Folds the backend's one-rule-per-weekday list back into editable rows: rules with the same
+ * time window and price become one row covering all their weekdays.
+ */
 function groupRules(rules: PriceRule[]): RuleDraft[] {
   const groups = new Map<string, RuleDraft>()
   for (const rule of rules) {
@@ -39,6 +44,15 @@ function groupRules(rules: PriceRule[]): RuleDraft[] {
   return [...groups.values()]
 }
 
+/**
+ * Dialog editing a court's time-of-day rates (ADR-009): rows of weekdays + time window + hourly
+ * price, loaded from `GET /courts/{id}/price-rules` when opened. Saving expands every row into
+ * one rule per weekday and replaces the court's whole rule set with
+ * `PUT /courts/{id}/price-rules`; a slot no rule covers is priced at the court's base rate.
+ * Saving is disabled while a row has no weekday, no or a negative price, or start ≥ end —
+ * overlap and other checks are the backend's (manager of the court's venue or admin only).
+ * Closing the dialog discards the unsaved draft.
+ */
 function PriceRulesDialog({ court, open, onOpenChange }: { court: Court; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -52,6 +66,7 @@ function PriceRulesDialog({ court, open, onOpenChange }: { court: Court; open: b
     (row) => row.weekdays.length === 0 || row.price.trim() === "" || Number(row.price) < 0 || toMinute(row.starts_at) >= toMinute(row.ends_at),
   )
 
+  /** Patches one draft row (switching from the loaded rules to a local draft on first edit). */
   function update(key: number, patch: Partial<RuleDraft>) {
     setDraft(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)))
   }

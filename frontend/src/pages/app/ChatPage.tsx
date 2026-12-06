@@ -24,19 +24,30 @@ import { useConversations } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import type { Conversation, Message } from "@/types"
 
+/** The fixed reaction palette offered in a message's emoji picker. */
 const REACTION_EMOJI = ["👍", "❤️", "😂", "😮", "😢", "🎉"]
+/** Consecutive messages from one sender less than 5 minutes apart (same day) are visually grouped. */
 const GROUP_WINDOW_MS = 5 * 60_000
 
-// A message can reach the cache twice — the sender's own POST response and
-// (for anyone else already subscribed, e.g. React StrictMode's dev-only
-// double-effect-invocation briefly holding two listeners) a live WS frame —
-// so appends are keyed by id rather than assumed unique.
+/**
+ * Appends `message` to a cached thread unless a message with the same id is already there.
+ *
+ * A message can reach the cache twice — the sender's own POST response and
+ * (for anyone else already subscribed, e.g. React StrictMode's dev-only
+ * double-effect-invocation briefly holding two listeners) a live WS frame —
+ * so appends are keyed by id rather than assumed unique.
+ */
 function appendUnique(existing: Message[] | undefined, message: Message): Message[] {
   if (!existing) return [message]
   if (existing.some((m) => m.id === message.id)) return existing
   return [...existing, message]
 }
 
+/**
+ * Returns a `(conversation, selfId) => title` function bound to the current language: the
+ * other participants' names (up to three), "first two + N more" for bigger groups, or a
+ * "just you" label when nobody else is in the conversation.
+ */
 function useConversationTitle() {
   const { t } = useTranslation()
   return (conversation: Conversation, selfId: string): string => {
@@ -47,6 +58,10 @@ function useConversationTitle() {
   }
 }
 
+/**
+ * Avatar for a conversation: the other person's avatar in a one-to-one DM, otherwise a
+ * team (`TEAM`) or calendar (reservation chat) icon.
+ */
 function ConversationAvatar({ conversation, selfId, size = "md" }: { conversation: Conversation; selfId: string; size?: "sm" | "md" }) {
   const others = conversation.participants.filter((p) => p.id !== selfId)
   if (conversation.kind === "DM" && others.length === 1) {
@@ -60,6 +75,12 @@ function ConversationAvatar({ conversation, selfId, size = "md" }: { conversatio
   )
 }
 
+/**
+ * One chat message: own messages right-aligned, others' left with the sender's name/avatar
+ * in group chats. `showMeta` / `showAvatar` mark the start / end of a grouped run.
+ * Non-deleted messages get an emoji reaction picker and, for own messages only, a delete
+ * button; a deleted message renders as a placeholder (`deleted_at` set, body cleared).
+ */
 function MessageBubble({
   message,
   isMine,
@@ -172,6 +193,13 @@ function MessageBubble({
   )
 }
 
+/**
+ * Message composer for one conversation: auto-growing textarea (Enter sends, Shift+Enter
+ * breaks the line) and an image attach button. Sends via
+ * `POST /conversations/{id}/messages` or, for an image (compressed client-side to max
+ * 1200 px first), `POST /conversations/{id}/messages/image` with the draft as caption; the
+ * returned message is appended to the cached thread and the conversation list refreshed.
+ */
 function Composer({ conversationId, disabled }: { conversationId: string; disabled?: boolean }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -187,6 +215,9 @@ function Composer({ conversationId, disabled }: { conversationId: string; disabl
     el.style.height = `${Math.min(160, el.scrollHeight)}px`
   }, [draft])
 
+  /**
+   * Clears the draft, appends the server-returned message to the cached thread and refreshes the conversation list.
+   */
   const onSent = (message: Message) => {
     setDraft("")
     queryClient.setQueryData<Message[]>(["chat-messages", conversationId], (old) => appendUnique(old, message))
@@ -207,6 +238,7 @@ function Composer({ conversationId, disabled }: { conversationId: string; disabl
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("chat.error.sendImageFailed")),
   })
 
+  /** Sends the trimmed draft unless it is empty or a send is already in flight. */
   function submit(event?: FormEvent) {
     event?.preventDefault()
     const body = draft.trim()
@@ -214,6 +246,7 @@ function Composer({ conversationId, disabled }: { conversationId: string; disabl
     sendMutation.mutate(body)
   }
 
+  /** Sends the picked image and resets the file input so the same file can be picked again. */
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ""
@@ -253,6 +286,20 @@ function Composer({ conversationId, disabled }: { conversationId: string; disabl
   )
 }
 
+/**
+ * Messaging at `/app/chat` (`ProtectedRoute`, any signed-in role). Left: the user's
+ * conversations (DMs, team chats, reservation chats) via `useConversations()`
+ * (`GET /conversations`, polled every 30 s and refreshed on chat socket events), newest
+ * first, filterable by title. Right: the thread selected by `?conversation=`, loaded with
+ * `GET /conversations/{id}/messages` — which also marks it read server-side, so the list is
+ * refreshed for its unread badge.
+ *
+ * Live updates arrive over the chat WebSocket (`onChatEvent`, ADR-004): new messages are
+ * appended (de-duplicated by id), deletions are applied in place, and a reaction frame
+ * triggers a refetch. Actions: delete own message (`DELETE .../messages/{id}`, after a
+ * confirm dialog), toggle a reaction (`POST .../messages/{id}/reactions`), and start a DM
+ * with any player via `POST /chat/dm/{user_id}`.
+ */
 function ChatPage() {
   const { token, user } = useAuth()
   const queryClient = useQueryClient()
@@ -345,6 +392,10 @@ function ChatPage() {
 
   if (!user) return null
 
+  /**
+   * Sidebar preview of a conversation's last message, prefixed with "You:" or (in group
+   * chats) the sender's first name; photos and deleted messages get a placeholder label.
+   */
   function preview(conversation: Conversation): string {
     const last = conversation.last_message
     if (!last) return t("chat.noMessagesYet")
@@ -353,6 +404,7 @@ function ChatPage() {
     return prefix + (last.image_url && !last.body ? t("chat.photoMessage") : last.body)
   }
 
+  /** Subtitle of a conversation: "direct message", or team / reservation chat with its participant count. */
   const kindLabel = (conversation: Conversation) =>
     conversation.kind === "DM"
       ? t("chat.kind.dm")

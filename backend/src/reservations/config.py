@@ -1,3 +1,7 @@
+"""Runtime configuration read from environment variables, with local-dev
+defaults. The insecure `SECRET_KEY` and VAPID fallbacks are deliberate
+dev-only conveniences (ADR-003) and must be overridden outside local dev."""
+
 import os
 from pathlib import Path
 
@@ -18,7 +22,16 @@ DEFAULT_VAPID_PRIVATE_KEY = "I8WX6J2BxWWkXk-ItfLFUQADSJJIUJdmEvxrCu7Pguc"
 
 
 class Settings:
+    """Snapshot of the environment taken once at import time (`settings` below).
+
+    Attributes: `database_url`, `secret_key`, `access_token_expire_minutes`,
+    `frontend_origin` (CORS), `upload_dir`, the VAPID keypair and contact
+    email (Web Push, ADR-005), and `log_format`/`log_level` (observability.py).
+    """
+
     def __init__(self) -> None:
+        """Read each setting from its environment variable, falling back to the
+        module-level defaults."""
         self.database_url = os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
         self.secret_key = os.environ.get("SECRET_KEY", DEFAULT_SECRET_KEY)
         self.access_token_expire_minutes = int(

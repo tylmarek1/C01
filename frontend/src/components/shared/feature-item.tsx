@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/** Props of `FeatureItem`; `active={false}` greys the icon and title out. */
 interface FeatureItemProps {
   icon: LucideIcon
   title: string
@@ -10,6 +11,7 @@ interface FeatureItemProps {
   className?: string
 }
 
+/** Icon tile + title + short description, used in the About and Help pages' feature lists; greyed out when `active` is false. */
 function FeatureItem({ icon: Icon, title, description, active = true, className }: FeatureItemProps) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>

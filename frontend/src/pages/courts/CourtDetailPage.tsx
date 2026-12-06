@@ -44,6 +44,14 @@ import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { Review } from "@/types"
 
+/**
+ * Expandable comment thread under one review. Anonymous visitors get a "log in to
+ * comment" prompt instead (the backend requires auth even to list comments). Signed-in
+ * users read `GET /reviews/{id}/comments`, post with `POST /reviews/{id}/comments` and
+ * can delete their own comments (any comment for an admin — the backend decides finally)
+ * via `DELETE /reviews/{id}/comments/{comment_id}`. Every change refreshes both the thread
+ * and the court's review list, whose cached comment counts depend on it.
+ */
 function ReviewCommentThread({ reviewId, courtId }: { reviewId: string; courtId: string }) {
   const { token, user } = useAuth()
   const { t } = useTranslation()
@@ -57,6 +65,7 @@ function ReviewCommentThread({ reviewId, courtId }: { reviewId: string; courtId:
     enabled: Boolean(token),
   })
 
+  /** Invalidates this thread's comments and the parent court's review list. */
   function refresh() {
     queryClient.invalidateQueries({ queryKey: ["review-comments", reviewId] })
     queryClient.invalidateQueries({ queryKey: ["court-reviews", courtId] })
@@ -135,6 +144,10 @@ function ReviewCommentThread({ reviewId, courtId }: { reviewId: string; courtId:
   )
 }
 
+/**
+ * Review summary card: the average rating (or "–" when unrated), the review count, and a
+ * 5→1 star histogram computed from the loaded `reviews`, bars scaled to the largest bucket.
+ */
 function RatingSummary({ reviews, average, count }: { reviews: Review[]; average: number | null; count: number }) {
   const { t } = useTranslation()
   const buckets = [5, 4, 3, 2, 1].map((stars) => ({ stars, n: reviews.filter((r) => r.rating === stars).length }))
@@ -164,6 +177,20 @@ function RatingSummary({ reviews, average, count }: { reviews: Review[]; average
   )
 }
 
+/**
+ * Court detail at `/courts/:id` — public, rendered in `AdaptiveLayout`. Shows the photo
+ * gallery with a lightbox, court facts, upcoming facility blocks (BR-08), a day/duration
+ * availability picker and the reviews section.
+ *
+ * Data: `GET /courts/{id}` (a failure renders the page's own 404 state),
+ * `GET /courts/{id}/availability?date=` for the picked day (day view, outside the OP-02 baseline), `GET /courts/{id}/reviews`
+ * and `GET /facility-blocks?court_id=` (only the next three still-running blocks are shown).
+ * Signed in, it also loads favorites (`GET /favorites/mine`) to toggle the heart and lets
+ * the user mark reviews helpful (`POST /reviews/{id}/helpful`). Venue staff
+ * (`VENUE_MANAGER`/`ADMIN`) see reply controls (`PUT`/`DELETE /reviews/{id}/reply`); the
+ * backend still checks the manager's venue scope (ADR-008). Picking a free slot navigates
+ * to the booking page pre-filled for it, or to `/register` for an anonymous visitor.
+ */
 function CourtDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { user, token } = useAuth()
@@ -182,6 +209,7 @@ function CourtDetailPage() {
   const [reviewSort, setReviewSort] = useState<"recent" | "helpful">("recent")
   const canReplyToReviews = isVenueStaff(user?.role)
 
+  /** Opens or closes the comment thread of one review (several can be open at once). */
   function toggleComments(reviewId: string) {
     setOpenComments((current) => {
       const next = new Set(current)
@@ -254,6 +282,7 @@ function CourtDetailPage() {
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("courtDetail.reviews.replyError")),
   })
 
+  /** Shares the page URL via the Web Share API when available, else copies it to the clipboard. */
   function share() {
     const url = window.location.href
     if (navigator.share) {

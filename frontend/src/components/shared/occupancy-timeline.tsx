@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { BusySlot } from "@/types"
 
+/** Makes `OccupancyTimeline` a pointer-driven slot picker for bookings of `durationMinutes`. */
 interface TimelinePick {
   durationMinutes: number
   /** Start of the currently chosen slot (ISO), drawn on the strip. */
@@ -17,6 +18,7 @@ interface TimelinePick {
   onTakenSelect?: (slot: Slot) => void
 }
 
+/** Props of `OccupancyTimeline`; `opensAt`/`closesAt` are the day's ISO opening bounds from the availability endpoint. */
 interface OccupancyTimelineProps {
   opensAt: string
   closesAt: string
@@ -39,6 +41,7 @@ function OccupancyTimeline({ opensAt, closesAt, busy, className, compact = false
   const end = new Date(closesAt).getTime()
   const span = end - start
 
+  /** Horizontal position of an instant on the strip, clamped to 0–100 %. */
   function toPercent(iso: string): number {
     const value = new Date(iso).getTime()
     return Math.min(100, Math.max(0, ((value - start) / span) * 100))
@@ -55,6 +58,7 @@ function OccupancyTimeline({ opensAt, closesAt, busy, className, compact = false
   )
   const [hovered, setHovered] = useState<Slot | null>(null)
 
+  /** Slot under the mouse pointer (via `slotAt`), from its x-position on the strip. */
   function slotFromPointer(event: MouseEvent<HTMLDivElement>): Slot | undefined {
     const rect = event.currentTarget.getBoundingClientRect()
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
@@ -65,6 +69,7 @@ function OccupancyTimeline({ opensAt, closesAt, busy, className, compact = false
   const preview = hovered?.state === "free" && hovered.start.getTime() !== selectedSlot?.start.getTime() ? hovered : null
   const labelSlot = preview ?? selectedSlot
 
+  /** Absolute `left`/`width` CSS for drawing a slot on the strip. */
   function rangeStyle(slot: Slot) {
     const left = toPercent(slot.start.toISOString())
     return { left: `${left}%`, width: `${toPercent(slot.end.toISOString()) - left}%` }

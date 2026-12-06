@@ -1,3 +1,5 @@
+"""`PushDelivery` and `PushDeliveryStatus` — the Web Push outbox (ADR-005)."""
+
 import enum
 import uuid
 from datetime import datetime, timezone
@@ -9,6 +11,8 @@ from reservations.db import Base
 
 
 class PushDeliveryStatus(enum.StrEnum):
+    """State of one queued Web Push in the outbox."""
+
     PENDING = "PENDING"  # waiting for (another) attempt by the dispatcher
     SENT = "SENT"
     FAILED = "FAILED"  # gave up after MAX_ATTEMPTS — the in-app row still exists
@@ -39,7 +43,9 @@ class PushDelivery(Base):
         server_default=func.now(),
     )
     last_error: Mapped[str | None] = mapped_column(String(500), default=None)
-    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

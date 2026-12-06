@@ -1,3 +1,5 @@
+"""Response and request schemas for player search, profiles and follows."""
+
 import uuid
 from datetime import datetime
 from typing import Literal
@@ -11,12 +13,17 @@ from reservations.schemas.rating import SkillRatingOut
 
 
 class PlayerSearchResult(BaseModel):
+    """A player as found by `GET /users/search` — just enough to show and pick them."""
+
     id: uuid.UUID
     name: str
     avatar_url: str | None = None
 
 
 class RecentMatchOut(BaseModel):
+    """One recently completed reservation on a player's profile, with the opponent and
+    result when it was a 1-on-1 game."""
+
     reservation_id: uuid.UUID
     court_name: str
     sport_type: SportType
@@ -29,6 +36,9 @@ class RecentMatchOut(BaseModel):
 
 
 class PlayerProfileStats(BaseModel):
+    """The statistics part of a player profile: play counts, weekly streak,
+    achievements, ratings and recent matches."""
+
     completed_reservations: int
     distinct_courts_played: int
     sports_played: int
@@ -39,6 +49,13 @@ class PlayerProfileStats(BaseModel):
 
 
 class PlayerProfileOut(BaseModel):
+    """A player's profile as the caller may see it (`GET /users/{id}/profile`).
+
+    `stats` and the bio are withheld (None) when the profile is private and the
+    caller is neither its owner nor an admin; name, avatar and follow counts
+    are always shown.
+    """
+
     user: UserOut
     bio: str | None
     profile_public: bool
@@ -53,10 +70,15 @@ class PlayerProfileOut(BaseModel):
 
 
 class FollowerOut(BaseModel):
+    """A user in a followers/following list and when the follow started."""
+
     user: UserOut
     followed_at: datetime
 
 
 class ProfileUpdate(BaseModel):
+    """Body of `PUT /users/me/profile` — the caller's bio and whether their profile is
+    public."""
+
     bio: str | None = Field(default=None, max_length=300)
     profile_public: bool | None = None

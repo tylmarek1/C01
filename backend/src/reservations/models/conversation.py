@@ -1,3 +1,5 @@
+"""`Conversation` and `ConversationKind` — a chat thread (ADR-004)."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -9,12 +11,21 @@ from reservations.db import Base
 
 
 class ConversationKind(enum.StrEnum):
+    """Which of the three chat thread types a `Conversation` is: a direct
+    message between two users, a reservation's thread, or a team's thread."""
+
     DM = "DM"
     RESERVATION = "RESERVATION"
     TEAM = "TEAM"
 
 
 class Conversation(Base):
+    """A chat thread (ADR-004). Exactly one of the kind-specific keys is set:
+    `dm_key` for DM, `reservation_id` for RESERVATION, `team_id` for TEAM —
+    each is unique, so there is at most one thread per user pair, per
+    reservation and per team. Who may read/post is decided by
+    `ConversationParticipant` rows, not by this table."""
+
     __tablename__ = "conversations"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

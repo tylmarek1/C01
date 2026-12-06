@@ -21,17 +21,26 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { SportType, User } from "@/types"
 
+/** Players loaded per "load more" step of the directory (the limit grows; offset stays 0). */
 const PAGE_SIZE = 24
+/** Activity-feed events loaded per "load more" step. */
 const FEED_PAGE = 20
+/** Sports with a rating leaderboard (one tab each). */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
+/** Tabs of the page, selected by `?tab=` (absent = `feed`). */
 type Tab = "feed" | "players" | "leaderboards"
 
+/** Rank marker for a leaderboard row: a crown for 1st, a medal for 2nd/3rd, the number otherwise. */
 function RankBadge({ rank }: { rank: number }) {
   if (rank === 1) return <Crown className="size-4 text-star" aria-label="1" />
   if (rank <= 3) return <Medal className={cn("size-4", rank === 2 ? "text-muted-foreground" : "text-warning")} aria-label={String(rank)} />
   return <span className="font-mono text-xs text-muted-foreground tabular">{rank}</span>
 }
 
+/**
+ * One leaderboard row linking to the player's profile, with a primary and a secondary
+ * metric; `isMe` highlights the signed-in user's own row.
+ */
 function LeaderRow({ rank, user, primary, secondary, isMe }: { rank: number; user: User; primary: string; secondary: string; isMe: boolean }) {
   const { t } = useTranslation()
   return (
@@ -55,6 +64,11 @@ function LeaderRow({ rank, user, primary, secondary, isMe }: { rank: number; use
   )
 }
 
+/**
+ * Two leaderboards side by side: activity (top 20 by hours played, `GET /stats/leaderboard`)
+ * and skill rating for the chosen sport (top 20, `GET /ratings/leaderboard?sport=`), with
+ * the user's own rating for that sport (`GET /ratings/me`) pinned above it when they have one.
+ */
 function Leaderboards() {
   const { token, user } = useAuth()
   const { t } = useTranslation()
@@ -137,6 +151,10 @@ function Leaderboards() {
   )
 }
 
+/**
+ * Activity feed of the players the user follows (`GET /activity/feed`; own events excluded),
+ * growing by `FEED_PAGE` on "load more" while keeping the previous page on screen.
+ */
 function Feed() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -182,6 +200,10 @@ function Feed() {
   )
 }
 
+/**
+ * Searchable grid of players (`GET /users/search?q=&limit=`); the query is debounced by
+ * 250 ms and resets the page size. Each card links to the player's profile.
+ */
 function Directory() {
   const { token, user } = useAuth()
   const { t } = useTranslation()
@@ -243,6 +265,11 @@ function Directory() {
   )
 }
 
+/**
+ * Community hub at `/app/players` (`ProtectedRoute`, any signed-in role) with three tabs kept
+ * in `?tab=`: the activity `Feed`, the players `Directory` and the `Leaderboards`. Each tab
+ * fetches its own data.
+ */
 function PlayersDirectoryPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()

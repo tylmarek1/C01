@@ -54,9 +54,15 @@ import { cn, firstName } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { PlayerSearchResult, Reservation } from "@/types"
 
+/** The three views of the reservation list, selected by `?view=` (absent = `upcoming`). */
 type View = "upcoming" | "history" | "calendar"
+/** How many past reservations the History view shows per "show more" step. */
 const HISTORY_PAGE = 10
 
+/**
+ * Translation key of the header greeting for a local hour of day (night before 05:00,
+ * morning before 12:00, afternoon before 18:00, evening after).
+ */
 function greetingKey(hour: number) {
   if (hour < 5) return "dashboard.greeting.night" as const
   if (hour < 12) return "dashboard.greeting.morning" as const
@@ -64,10 +70,18 @@ function greetingKey(hour: number) {
   return "dashboard.greeting.evening" as const
 }
 
+/** A sidebar block with the heavy top rule used by every dashboard side panel. */
 function SideCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return <section className={cn("flex flex-col gap-3.5 border-t-2 border-foreground pt-3.5", className)}>{children}</section>
 }
 
+/**
+ * Hero card for the user's next `CONFIRMED`/`CHECKED_IN` reservation: court, time, a
+ * relative start time ("now" once it has started) and its guests
+ * (`GET /reservations/{id}/guests`). Offers check-in (only for a `CONFIRMED` reservation
+ * starting today — the backend decides the actual check-in window), the reservation chat
+ * (`GET /reservations/{id}/chat`, then navigates to it) and the detail dialog.
+ */
 function NextUpCard({
   reservation,
   onOpenDetail,
@@ -161,6 +175,22 @@ function NextUpCard({
   )
 }
 
+/**
+ * Player home at `/app` (`ProtectedRoute`, any signed-in role; the post-login landing page).
+ * Shows a "needs attention" strip (live `PENDING` holds with their BR-06 countdown, waitlist
+ * offers, completed-but-unreviewed games), the next-up card, the user's reservations as
+ * Upcoming / History / Calendar (`?view=`), reservations shared with them, and side panels
+ * (stats, open games of others, activity feed, frequent teammates, waitlist). Venue staff
+ * additionally see a venue summary with the `PENDING_APPROVAL` count from `GET /admin/stats`.
+ *
+ * Reads: `GET /reservations` (`useMyReservations`), `/waitlist/mine`, `/reviews/mine`,
+ * `/reservations/shared-with-me`, `/stats/me`, `/reservations/open`, `/activity/feed`,
+ * `/reservations/frequent-teammates`. Writes, each via a reservation card action: confirm
+ * (OP-03), cancel (OP-04, after a confirm dialog), check-in, reschedule, invite a guest,
+ * open/close to joiners, review with photos, accept or leave a waitlist offer. All rules
+ * (BR-03 cancellation window, BR-11 approval, …) are enforced by the backend; errors are
+ * shown as toasts with the `ApiError` message.
+ */
 function DashboardPage() {
   const { user, token } = useAuth()
   const { t } = useTranslation()
@@ -215,6 +245,7 @@ function DashboardPage() {
   const { data: venueStats, isLoading: isLoadingVenueStats } = useAdminStats(30)
   const pendingApprovalCount = venueStats?.status_breakdown["PENDING_APPROVAL"] ?? 0
 
+  /** Refetches the caches every reservation action can change: own reservations, waitlist and stats. */
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["reservations"] })
     queryClient.invalidateQueries({ queryKey: ["waitlist-mine"] })
@@ -344,6 +375,7 @@ function DashboardPage() {
   const otherOpenGames = (openGames ?? []).filter((game) => game.user.id !== user?.id)
   const attentionCount = holds.length + offers.length + (unrated.length > 0 ? 1 : 0)
 
+  /** Switches the list view via `?view=`, dropping the parameter for the default `upcoming`. */
   function setView(next: View) {
     setSearchParams(
       (prev) => {
@@ -356,6 +388,7 @@ function DashboardPage() {
     )
   }
 
+  /** Builds the props (state + action callbacks) every `ReservationCard` on the page shares. */
   const cardHandlers = (reservation: Reservation) => ({
     reservation,
     isBusy,

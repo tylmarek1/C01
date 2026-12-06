@@ -1,18 +1,24 @@
+/** Booking-grid logic: which start times a court offers on a day and what state each is in. */
 import { DEFAULT_CLOSING_HOUR } from "@/lib/venue"
 import type { BusySlot, CourtAvailability } from "@/types"
 
 // Mirror backend/src/reservations/rules.py — the UI disables what the API
 // would reject, but the backend stays the only real enforcement (known pitfall #3).
+/** BR-05: a new reservation must start at least this many minutes from now. */
 export const MIN_LEAD_MINUTES = 15
+/** BR-05: and at most this many days ahead. */
 export const MAX_ADVANCE_DAYS = 14
-// BR-03 item 4 (C08 CR-01): a player can't cancel a CONFIRMED booking this close to its start.
+/** BR-03 item 4 (C08 CR-01): a player can't cancel a CONFIRMED booking this close to its start. */
 export const CANCEL_CUTOFF_HOURS = 2
+/** Starts fall on the half hour (BR-04). */
 const SLOT_STEP_MINUTES = 30
 // DEFAULT_CLOSING_HOUR is used only to skip a "today" that has no bookable start
 // left; availability is the real source.
 const SHORTEST_SLOT_MINUTES = 60
 
-/** Today, or tomorrow once no slot can still start today (YYYY-MM-DD, local). */
+/** Today, or tomorrow once no slot can still start today (YYYY-MM-DD, local).
+ * A heuristic: it assumes the default 22:00 closing and a 60-minute slot,
+ * measured on the browser's clock — the availability endpoint is the real source. */
 export function firstBookableDate(now = new Date()): string {
   const lastStart = new Date(now)
   lastStart.setHours(DEFAULT_CLOSING_HOUR, 0, 0, 0)
@@ -22,17 +28,25 @@ export function firstBookableDate(now = new Date()): string {
   return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`
 }
 
+/** `past` = starts inside the lead time (BR-05); `blocked` = facility block;
+ * `booked` = CONFIRMED/CHECKED_IN; `held` = another blocking reservation
+ * (PENDING / PENDING_APPROVAL), which may still free up. */
 export type SlotState = "free" | "booked" | "held" | "blocked" | "past"
 
+/** One candidate booking interval on the grid. */
 export interface Slot {
   start: Date
   end: Date
   state: SlotState
+  /** The busy interval it overlaps (BR-01 half-open overlap), if any. */
   blocker?: BusySlot
 }
 
 /** Every start time between opening and closing at which a `durationMinutes`
- * session fits, classified against the busy list. */
+ * session fits, classified against the busy list.
+ *
+ * Steps every 30 minutes from `opens_at`; a slot is kept only if it ends by
+ * `closes_at`. State precedence: past (lead time) > blocked > booked > held > free. */
 export function buildSlots(
   availability: Pick<CourtAvailability, "opens_at" | "closes_at" | "busy">,
   durationMinutes: number,

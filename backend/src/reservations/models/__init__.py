@@ -1,3 +1,9 @@
+"""ORM model package: re-exports every SQLAlchemy model, enum and status set.
+
+Importing this package registers every table on `db.Base.metadata`, which is
+what Alembic's `env.py` and the migration tests compare the migrations against
+(ADR-006). Import models from here (`from reservations.models import ...`)."""
+
 from reservations.models.achievement import UserAchievement
 from reservations.models.activity_event import ActivityEvent
 from reservations.models.audit_log import AuditAction, AuditLog

@@ -1,3 +1,5 @@
+"""`Court`, `SportType` and `Amenity` — the bookable resource of the system."""
+
 import enum
 import uuid
 
@@ -10,12 +12,17 @@ from reservations.models.venue import Venue
 
 
 class SportType(enum.StrEnum):
+    """The sports the system books courts for; also reused by `Challenge`,
+    `Team` and `SkillRating` (one shared Postgres enum `sport_type`)."""
+
     TENNIS = "TENNIS"
     VOLLEYBALL = "VOLLEYBALL"
     BADMINTON = "BADMINTON"
 
 
 class Amenity(enum.StrEnum):
+    """Allowed values for `Court.amenities` (stored as plain strings in an array)."""
+
     LIGHTING = "LIGHTING"
     PARKING = "PARKING"
     SHOWERS = "SHOWERS"
@@ -27,6 +34,13 @@ class Amenity(enum.StrEnum):
 
 
 class Court(Base):
+    """A bookable court — the Resource of the specification. Belongs to one
+    `Venue` (ADR-008), whose opening hours bound its slots (BR-04). `name`
+    is unique system-wide. An inactive court (`active=False`) cannot be
+    booked or confirmed (REQ-01, REQ-04); `requires_approval` switches the
+    Confirm outcome to PENDING_APPROVAL (BR-11). `price_per_hour` is the
+    base rate that `CourtPriceRule` rows override per time window (ADR-009)."""
+
     __tablename__ = "courts"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -44,8 +58,8 @@ class Court(Base):
     # illustration for the court's sport_type instead.
     image_url: Mapped[str | None] = mapped_column(String(500), default=None)
     amenities: Mapped[list[str]] = mapped_column(ARRAY(String(50)), default=list)
-    # Informational only — there's no payment integration, this just powers
-    # the guest cost-split calculator. Null means "price not published".
+    # Base hourly rate; CourtPriceRule rows override it per weekday/time
+    # window (ADR-009). Null means "price not published".
     price_per_hour: Mapped[float | None] = mapped_column(Numeric(8, 2), default=None)
 
     venue: Mapped[Venue] = relationship()

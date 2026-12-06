@@ -26,6 +26,15 @@ from reservations.notifications import notify
 
 
 def _metric_value(db: Session, user_id: uuid.UUID, challenge: Challenge) -> int:
+    """Compute `user_id`'s current value of `challenge.metric` inside the
+    challenge window `[starts_at, ends_at]` (both ends inclusive), filtered to
+    `challenge.sport_type` when set.
+
+    Reservation metrics are windowed by the reservation's start time (only
+    COMPLETED ones count for RESERVATIONS_COMPLETED / COURTS_PLAYED; guests
+    count regardless of reservation status); REVIEWS_WRITTEN is windowed by the
+    review's `created_at`. Raises AssertionError for an unknown metric.
+    """
     window = (
         Reservation.start_time >= challenge.starts_at,
         Reservation.start_time <= challenge.ends_at,
@@ -92,6 +101,8 @@ def _metric_value(db: Session, user_id: uuid.UUID, challenge: Challenge) -> int:
 
 
 def progress(db: Session, user_id: uuid.UUID, challenge: Challenge) -> int:
+    """Public entry point: the user's current progress towards `challenge` (see
+    `_metric_value`). Read-only."""
     return _metric_value(db, user_id, challenge)
 
 

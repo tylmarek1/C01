@@ -1,3 +1,5 @@
+"""`User` and `UserRole` — accounts, roles and per-user preferences."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -10,6 +12,9 @@ from reservations.db import Base
 
 
 class UserRole(enum.StrEnum):
+    """System-wide role used for authorization (BR-10): PLAYER, VENUE_MANAGER
+    (scoped to assigned venues, ADR-008) or ADMIN."""
+
     PLAYER = "PLAYER"
     VENUE_MANAGER = "VENUE_MANAGER"
     # Above VENUE_MANAGER: everything a venue manager can do, plus granting/
@@ -19,6 +24,10 @@ class UserRole(enum.StrEnum):
 
 
 class User(Base):
+    """A registered account. `email` is unique and is the login name;
+    `password_hash` is a bcrypt hash (never logged or returned). `role`
+    drives authorization (BR-10) and the BR-07 active-reservation limit."""
+
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

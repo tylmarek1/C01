@@ -3,10 +3,12 @@ import { Tooltip as TooltipPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Shares tooltip timing for its subtree; mounted once near the app root (250 ms default delay). */
 function TooltipProvider({ delayDuration = 250, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />
 }
 
+/** Portalled, ink-coloured tooltip bubble. */
 function TooltipContent({
   className,
   sideOffset = 6,

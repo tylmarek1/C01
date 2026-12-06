@@ -13,12 +13,14 @@ import type { SportType } from "@/types"
  * could 404.
  */
 
+/** Court surface colour per sport — the background of the painted plan. */
 const SURFACE: Record<SportType, string> = {
   TENNIS: "bg-court-tennis",
   VOLLEYBALL: "bg-court-volleyball",
   BADMINTON: "bg-court-badminton",
 }
 
+/** Chalk lines of a tennis court (doubles + singles sidelines, net, service boxes) in the 100×80 viewBox. */
 function TennisLines() {
   return (
     <g fill="none" strokeWidth="2">
@@ -32,6 +34,7 @@ function TennisLines() {
   )
 }
 
+/** Chalk lines of a volleyball court (boundary, net, attack lines) in the 100×80 viewBox. */
 function VolleyballLines() {
   return (
     <g fill="none" strokeWidth="2">
@@ -43,6 +46,7 @@ function VolleyballLines() {
   )
 }
 
+/** Chalk lines of a badminton court (boundaries, net, service lines) in the 100×80 viewBox. */
 function BadmintonLines() {
   return (
     <g fill="none" strokeWidth="2">
@@ -59,12 +63,14 @@ function BadmintonLines() {
   )
 }
 
+/** Court-line drawing per sport. */
 const LINES_BY_SPORT: Record<SportType, () => ReactElement> = {
   TENNIS: TennisLines,
   VOLLEYBALL: VolleyballLines,
   BADMINTON: BadmintonLines,
 }
 
+/** Props of `CourtArt`; `compact` shrinks the plan and drops the sport/indoor chips (small thumbnails). */
 interface CourtArtProps {
   sport: SportType
   indoor?: boolean
@@ -80,6 +86,8 @@ interface CourtArtProps {
   hideMeta?: boolean
 }
 
+/** Renders a court's cover: the uploaded photo (resolved via `assetUrl`) when there is one, otherwise the painted
+ * plan for its sport with a sport label. Shows an indoor/outdoor chip when `indoor` is given, unless `compact`/`hideMeta`. */
 function CourtArt({ sport, indoor, className, compact = false, imageUrl, loading = "lazy", hideMeta = false }: CourtArtProps) {
   const { t } = useTranslation()
   const sportLabels = useSportLabels()

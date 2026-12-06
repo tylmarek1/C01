@@ -41,6 +41,7 @@ import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { ReservationStatus } from "@/types"
 
+/** Table-of-contents entries; each `id` is also the DOM id of the `HelpSection` it scrolls to. */
 const QUICK_NAV: { id: string; labelKey: TranslationKey }[] = [
   { id: "getting-started", labelKey: "help.nav.gettingStarted" },
   { id: "booking", labelKey: "help.nav.booking" },
@@ -51,6 +52,7 @@ const QUICK_NAV: { id: string; labelKey: TranslationKey }[] = [
   { id: "faq", labelKey: "help.nav.faq" },
 ]
 
+/** The four onboarding steps (create account → browse courts → book and confirm → check in) in "Getting started". */
 const GETTING_STARTED: { icon: typeof UserPlus; titleKey: TranslationKey; descriptionKey: TranslationKey }[] = [
   { icon: UserPlus, titleKey: "help.gettingStarted.step1.title", descriptionKey: "help.gettingStarted.step1.description" },
   { icon: Search, titleKey: "help.gettingStarted.step2.title", descriptionKey: "help.gettingStarted.step2.description" },
@@ -58,6 +60,10 @@ const GETTING_STARTED: { icon: typeof UserPlus; titleKey: TranslationKey; descri
   { icon: CheckCircle2, titleKey: "help.gettingStarted.step4.title", descriptionKey: "help.gettingStarted.step4.description" },
 ]
 
+/**
+ * Cards summarising the booking rules (slot length/timing, the 5-minute hold, approval-required
+ * courts, booking limits) — copy only; the backend enforces the rules (BR-04, BR-06, BR-11, BR-07).
+ */
 const BOOKING_RULES: { icon: typeof Clock3; titleKey: TranslationKey; descriptionKey: TranslationKey }[] = [
   { icon: Clock3, titleKey: "help.booking.rule1.title", descriptionKey: "help.booking.rule1.description" },
   { icon: Hourglass, titleKey: "help.booking.rule2.title", descriptionKey: "help.booking.rule2.description" },
@@ -65,6 +71,7 @@ const BOOKING_RULES: { icon: typeof Clock3; titleKey: TranslationKey; descriptio
   { icon: ListChecks, titleKey: "help.booking.rule4.title", descriptionKey: "help.booking.rule4.description" },
 ]
 
+/** Reservation statuses explained in the "States" section, in lifecycle order (BR-09). */
 const RESERVATION_STATES: ReservationStatus[] = [
   "PENDING",
   "PENDING_APPROVAL",
@@ -77,6 +84,7 @@ const RESERVATION_STATES: ReservationStatus[] = [
   "NO_SHOW",
 ]
 
+/** Translation key of the one-line explanation shown next to each status badge. */
 const STATE_DESCRIPTION_KEYS: Record<ReservationStatus, TranslationKey> = {
   PENDING: "help.states.desc.PENDING",
   PENDING_APPROVAL: "help.states.desc.PENDING_APPROVAL",
@@ -89,6 +97,7 @@ const STATE_DESCRIPTION_KEYS: Record<ReservationStatus, TranslationKey> = {
   NO_SHOW: "help.states.desc.NO_SHOW",
 }
 
+/** Feature cards for the social side (open games, guests, cost split, profiles, chat, teams, ratings, challenges, feed). */
 const SOCIAL_FEATURES: { icon: typeof Users; titleKey: TranslationKey; descriptionKey: TranslationKey }[] = [
   { icon: Users, titleKey: "help.social.openGames.title", descriptionKey: "help.social.openGames.description" },
   { icon: Mail, titleKey: "help.social.guests.title", descriptionKey: "help.social.guests.description" },
@@ -103,6 +112,7 @@ const SOCIAL_FEATURES: { icon: typeof Users; titleKey: TranslationKey; descripti
   { icon: Camera, titleKey: "help.social.reviewPhotos.title", descriptionKey: "help.social.reviewPhotos.description" },
 ]
 
+/** Feature cards for managing one's own bookings (waitlist, calendar sync, recurring series, reschedule, favorites). */
 const MANAGE_FEATURES: { icon: typeof Bell; titleKey: TranslationKey; descriptionKey: TranslationKey }[] = [
   { icon: Bell, titleKey: "help.manage.waitlist.title", descriptionKey: "help.manage.waitlist.description" },
   { icon: CalendarSync, titleKey: "help.manage.calendar.title", descriptionKey: "help.manage.calendar.description" },
@@ -111,6 +121,7 @@ const MANAGE_FEATURES: { icon: typeof Bell; titleKey: TranslationKey; descriptio
   { icon: Heart, titleKey: "help.manage.favorites.title", descriptionKey: "help.manage.favorites.description" },
 ]
 
+/** Feature cards describing what a venue manager / admin can do in the admin panel (ADR-008). */
 const VENUE_MANAGER_FEATURES: { icon: typeof LayoutGrid; titleKey: TranslationKey; descriptionKey: TranslationKey }[] = [
   { icon: LayoutGrid, titleKey: "help.venueManagers.item1.title", descriptionKey: "help.venueManagers.item1.description" },
   { icon: ClipboardCheck, titleKey: "help.venueManagers.item2.title", descriptionKey: "help.venueManagers.item2.description" },
@@ -120,6 +131,9 @@ const VENUE_MANAGER_FEATURES: { icon: typeof LayoutGrid; titleKey: TranslationKe
   { icon: Crown, titleKey: "help.venueManagers.item6.title", descriptionKey: "help.venueManagers.item6.description" },
 ]
 
+/**
+ * Question/answer translation-key pairs for the FAQ accordion; the first four reuse the landing page's FAQ copy.
+ */
 const FAQ_ITEMS: { questionKey: TranslationKey; answerKey: TranslationKey }[] = [
   { questionKey: "landing.faq.hold.question", answerKey: "landing.faq.hold.answer" },
   { questionKey: "landing.faq.approval.question", answerKey: "landing.faq.approval.answer" },
@@ -161,6 +175,7 @@ function useActiveSection(ids: string[]) {
   return active
 }
 
+/** Two-column grid of bordered `FeatureItem` cards, one per `{ icon, titleKey, descriptionKey }` entry. */
 function FeatureGrid({ items }: { items: { icon: typeof Users; titleKey: TranslationKey; descriptionKey: TranslationKey }[] }) {
   const { t } = useTranslation()
   return (
@@ -174,6 +189,10 @@ function FeatureGrid({ items }: { items: { icon: typeof Users; titleKey: Transla
   )
 }
 
+/**
+ * One anchored help section (`id` is the scroll target used by `QUICK_NAV`) with a
+ * left-aligned header and arbitrary body content.
+ */
 function HelpSection({ id, eyebrow, title, description, children }: { id: string; eyebrow: string; title: string; description?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="flex scroll-mt-20 flex-col gap-8 border-t border-border pt-12 first:border-t-0 first:pt-0">
@@ -183,8 +202,16 @@ function HelpSection({ id, eyebrow, title, description, children }: { id: string
   )
 }
 
+/** DOM ids observed by `useActiveSection`; derived from `QUICK_NAV` so the two never diverge. */
 const SECTION_IDS = QUICK_NAV.map((item) => item.id)
 
+/**
+ * Public `/help` page (inside `AppLayout`, no login required): a sticky table of contents
+ * that highlights the section in view, then getting started, booking rules, reservation
+ * states, social features, self-service features, venue-manager features and an FAQ. Uses
+ * `useAuth()` only to point the closing CTA at `/app/book` (signed in) or `/register`
+ * (anonymous); makes no API calls.
+ */
 function HelpPage() {
   const { t } = useTranslation()
   const { user } = useAuth()

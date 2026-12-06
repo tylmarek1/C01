@@ -27,8 +27,10 @@ import { useMyReservations } from "@/lib/queries"
 import { groupByDay, isUpcoming } from "@/lib/reservation-status"
 import type { JoinRequestStatus, OpenGame, Reservation, SportType } from "@/types"
 
+/** Sport filter chips above the open-games list. */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
 
+/** Badge style and icon for each state of the user's own join request on a game. */
 const REQUEST_BADGE: Record<JoinRequestStatus, { variant: "warning" | "success" | "destructive" | "secondary"; icon: typeof Clock3 }> = {
   PENDING: { variant: "warning", icon: Hourglass },
   ACCEPTED: { variant: "success", icon: CheckCircle2 },
@@ -36,6 +38,18 @@ const REQUEST_BADGE: Record<JoinRequestStatus, { variant: "warning" | "success" 
   CANCELLED: { variant: "secondary", icon: XCircle },
 }
 
+/**
+ * Open games at `/app/games` (`ProtectedRoute`, any signed-in role): other players' upcoming
+ * reservations marked "open to join", grouped by day and filterable by sport, plus side
+ * panels with the user's own open reservations and the status of their join requests.
+ *
+ * Data: `GET /reservations/open` (the user's own open games are filtered out of the main
+ * list), `GET /reservations/join-requests/mine` and `useMyReservations()`
+ * (`GET /reservations`) for the "my open games" panel. "Request to join" opens a dialog with
+ * an optional note and sends `POST /reservations/{id}/join-requests`; the host accepts or
+ * declines elsewhere (reservation card / detail dialog). Clicking one of the user's own
+ * open games opens `ReservationDetailDialog`.
+ */
 function OpenGamesPage() {
   const { token, user } = useAuth()
   const { t } = useTranslation()

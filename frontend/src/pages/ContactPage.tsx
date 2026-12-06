@@ -6,6 +6,11 @@ import { MarketingSection } from "@/components/shared/marketing"
 import { SectionHeader } from "@/components/shared/section-header"
 import { useTranslation, type TranslationKey } from "@/lib/i18n"
 
+/**
+ * Public `/contact` page (inside `AppLayout`, no login required): three contact channels
+ * as cards — the in-app Help page (internal `Link`) and the GitHub issues / repository
+ * (external links opened in a new tab). Purely static — makes no API calls.
+ */
 function ContactPage() {
   const { t } = useTranslation()
 

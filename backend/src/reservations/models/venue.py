@@ -1,3 +1,5 @@
+"""`Venue` and `VenueManager` — facilities owning courts and their managers (ADR-008)."""
+
 import uuid
 from datetime import datetime
 

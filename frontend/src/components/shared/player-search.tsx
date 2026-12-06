@@ -10,6 +10,10 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { PlayerSearchResult } from "@/types"
 
+/** Debounced (250 ms) player autocomplete for inviting/adding people. Searches once at least 2 characters are
+ * typed (`api.searchPlayers`, needs a signed-in token), hides `excludeIds`, supports ↑/↓/Enter and closes on an
+ * outside click. Picking a player calls `onSelect` and clears the field. The result list stays in normal layout
+ * flow on purpose so it works inside dialogs (see the inline comment). */
 function PlayerSearch({
   onSelect,
   placeholder,
@@ -35,6 +39,7 @@ function PlayerSearch({
   }, [query])
 
   useEffect(() => {
+    /** Closes the result list when a mousedown lands outside this component. */
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) setOpen(false)
     }
@@ -52,6 +57,7 @@ function PlayerSearch({
   const showResults = open && debounced.length >= 2
   const active = Math.min(activeIndex, Math.max(0, filtered.length - 1))
 
+  /** Hands the picked player to the caller and resets the search. */
   function choose(player: PlayerSearchResult) {
     onSelect(player)
     setQuery("")

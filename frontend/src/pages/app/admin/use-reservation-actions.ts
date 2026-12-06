@@ -13,12 +13,16 @@ export function useReservationActions(onDone?: () => void) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
 
+  /**
+   * Refetches the admin reservation list and the stats (status counts drive the approval badge), then calls `onDone`.
+   */
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["admin-reservations"] })
     queryClient.invalidateQueries({ queryKey: ["admin-stats"] })
     onDone?.()
   }
 
+  /** Builds an `onError` handler that toasts the server's `ApiError` message, else the given fallback key. */
   const fail = (fallback: Parameters<typeof t>[0]) => (error: Error) =>
     toast.error(error instanceof ApiError ? error.message : t(fallback))
 

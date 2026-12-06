@@ -34,14 +34,26 @@ def _fold(line: str) -> str:
 
 
 def _escape(text: str) -> str:
-    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    """Escape an iCalendar TEXT value (RFC 5545 §3.3.11): backslash, semicolon,
+    comma and newline."""
+    return (
+        text.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+    )
 
 
 def _stamp(value: datetime) -> str:
+    """Format `value` as an RFC 5545 UTC date-time (`YYYYMMDDTHHMMSSZ`)."""
     return value.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
 def _event_lines(reservation: Reservation) -> list[str]:
+    """The VEVENT lines for one reservation: a stable UID derived from its id,
+    start/end in UTC, "<Sport> — <court>" as summary, the court name as location,
+    and STATUS mapped through `_STATUS_MAP` (TENTATIVE / CONFIRMED / CANCELLED).
+    """
     summary = f"{reservation.court.sport_type.value.title()} — {reservation.court.name}"
     return [
         "BEGIN:VEVENT",
@@ -57,6 +69,8 @@ def _event_lines(reservation: Reservation) -> list[str]:
 
 
 def build_single_event_ics(reservation: Reservation) -> str:
+    """A complete VCALENDAR document (CRLF line endings) containing just
+    `reservation` — the per-reservation `.ics` download."""
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -69,6 +83,10 @@ def build_single_event_ics(reservation: Reservation) -> str:
 
 
 def build_calendar_feed_ics(reservations: list[Reservation]) -> str:
+    """A complete VCALENDAR feed of `reservations` for the personal subscription
+    URL, named "Courtly reservations" and hinting clients to refresh hourly.
+    The caller chooses which reservations to include.
+    """
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",

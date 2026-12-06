@@ -1,3 +1,6 @@
+/** Browser entry point: mounts <App> into `#root` inside the global providers.
+ * Order matters — i18n sits inside the router, auth inside i18n and the query
+ * client, so every page can use routing, `t()`, `useAuth()` and queries. */
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { QueryClientProvider } from "@tanstack/react-query"

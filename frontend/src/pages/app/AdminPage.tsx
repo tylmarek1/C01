@@ -16,9 +16,19 @@ import { ReservationsTab } from "@/pages/app/admin/ReservationsTab"
 import { UsersTab } from "@/pages/app/admin/UsersTab"
 import { VenuesTab } from "@/pages/app/admin/VenuesTab"
 
+/** Admin panel tabs in display order; also the allow-list for the `?tab=` URL parameter. */
 const TABS = ["overview", "reservations", "payments", "courts", "venues", "availability", "challenges", "users", "audit"] as const
+/** One admin panel tab id. */
 type Tab = (typeof TABS)[number]
 
+/**
+ * Venue administration panel at `/app/admin`, behind `ProtectedRoute` with
+ * `requireRole={["VENUE_MANAGER", "ADMIN"]}` (a player is redirected to `/app`). A thin tab
+ * shell: the active tab lives in `?tab=` and each tab component fetches its own data; what
+ * a venue manager sees inside a tab is scoped to their venues by the backend (ADR-008).
+ * The Audit tab is rendered for admins only. Its only own query is
+ * `usePendingApprovalCount()` (`GET /admin/stats`) for the badge on the Reservations tab.
+ */
 function AdminPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -30,6 +40,7 @@ function AdminPage() {
   // The audit log spans every venue and every account — admins only (ADR-007).
   const tab: Tab = tabParam && TABS.includes(tabParam) && (tabParam !== "audit" || isAdmin) ? tabParam : "overview"
 
+  /** Switches tab via the URL; `overview` clears the query string entirely. */
   function setTab(next: string) {
     // Switching tab drops tab-specific params (e.g. the reservations ?status filter).
     setSearchParams(next === "overview" ? {} : { tab: next }, { replace: true })

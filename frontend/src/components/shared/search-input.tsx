@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** Controlled search field with a leading magnifier and a clear (X) button that appears once there is text.
+ * Takes the plain string via `onValueChange` instead of a change event; `inputClassName` styles the inner `<input>`. */
 function SearchInput({
   value,
   onValueChange,

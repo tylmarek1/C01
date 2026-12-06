@@ -1,3 +1,5 @@
+"""`CourtPriceRule` — time-of-day court rates per weekday (ADR-009)."""
+
 import uuid
 from decimal import Decimal
 

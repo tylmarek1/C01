@@ -1,3 +1,10 @@
+"""Player-facing social API under `/users` — player search/directory,
+public profiles with stats, editing one's own profile, and following.
+
+Privacy rule used throughout: a profile's bio, stats and follower lists
+are visible only to the player themself, an admin, or anyone when the
+profile is public (`User.profile_public`)."""
+
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -45,6 +52,13 @@ def search_players(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[PlayerSearchResult]:
+    """Search players by name, or browse the public-player directory.
+
+    With fewer than 2 characters in `q`, returns public profiles (excluding
+    the caller) alphabetically, paged by `limit`/`offset`. Otherwise matches
+    public profiles whose name contains `q` (case-insensitive), plus any
+    user — public or private — whose email equals `q` exactly, so the
+    invite-by-email flow keeps working. The caller is never included."""
     query = q.strip()
 
     if len(query) < 2:
@@ -86,6 +100,8 @@ def search_players(
 
 
 def _follow_count(db: Session, column, user_id: uuid.UUID) -> int:
+    """Count `PlayerFollow` rows where `column` equals `user_id` — pass
+    `PlayerFollow.followee_id` for followers, `follower_id` for following."""
     return (
         db.scalar(
             select(func.count()).select_from(PlayerFollow).where(column == user_id)
@@ -151,6 +167,9 @@ def _recent_matches(db: Session, user_id: uuid.UUID) -> list[RecentMatchOut]:
 
 
 def _profile_stats(db: Session, user_id: uuid.UUID) -> PlayerProfileStats:
+    """Build the stats block of a player profile: activity counters from
+    `achievements.player_stats`, earned achievements (in catalog order, with
+    when each was earned), per-sport skill ratings and recent matches."""
     stats = achievements.player_stats(db, user_id)
     earned_at_by_key = dict(
         db.execute(
@@ -191,6 +210,12 @@ def get_player_profile(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PlayerProfileOut:
+    """Return a player's profile as seen by the caller.
+
+    Always includes the user summary, follower/following counts and whether
+    the caller follows them. `bio` and `stats` are `null` unless the profile
+    is visible (own profile, public profile, or caller is an admin). Raises
+    404 if the user does not exist."""
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Player not found")
@@ -227,6 +252,10 @@ def update_my_profile(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PlayerProfileOut:
+    """Update the caller's own bio and/or profile visibility.
+
+    Fields left out (or `null`) are unchanged; an empty bio string clears
+    the bio. Commits and returns the refreshed own profile."""
     if payload.bio is not None:
         current_user.bio = payload.bio or None
     if payload.profile_public is not None:
@@ -241,6 +270,12 @@ def follow_player(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Follow another player.
+
+    Idempotent: following someone already followed is a silent 204. On a new
+    follow, notifies the followee (NEW_FOLLOWER) and emits a FOLLOWED_PLAYER
+    activity event for the caller. Raises 400 when following yourself, 404
+    when the player does not exist."""
     if user_id == current_user.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cannot follow yourself")
     target = db.get(User, user_id)
@@ -277,6 +312,7 @@ def unfollow_player(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Stop following a player. Idempotent — 204 even if not following."""
     existing = db.scalar(
         select(PlayerFollow)
         .where(PlayerFollow.follower_id == current_user.id)
@@ -309,6 +345,11 @@ def list_followers(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[FollowerOut]:
+    """List who follows the given player, most recent follow first.
+
+    Subject to the profile-visibility rule: 404 if the player does not
+    exist, 403 if their profile is private and the caller is neither them
+    nor an admin."""
     _require_visible_profile(db, user_id, current_user)
     rows = db.execute(
         select(User, PlayerFollow.created_at)
@@ -328,6 +369,9 @@ def list_following(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[FollowerOut]:
+    """List whom the given player follows, most recent follow first.
+
+    Same visibility rule and errors as `list_followers` (404 / 403)."""
     _require_visible_profile(db, user_id, current_user)
     rows = db.execute(
         select(User, PlayerFollow.created_at)

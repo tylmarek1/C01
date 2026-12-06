@@ -1,3 +1,9 @@
+"""Chat API — direct messages, per-reservation chats and team chats share
+one `Conversation`/`Message` model (team chats are opened via
+`api/teams.py`). Messages are created only through REST; the
+`/ws/chat` WebSocket just pushes new messages, deletions and reactions
+to connected participants via the in-process `chat_hub` (ADR-004)."""
+
 import asyncio
 import uuid
 from datetime import datetime, timezone
@@ -46,6 +52,9 @@ router = APIRouter(tags=["chat"])
 def _last_messages(
     db: Session, conversation_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, Message]:
+    """Return the newest message of each given conversation, keyed by
+    conversation id (conversations with no messages are absent). One query
+    for all conversations; the first row per conversation wins."""
     if not conversation_ids:
         return {}
     by_conversation: dict[uuid.UUID, Message] = {}
@@ -62,6 +71,8 @@ def _last_messages(
 def _participants(
     db: Session, conversation_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, list[User]]:
+    """Return the participating users of each given conversation, keyed by
+    conversation id, in one query."""
     if not conversation_ids:
         return {}
     by_conversation: dict[uuid.UUID, list[User]] = {}
@@ -81,6 +92,9 @@ def _unread_count(
     user_id: uuid.UUID,
     last_read_at: datetime | None,
 ) -> int:
+    """Count messages in a conversation sent by others after `last_read_at`
+    (all of them when the user has never read it). Tombstoned (deleted)
+    messages are counted too."""
     stmt = (
         select(Message.id)
         .where(Message.conversation_id == conversation_id)
@@ -127,6 +141,11 @@ def _attach_reactions(
 def list_my_conversations(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[ConversationOut]:
+    """List every conversation the caller participates in, with last message,
+    participants and the caller's unread count.
+
+    Sorted by most recent activity: the last message's time, or the
+    conversation's creation time when it has no messages yet."""
     my_rows = db.execute(
         select(
             ConversationParticipant.conversation_id,
@@ -173,6 +192,10 @@ def open_dm(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ConversationOut:
+    """Open (get or create) the direct-message conversation with another player.
+
+    The DM is unique per pair of users, so repeated calls return the same
+    conversation. Raises 400 for yourself, 404 if the player doesn't exist."""
     if user_id == current_user.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cannot message yourself")
     other = db.get(User, user_id)
@@ -195,6 +218,12 @@ def open_reservation_chat(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ConversationOut:
+    """Open (get or create) the group chat attached to a reservation.
+
+    Only the booker or an invited guest may open it (403 otherwise, 404 if
+    the reservation doesn't exist). Each call re-syncs participants with
+    the reservation's current booker and guests (new guests are added;
+    removed ones are not pruned)."""
     reservation = db.get(Reservation, reservation_id)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -231,6 +260,12 @@ def list_messages(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[Message]:
+    """Return up to `limit` (max 200) most recent messages, oldest first, with
+    reaction summaries.
+
+    Participants only (403 otherwise). Side effect: marks the conversation
+    read for the caller by setting `last_read_at` to the database's `now()`
+    and committing."""
     if not chat.is_participant(db, conversation_id, current_user.id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Not a participant in this conversation"
@@ -281,6 +316,11 @@ async def send_message(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Message:
+    """Post a text message to a conversation and push it to other participants.
+
+    Participants only (403 otherwise); body validation is `MessageCreate`'s.
+    The message is committed first, then broadcast as a `"message"` event
+    over `/ws/chat` to the other participants connected to this process."""
     if not chat.is_participant(db, conversation_id, current_user.id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Not a participant in this conversation"
@@ -310,6 +350,12 @@ async def send_message_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Message:
+    """Post an image message (multipart: `file`, optional `body` caption).
+
+    Participants only (403). The image is validated, compressed and stored
+    by `images.compress_and_store_chat_attachment` (400 for an unsupported,
+    oversized or invalid image); the caption is stripped and truncated to
+    1000 characters. Committed, then broadcast like `send_message`."""
     if not chat.is_participant(db, conversation_id, current_user.id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Not a participant in this conversation"
@@ -336,6 +382,9 @@ async def send_message_image(
 async def _broadcast_new_message(
     db: Session, conversation_id: uuid.UUID, sender_id: uuid.UUID, message: Message
 ) -> None:
+    """Push a just-committed message as a `"message"` WebSocket event to every
+    participant except its sender (only those currently connected receive
+    it)."""
     recipients = [
         uid for uid in chat.participant_ids(db, conversation_id) if uid != sender_id
     ]
@@ -359,6 +408,12 @@ async def delete_message(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Soft-delete one of the caller's own messages.
+
+    The row stays as a tombstone: body and image are cleared and
+    `deleted_at` is set. Other participants get a `"message_deleted"`
+    WebSocket event. Raises 404 if the message isn't in this conversation,
+    403 if the caller isn't its sender."""
     message = db.get(Message, message_id)
     if message is None or message.conversation_id != conversation_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Message not found")
@@ -401,6 +456,18 @@ async def react_to_message(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Message:
+    """Toggle the caller's emoji reaction on a message.
+
+    Adds the reaction if absent, removes it if present, then broadcasts a
+    `"reaction"` event (with `action` `added`/`removed`) to the other
+    participants and returns the message with updated reaction summaries.
+
+    Raises:
+        403: caller is not a participant.
+        404: message not in this conversation.
+        409: message was deleted, or a concurrent duplicate toggle hit the
+            unique constraint ("Try again").
+        400: emoji is not in `ALLOWED_REACTION_EMOJI`."""
     if not chat.is_participant(db, conversation_id, current_user.id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Not a participant in this conversation"
@@ -458,6 +525,13 @@ async def react_to_message(
 
 @router.websocket("/ws/chat")
 async def chat_websocket(websocket: WebSocket, db: Session = Depends(get_db)) -> None:
+    """Real-time push channel for chat (receive-only for the client).
+
+    The client must send `{"type": "auth", "token": "<JWT>"}` as its first
+    frame within 5 seconds (not a query-string token, ADR-004); a missing,
+    invalid or late token, or an unknown user, closes the socket with
+    1008 (policy violation). After that the socket is registered in
+    `chat_hub` until the client disconnects; incoming frames are ignored."""
     await websocket.accept()
     try:
         auth_frame = await asyncio.wait_for(websocket.receive_json(), timeout=5)

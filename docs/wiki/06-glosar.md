@@ -19,7 +19,7 @@ Definice platí v cílovém dokumentu. Tato stránka ho jen ukazuje.
 | **VE-xx.y** | akceptační příklad (Setup → akce → očekávání). Automatický test se jmenuje stejně: VE-03.6 → `test_ve_03_6_*` | tabulky pod každou OP; přehled v [§10](../specification.md#10-verification-traceability) |
 | **D-xx** | rozhodnutí ve specifikaci (např. D-01: hold blokuje kurt už od Create) | [§8](../specification.md#8-decisions-assumptions-unknowns) |
 | **A-xx**, **U-xx** | předpoklady (např. A-01 hold 5 min) a neznámé | tamtéž |
-| **G-01** | známá mezera: denní přehled dostupnosti ignoruje blokace areálu (mimo baseline) | [Evidence C02](../evidence-and-evolution.md#zbývající-předpoklad--neznámá-remaining-assumptions--unknowns) |
+| **G-01** | mezera zapsaná v C02: denní přehled dostupnosti (mimo baseline) ignoroval blokace areálu; uzavřená PR #52 (2026-09-22), uzavření zapsané dodatečně | [Evidence C02](../evidence-and-evolution.md#zbývající-předpoklad--neznámá-remaining-assumptions--unknowns), [Follow-up 2026-12-06 (2)](../evidence-and-evolution.md#follow-up-2026-12-06-2--g-01-was-closed-in-september-the-closure-was-not-recorded) |
 | **Q** | vybraný budoucí tlak z Project Frame (souběžná potvrzení téhož slotu) | [`intent-and-change.md`](../intent-and-change.md#selected-future-pressure) |
 
 ## Architektura a návrh

@@ -3,6 +3,7 @@ import { useSportLabels } from "@/components/shared/sport-icon"
 import { useTranslation } from "@/lib/i18n"
 import type { SportType } from "@/types"
 
+/** Sports offered as chips, in display order. */
 const SPORT_TYPES: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
 
 /** Single-choice sport chips with an "any sport" option (team forms, discovery filters). */

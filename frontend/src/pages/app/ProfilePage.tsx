@@ -49,11 +49,18 @@ import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { Court, Review } from "@/types"
 
-// Mirrors the backend's MAX_REVIEW_IMAGES — server is the real enforcement.
+/** Photo limit per review. Mirrors the backend's MAX_REVIEW_IMAGES — server is the real enforcement. */
 const MAX_REVIEW_IMAGES = 4
+/** Tabs of the own-profile page, selected by `?tab=` (absent = `overview`). */
 type Tab = "overview" | "achievements" | "challenges" | "favorites" | "reviews"
+/** Every valid `Tab`, used to validate the `?tab=` URL parameter. */
 const TABS: Tab[] = ["overview", "achievements", "challenges", "favorites", "reviews"]
 
+/**
+ * Overview tab: personal stat tiles (`GET /stats/me`), skill ratings and recent matches from
+ * the user's own public profile (`GET /users/{id}/profile`), and up to three active,
+ * not-yet-completed challenges (`GET /challenges/mine`).
+ */
 function OverviewTab() {
   const { user, token } = useAuth()
   const { t } = useTranslation()
@@ -191,6 +198,7 @@ function OverviewTab() {
   )
 }
 
+/** Favorite courts as cards (`GET /favorites/mine`), each removable via `DELETE /favorites/{court_id}`. */
 function FavoritesTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -242,6 +250,13 @@ function FavoritesTab() {
   )
 }
 
+/**
+ * The user's own reviews (`GET /reviews/mine`) with court name, rating, helpful/comment
+ * counts and any manager reply. Photos can be added (compressed client-side, then
+ * `POST /reviews/{id}/images`, at most `MAX_REVIEW_IMAGES`) or removed
+ * (`DELETE /reviews/{id}/images/{image_id}`); a review can be deleted after a confirm
+ * dialog (`DELETE /reviews/{id}`). Court names come from `useCourts()`.
+ */
 function ReviewsTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -374,6 +389,10 @@ function ReviewsTab() {
   )
 }
 
+/**
+ * All achievements with the user's unlock state (`GET /achievements/mine`), unlocked ones
+ * first, each showing when it was earned or that it is still locked.
+ */
 function AchievementsTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -442,6 +461,10 @@ function AchievementsTab() {
   )
 }
 
+/**
+ * Every challenge with the user's progress (`GET /challenges/mine`), labelled completed,
+ * upcoming, active or ended relative to the current time, with a progress bar capped at 100 %.
+ */
 function ChallengesTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -497,6 +520,12 @@ function ChallengesTab() {
   )
 }
 
+/**
+ * The signed-in user's own profile at `/app/profile` (`ProtectedRoute`, any role): a header
+ * with avatar, role, bio and privacy state (from `GET /users/{id}/profile`), links to the
+ * public view and to settings, then the tabs in `?tab=` — overview, achievements,
+ * challenges, favorites and reviews — each loading its own data.
+ */
 function ProfilePage() {
   const { user, token } = useAuth()
   const { t } = useTranslation()

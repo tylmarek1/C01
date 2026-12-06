@@ -90,11 +90,11 @@ Everything a venue manager can do, plus:
 | **Resource** | `Court`: sport type (TENNIS / VOLLEYBALL / BADMINTON), indoor/outdoor, active flag; each court belongs to a `Venue` |
 | **Reservation** | one court, one user, one time slot `[start_time, end_time)`, timestamptz |
 | **User** | `Player` (books/confirms/cancels own reservations), `Venue manager` (manages the courts of their own venues and acts on those venues' reservations), or `Admin` (everything a venue manager can, plus role management and permanently deleting a court) |
-| **States** | `PENDING` (a 5-minute hold) `→ CONFIRMED`; on courts that require approval `PENDING → PENDING_APPROVAL → CONFIRMED / REJECTED`; `→ CANCELLED` before the start; unanswered holds/requests `→ EXPIRED`; then `CHECKED_IN → COMPLETED / NO_SHOW`. Full lifecycle: [`docs/specification.md`](docs/specification.md) |
+| **States** | `PENDING` (a 5-minute hold) `→ CONFIRMED`; on courts that require approval `PENDING → PENDING_APPROVAL → CONFIRMED / REJECTED`; `→ CANCELLED` before the start; unanswered holds/requests `→ EXPIRED`; then `CONFIRMED → CHECKED_IN → COMPLETED`, or `CONFIRMED → NO_SHOW` when the slot ends without a check-in. Full lifecycle: [`docs/specification.md`](docs/specification.md) |
 | **Operations** | create · check availability · confirm · cancel · approve/reject (approval-required courts) |
 | **Common rule** | two reservations that hold a court (`PENDING`, `PENDING_APPROVAL`, `CONFIRMED`, `CHECKED_IN`) must never overlap |
 | **Domain-specific rule** | a reservation must be 60/90/120 minutes, start on `:00`/`:30`, and lie fully within the venue's opening hours (07:00–22:00 unless a manager changes them) |
-| **External boundary** | Notification Service — currently implemented as in-app notifications; e-mail delivery was the original plan and is not yet built |
+| **External boundary** | Notification Service — currently implemented as in-app notifications plus browser Web Push (sent after commit from an outbox, ADR-005); e-mail delivery was the original plan and is not yet built |
 
 Full rationale, assumptions, open unknowns and the domain's selected
 future pressure are in [`docs/intent-and-change.md`](docs/intent-and-change.md).
@@ -117,8 +117,9 @@ server-side sessions (ADR-003). Full rationale and every other decision:
 
 Schema changes go through Alembic migrations (ADR-006,
 `uv run alembic upgrade head`). CI (`.github/workflows/ci.yml`) runs the backend suite
-against PostgreSQL 16 and the frontend build + lint on every pull request, push to `main` and
-`v*` tag.
+against PostgreSQL 16, the frontend build + lint, and a documentation check (every backend and
+frontend module, class, function, component and hook has a docstring; the same script generates
+the code reference in `docs/wiki/`) on every pull request, push to `main` and `v*` tag.
 
 ## Prerequisites
 
@@ -134,7 +135,7 @@ docker compose up -d --wait db   # start PostgreSQL on localhost:5432 (from the 
 cd backend
 uv sync                          # create .venv and install dependencies
 uv run pytest -v                 # run tests against the real database
-uv run python -m reservations.seed        # insert a few demo courts
+uv run python -m reservations.seed        # demo venue, courts, accounts and reservations
 uv run fastapi dev src/reservations/main.py &   # API at http://localhost:8000 (docs: /docs)
 curl localhost:8000/health       # -> {"status":"ok"}
 
@@ -217,7 +218,7 @@ POST /reservations {court_id, start_time, end_time} (bearer token)
 | Exercise | Artifacts | Tests / evidence | Tag / commit |
 |---|---|---|---|
 | C01 | `docs/intent-and-change.md` (Project Frame) | `docs/evidence-and-evolution.md` § "C01 Engineering Spike" | PR #5 |
-| C02 | `docs/specification-v0.1.md` (baseline), `docs/specification-v0.2.md` (approval change), `docs/change-c02-impact.md`; current `docs/specification.md` (v0.4) | `backend/tests/test_spec_baseline.py` (VE-01…04), `backend/tests/test_approval_api.py` (VE-05…08) — each test name starts with its VE id; § "Evidence C02" | commit `ede421d` (PR #9) |
+| C02 | `docs/specification-v0.1.md` (baseline), `docs/specification-v0.2.md` (approval change), `docs/change-c02-impact.md`; current `docs/specification.md` (v0.4) | `backend/tests/test_spec_baseline.py` (VE-01…04), `backend/tests/test_approval_api.py` (VE-05…08), later VE examples in further files (spec §10) — each test name starts with its VE id; § "Evidence C02" | commit `ede421d` (PR #9) |
 | C03 | `docs/architecture-and-decisions.md` § "C03 Part A" and § "C03 — Architecture" (ADR-005) | `backend/tests/test_architecture.py`; § "C03 — Architecture Evidence" | `c03-architecture` |
 | C04 | none — the course had no C04 assignment (C03 took its place; the slot was the CP1 checkpoint, `docs/course/C02.md` "Vztah k CP1") | — | — |
 | C05 | `docs/architecture-and-decisions.md` § "C05 Detailed Design" (unit: `backend/src/reservations/lifecycle.py`) | `backend/tests/test_lifecycle.py` (DD-T1…T9); § "C05 DD Verification Evidence" | `c05-detailed-design` |

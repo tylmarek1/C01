@@ -1,3 +1,11 @@
+"""Teams API under `/teams` — creating teams, managing the roster and
+roles, public discovery with join requests, and each team's chat.
+
+Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN
+(add/remove plain members, handle join requests, edit details/avatar),
+MEMBER (read the team and its chat). Every roster change re-syncs the
+team conversation's participants via `chat.get_or_create_team_conversation`."""
+
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -40,6 +48,9 @@ router = APIRouter(prefix="/teams", tags=["teams"])
 
 
 def _to_out(db: Session, team: Team, viewer_id: uuid.UUID) -> TeamOut:
+    """Build the full `TeamOut` for a team: members (with user summaries, in
+    join order) and `my_role` — the viewer's role, defaulting to MEMBER when
+    the viewer isn't on the roster."""
     rows = db.execute(
         select(TeamMember, User)
         .join(User, User.id == TeamMember.user_id)
@@ -74,6 +85,7 @@ def _to_out(db: Session, team: Team, viewer_id: uuid.UUID) -> TeamOut:
 def _get_membership(
     db: Session, team_id: uuid.UUID, user_id: uuid.UUID
 ) -> TeamMember | None:
+    """Return the user's `TeamMember` row in the team, or None."""
     return db.scalar(
         select(TeamMember)
         .where(TeamMember.team_id == team_id)
@@ -82,6 +94,8 @@ def _get_membership(
 
 
 def _require_member(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember:
+    """Return the user's membership in the team, raising 403 if they aren't a
+    member."""
     membership = _get_membership(db, team_id, user_id)
     if membership is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not a member of this team")
@@ -96,6 +110,8 @@ def _can_manage(role: TeamRole) -> bool:
 
 
 def _require_manager(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember:
+    """Return the user's membership, raising 403 unless they are a member with
+    OWNER or CAPTAIN role (see `_can_manage`)."""
     membership = _require_member(db, team_id, user_id)
     if not _can_manage(membership.role):
         raise HTTPException(
@@ -105,6 +121,7 @@ def _require_manager(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> Tea
 
 
 def _get_team_or_404(db: Session, team_id: uuid.UUID) -> Team:
+    """Load a team by id, raising 404 if it doesn't exist."""
     team = db.get(Team, team_id)
     if team is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Team not found")
@@ -117,6 +134,10 @@ def create_team(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Create a team with the caller as its OWNER and set up its chat.
+
+    Team names are unique (409 if taken). Creates the team, the owner's
+    membership and the team conversation in one commit."""
     existing = db.scalar(select(Team).where(Team.name == payload.name))
     if existing is not None:
         raise HTTPException(
@@ -142,6 +163,8 @@ def create_team(
 def list_my_teams(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[TeamOut]:
+    """List every team the caller belongs to (any role), newest team first,
+    each with its full roster."""
     team_ids = list(
         db.scalars(
             select(TeamMember.team_id).where(TeamMember.user_id == current_user.id)
@@ -228,6 +251,8 @@ def get_team(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Return a team with its roster. Members only: 404 if the team doesn't
+    exist, 403 if the caller isn't on it."""
     team = _get_team_or_404(db, team_id)
     _require_member(db, team_id, current_user.id)
     return _to_out(db, team, current_user.id)
@@ -240,6 +265,11 @@ def update_team(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Partially update a team's details (only fields sent are changed).
+
+    Owner or captain (403 otherwise); changing `is_public` is owner-only
+    (403). A new name must not belong to another team (409). Raises 404 if
+    the team doesn't exist."""
     team = _get_team_or_404(db, team_id)
     membership = _require_manager(db, team_id, current_user.id)
 
@@ -267,6 +297,11 @@ def upload_team_avatar(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Upload a new team avatar (multipart `file`) — owner or captain only.
+
+    The image is validated, compressed and stored by
+    `images.compress_and_store_team_avatar` (400 for a bad image); the
+    previous file is not deleted. Raises 404 / 403."""
     team = _get_team_or_404(db, team_id)
     _require_manager(db, team_id, current_user.id)
 
@@ -282,6 +317,8 @@ def get_team_chat(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ConversationOut:
+    """Open (get or create) the team's group conversation, re-syncing its
+    participants to the current roster. Members only (404 / 403)."""
     team = _get_team_or_404(db, team_id)
     _require_member(db, team_id, current_user.id)
 
@@ -302,6 +339,12 @@ def add_team_member(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Add a player to the team directly, by `user_id` or by exact `email`.
+
+    Owner or captain only (403). Raises 404 if the team or the player
+    doesn't exist. Adding an existing member is a no-op; a new member gets
+    the MEMBER role, joins the team chat, is notified (TEAM_MEMBER_ADDED)
+    and gets a JOINED_TEAM activity event."""
     team = _get_team_or_404(db, team_id)
     _require_manager(db, team_id, current_user.id)
 
@@ -338,6 +381,11 @@ def set_member_role(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Promote a member to CAPTAIN or demote a captain back to MEMBER.
+
+    Owner only (403). Raises 400 for any other target role (ownership can't
+    be granted here), 404 if the target isn't a member, 409 if the target is
+    the owner."""
     team = _get_team_or_404(db, team_id)
     my_membership = _require_member(db, team_id, current_user.id)
     if my_membership.role != TeamRole.OWNER:
@@ -370,6 +418,13 @@ def remove_team_member(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Remove a member from the team, or leave it yourself.
+
+    Anyone may remove themselves; otherwise the owner may remove anyone and
+    a captain only plain members (403). The last remaining owner can never
+    be removed (409 — delete the team instead). Raises 404 if the team or
+    the target membership doesn't exist. The team chat is re-synced, so the
+    removed player loses access to it immediately."""
     team = _get_team_or_404(db, team_id)
     my_membership = _require_member(db, team_id, current_user.id)
 
@@ -423,6 +478,11 @@ def request_to_join(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamJoinRequest:
+    """Ask to join a public team; notifies its owner and captains.
+
+    Raises 404 if the team doesn't exist, 403 if it isn't public, 409 if the
+    caller is already a member or already has a request row for this team
+    (unique per team and user — including a previously decided one)."""
     team = _get_team_or_404(db, team_id)
     if not team.is_public:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "This team isn't public")
@@ -465,6 +525,8 @@ def list_join_requests(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[TeamJoinRequest]:
+    """List the team's pending join requests, oldest first — owner or captain
+    only (404 / 403)."""
     _get_team_or_404(db, team_id)
     _require_manager(db, team_id, current_user.id)
 
@@ -481,6 +543,10 @@ def list_join_requests(
 def _get_pending_join_request(
     db: Session, team_id: uuid.UUID, request_id: uuid.UUID
 ) -> TeamJoinRequest:
+    """Load a join request of this team that is still PENDING.
+
+    Raises 404 if it doesn't exist or belongs to another team, 409 if it has
+    already been accepted or declined."""
     join_request = db.get(TeamJoinRequest, request_id)
     if join_request is None or join_request.team_id != team_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Join request not found")
@@ -498,6 +564,12 @@ def accept_join_request(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamOut:
+    """Accept a pending join request — owner or captain only.
+
+    Marks the request ACCEPTED, adds the requester as MEMBER (if not
+    already on the team) and to the team chat, notifies them
+    (TEAM_JOIN_REQUEST_ACCEPTED) and emits a JOINED_TEAM activity event.
+    Raises 404 / 403 / 409 (request already decided)."""
     team = _get_team_or_404(db, team_id)
     _require_manager(db, team_id, current_user.id)
     join_request = _get_pending_join_request(db, team_id, request_id)
@@ -539,6 +611,11 @@ def decline_join_request(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TeamJoinRequest:
+    """Decline a pending join request — owner or captain only.
+
+    The request row is kept with status DECLINED and the requester is
+    notified (TEAM_JOIN_REQUEST_DECLINED). Raises 404 / 403 / 409 (already
+    decided)."""
     team = _get_team_or_404(db, team_id)
     _require_manager(db, team_id, current_user.id)
     join_request = _get_pending_join_request(db, team_id, request_id)
@@ -565,6 +642,10 @@ def cancel_join_request(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Withdraw the caller's own pending join request (hard delete).
+
+    Raises 404 if the request doesn't exist in this team, 409 if it was
+    already decided, 403 if it belongs to someone else."""
     join_request = _get_pending_join_request(db, team_id, request_id)
     if join_request.user_id != current_user.id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not your join request")
@@ -582,6 +663,11 @@ def delete_team(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
+    """Permanently delete a team — owner only (403 otherwise, 404 if missing).
+
+    Deletes, in dependency order, the team chat's messages and participants
+    and the conversation itself, all join requests, all memberships, then
+    the team, in one commit."""
     team = _get_team_or_404(db, team_id)
     membership = _require_member(db, team_id, current_user.id)
     if membership.role != TeamRole.OWNER:

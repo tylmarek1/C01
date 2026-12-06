@@ -15,6 +15,9 @@ from typing import Protocol
 
 @dataclass(frozen=True)
 class ChargeResult:
+    """Outcome of `PaymentGateway.charge`: `ok`, the provider's reference for a
+    successful charge (needed to refund it later), or an `error` message."""
+
     ok: bool
     provider_ref: str | None = None
     error: str | None = None
@@ -22,11 +25,17 @@ class ChargeResult:
 
 @dataclass(frozen=True)
 class RefundResult:
+    """Outcome of `PaymentGateway.refund`: `ok`, or an `error` message."""
+
     ok: bool
     error: str | None = None
 
 
 class PaymentGateway(Protocol):
+    """The two calls `payments.py` needs from a payment provider; `name`
+    identifies the provider. Implementations do network I/O, so they are only
+    called outside a database transaction (ADR-010)."""
+
     name: str
 
     def charge(
@@ -36,11 +45,17 @@ class PaymentGateway(Protocol):
         currency: str,
         *,
         decline: bool = False,
-    ) -> ChargeResult: ...
+    ) -> ChargeResult:
+        """Charge `amount` in `currency` for our payment `payment_id`
+        (usable as an idempotency key). `decline` asks a test gateway to
+        refuse; a real provider may ignore it. Must not raise for a declined
+        card — report it as `ok=False`."""
+        ...
 
-    def refund(
-        self, provider_ref: str, amount: Decimal, currency: str
-    ) -> RefundResult: ...
+    def refund(self, provider_ref: str, amount: Decimal, currency: str) -> RefundResult:
+        """Refund `amount` in `currency` of the charge identified by
+        `provider_ref`; a failure is reported as `ok=False`."""
+        ...
 
 
 class MockGateway:
@@ -57,11 +72,14 @@ class MockGateway:
         *,
         decline: bool = False,
     ) -> ChargeResult:
+        """Approve the charge with reference `mock_<payment id hex>`, or decline
+        it when `decline=True`. No I/O."""
         if decline:
             return ChargeResult(ok=False, error="Card declined (simulated)")
         return ChargeResult(ok=True, provider_ref=f"mock_{payment_id.hex}")
 
     def refund(self, provider_ref: str, amount: Decimal, currency: str) -> RefundResult:
+        """Always succeed. No I/O."""
         return RefundResult(ok=True)
 
 
@@ -69,6 +87,8 @@ _gateway: PaymentGateway = MockGateway()
 
 
 def get_gateway() -> PaymentGateway:
+    """The gateway currently in use (MockGateway unless a test swapped it with
+    `set_gateway`)."""
     return _gateway
 
 

@@ -1,3 +1,8 @@
+"""The FastAPI application: lifespan (background worker + push dispatcher),
+CORS and request-context middleware, the cached `/static` upload mount,
+every router, and the two app-wide exception handlers (503 for a database
+outage, logged 500 for an unhandled bug)."""
+
 import asyncio
 import logging
 import os
@@ -42,6 +47,12 @@ worker_logger = logging.getLogger("reservations.worker")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Start the background worker loop and the Web Push dispatcher (ADR-005)
+    as asyncio tasks for the server's lifetime, and cancel them on shutdown.
+
+    Also configures structured logging. All of it is skipped when
+    `PYTEST_CURRENT_TEST` is set, so tests never run a second worker.
+    """
     # Skipped under pytest (TestClient(app) without `with` never triggers
     # lifespan anyway, but `uv run pytest` also sets this so a `with`-style
     # test client wouldn't accidentally spin up a second worker loop either).
@@ -87,6 +98,8 @@ class _CachedStaticFiles(StaticFiles):
     with the server on every page view."""
 
     def file_response(self, *args, **kwargs) -> Response:
+        """Serve the file as StaticFiles does, adding a one-year `immutable`
+        Cache-Control header."""
         response = super().file_response(*args, **kwargs)
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
@@ -148,4 +161,7 @@ async def log_unhandled_exception(request: Request, exc: Exception) -> JSONRespo
 
 @app.get("/health")
 def health() -> dict[str, str]:
+    """Liveness probe. Public, no authentication; always returns `{"status": "ok"}`
+    while the process is serving requests. Does not touch the database.
+    """
     return {"status": "ok"}

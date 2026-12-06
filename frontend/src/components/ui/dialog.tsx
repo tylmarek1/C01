@@ -5,22 +5,27 @@ import { XIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslation } from "@/lib/i18n"
 
+/** Modal dialog root (Radix Dialog) — owns the open state. */
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
+/** Element that opens the dialog on click. */
 function DialogTrigger(props: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
+/** Portals dialog content to the end of `document.body`. */
 function DialogPortal(props: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
+/** Element that closes the dialog on click. */
 function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
+/** Dimmed backdrop rendered behind dialog and sheet content. */
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
@@ -34,6 +39,7 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
   )
 }
 
+/** Top-right X button shared by `DialogContent` and `SheetContent`; its screen-reader label is translated (`common.close`). */
 function CloseButton({ className }: { className?: string }) {
   const { t } = useTranslation()
   return (
@@ -50,6 +56,8 @@ function CloseButton({ className }: { className?: string }) {
   )
 }
 
+/** Dialog panel with overlay: a bottom sheet on mobile, a centred modal from `sm` up.
+ * `showCloseButton={false}` hides the built-in X (e.g. when the footer already has a Cancel button). */
 function DialogContent({
   className,
   children,
@@ -108,10 +116,12 @@ function SheetContent({
   )
 }
 
+/** Stack for the dialog title and description. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="dialog-header" className={cn("flex flex-col gap-1.5 pr-8 text-left", className)} {...props} />
 }
 
+/** Action row of a dialog — stacked full-width on mobile, right-aligned from `sm` up. */
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -122,6 +132,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Dialog heading; Radix wires it to the dialog's `aria-labelledby`. */
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
@@ -132,6 +143,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   )
 }
 
+/** Muted supporting text; Radix wires it to the dialog's `aria-describedby`. */
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description

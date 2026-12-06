@@ -3,6 +3,7 @@ import { Separator as SeparatorPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Hairline divider (Radix Separator); decorative by default, so screen readers skip it. */
 function Separator({
   className,
   orientation = "horizontal",

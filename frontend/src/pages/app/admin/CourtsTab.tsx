@@ -39,9 +39,12 @@ import { cn } from "@/lib/utils"
 import { PriceRulesDialog } from "@/pages/app/admin/PriceRulesDialog"
 import type { Amenity, Court, SportType, Venue } from "@/types"
 
+/** Sport options of the court form. */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
+/** Gallery photo limit per court — mirrors the backend's `MAX_GALLERY_IMAGES`, which enforces it. */
 const MAX_GALLERY = 8
 
+/** Controlled state of the court form; the price stays a string so an empty field means "no base rate". */
 interface CourtFormValues {
   name: string
   sport_type: SportType
@@ -53,6 +56,7 @@ interface CourtFormValues {
   venue_id: string
 }
 
+/** Defaults for a new court (tennis, outdoor, no approval, no price, no venue yet). */
 const EMPTY_FORM: CourtFormValues = {
   name: "",
   sport_type: "TENNIS",
@@ -64,6 +68,7 @@ const EMPTY_FORM: CourtFormValues = {
   venue_id: "",
 }
 
+/** Form values for editing `court`, or the empty form for a new court placed in the first managed venue. */
 function formValuesFromCourt(court?: Court, venues: Venue[] = []): CourtFormValues {
   // A new court goes to the first venue the user manages unless they pick another.
   if (!court) return { ...EMPTY_FORM, venue_id: venues[0]?.id ?? "" }
@@ -79,6 +84,16 @@ function formValuesFromCourt(court?: Court, venues: Venue[] = []): CourtFormValu
   }
 }
 
+/**
+ * Create/edit dialog for a court: name (required), sport, indoor, "requires approval"
+ * (BR-11 — switching it affects only future confirms), description, amenities, an optional
+ * non-negative base hourly price and, when creating with several managed venues, the venue.
+ * The parent persists the values through `onSaved`. When editing, it also manages photos
+ * directly: replace the cover (`POST /courts/{id}/image`) and add/remove gallery images
+ * (`POST /courts/{id}/images`, `DELETE /courts/{id}/images/{image_id}`, at most
+ * `MAX_GALLERY`), each compressed client-side and followed by `onImageUploaded`. The form
+ * is reset from `court` every time the dialog opens.
+ */
 function CourtFormDialog({
   court,
   open,
@@ -135,6 +150,7 @@ function CourtFormDialog({
   const nameError = touched && values.name.trim().length === 0 ? t("admin.court.nameRequired") : null
   const priceError = values.price_per_hour !== "" && Number(values.price_per_hour) < 0 ? t("admin.court.priceInvalid") : null
 
+  /** Validates name and price, awaits `onSaved` and closes the dialog only if it succeeded. */
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     setTouched(true)
@@ -382,9 +398,16 @@ function CourtFormDialog({
   )
 }
 
+/** Look-back window, in days, of the utilization heatmap. */
 const UTILIZATION_DAYS = 30
+/** Heatmap rows: weekday indices 0 = Monday … 6 = Sunday. */
 const UTILIZATION_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
 
+/**
+ * Weekday × hour occupancy heatmap of one court over the last `UTILIZATION_DAYS` days from
+ * `GET /admin/courts/{id}/utilization` (booked vs. bookable slots per cell); the hour
+ * columns follow whatever hours the backend returns, i.e. the venue's opening hours (ADR-009).
+ */
 function CourtUtilizationDialog({ court, open, onOpenChange }: { court: Court; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -434,6 +457,15 @@ function CourtUtilizationDialog({ court, open, onOpenChange }: { court: Court; o
   )
 }
 
+/**
+ * Admin "Courts" tab: every court including deactivated ones
+ * (`GET /courts?include_inactive=true`), narrowed client-side to the manager's own venues
+ * (ADR-008; an admin sees all), searchable and filterable by visibility. Per court: a
+ * visibility switch (`PATCH /courts/{id}` with `active`), edit (`CourtFormDialog`,
+ * `PATCH /courts/{id}`), rates (`PriceRulesDialog`), the utilization heatmap and — admins
+ * only — delete (`DELETE /courts/{id}`, which the backend allows only for a court with no
+ * reservation history). New courts are created with `POST /courts`.
+ */
 function CourtsTab() {
   const { token, user: currentUser } = useAuth()
   const { t } = useTranslation()
@@ -457,6 +489,7 @@ function CourtsTab() {
   // A venue manager only manages their own venues' courts (ADR-008); an admin sees every venue.
   const courts = isAdmin || !venues ? allCourts : allCourts?.filter((court) => venueName.has(court.venue_id))
 
+  /** Refetches the admin court list and the public court list after any court change. */
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["admin-courts"] })
     queryClient.invalidateQueries({ queryKey: ["courts"] })

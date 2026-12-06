@@ -3,6 +3,7 @@ import { PAYMENT_STATUS_VARIANT, usePaymentStatusLabels } from "@/lib/payment-st
 import { STATUS_VARIANT, useStatusLabels } from "@/lib/reservation-status"
 import type { PaymentStatus, ReservationStatus } from "@/types"
 
+/** Badge for a reservation status — translated label, colour from `STATUS_VARIANT`, with a leading dot. */
 function StatusBadge({ status, className }: { status: ReservationStatus; className?: string }) {
   const labels = useStatusLabels()
   return (
@@ -12,6 +13,7 @@ function StatusBadge({ status, className }: { status: ReservationStatus; classNa
   )
 }
 
+/** Badge for a reservation's payment status — translated label, colour from `PAYMENT_STATUS_VARIANT`. */
 function PaymentBadge({ status, className }: { status: PaymentStatus; className?: string }) {
   const labels = usePaymentStatusLabels()
   return (

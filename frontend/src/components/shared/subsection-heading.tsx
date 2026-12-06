@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
+/** Props of `SubsectionHeading`; `count` is shown zero-padded in brackets after the title, `action` sits right-aligned. */
 interface SubsectionHeadingProps {
   title: ReactNode
   description?: ReactNode

@@ -48,7 +48,11 @@ def notify_approval_requested(db: Session, reservation: Reservation) -> None:
 
 
 def submit_for_approval(db: Session, reservation: Reservation, actor_id) -> None:
-    """PENDING -> PENDING_APPROVAL: the player's Confirm on an approval-required court."""
+    """PENDING -> PENDING_APPROVAL: the player's Confirm on an approval-required court.
+
+    Runs `lifecycle.transition` (raises TransitionRejected 409 if a guard
+    fails), then sets the BR-12 approval deadline and notifies the owner and
+    the venue's staff. The caller holds the reservation lock and commits."""
     transition(db, reservation, ReservationStatus.PENDING_APPROVAL, actor_id=actor_id)
     reservation.approval_expires_at = approval_deadline(reservation.start_time)
     notify_approval_requested(db, reservation)

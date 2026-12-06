@@ -1,3 +1,5 @@
+"""`ReservationEvent` and `ReservationEventType` — a reservation's own history trail."""
+
 import enum
 import uuid
 from datetime import datetime
@@ -10,6 +12,10 @@ from reservations.models.user import User
 
 
 class ReservationEventType(enum.StrEnum):
+    """What a `ReservationEvent` records: creation, each lifecycle transition
+    (one value per target status; SUBMITTED for the move to
+    PENDING_APPROVAL), or a TIME_CHANGED reschedule."""
+
     CREATED = "CREATED"
     SUBMITTED = "SUBMITTED"  # PENDING -> PENDING_APPROVAL
     CONFIRMED = "CONFIRMED"

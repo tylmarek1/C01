@@ -33,7 +33,9 @@ def _send_to_subscriptions(db: Session, delivery: PushDelivery) -> str | None:
     """Push to every subscription the user has right now. Returns the last
     transient error, or None if nothing needs retrying."""
     subscriptions = list(
-        db.scalars(select(PushSubscription).where(PushSubscription.user_id == delivery.user_id))
+        db.scalars(
+            select(PushSubscription).where(PushSubscription.user_id == delivery.user_id)
+        )
     )
     payload = json.dumps({"title": delivery.title, "body": delivery.message})
     error = None
@@ -95,6 +97,8 @@ def dispatch_due(db: Session, now: datetime | None = None) -> int:
 
 
 def dispatch_once(session_factory: sessionmaker) -> None:
+    """One dispatcher cycle: open a session, send whatever is due (`dispatch_due`)
+    and commit. Called repeatedly by `worker.run_push_dispatcher`."""
     with session_factory() as db:
         dispatch_due(db)
         db.commit()

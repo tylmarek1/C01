@@ -1,3 +1,5 @@
+"""Request/response schemas for teams, their members and join requests."""
+
 import uuid
 from datetime import datetime
 
@@ -8,6 +10,8 @@ from reservations.schemas.auth import UserOut
 
 
 class TeamCreate(BaseModel):
+    """Body of `POST /teams` — the caller becomes the team's OWNER."""
+
     name: str = Field(min_length=1, max_length=80)
     sport_type: SportType | None = None
     description: str | None = Field(default=None, max_length=500)
@@ -26,6 +30,11 @@ class TeamUpdate(BaseModel):
 
 
 class TeamMemberAdd(BaseModel):
+    """Body of `POST /teams/{id}/members` — whom to add.
+
+    Exactly one of `user_id` or `email` must be given.
+    """
+
     # user_id is the primary path now that the frontend has a player-search
     # box (an id is already in hand once someone is picked from it); email
     # stays as a fallback for adding someone by an address you already know
@@ -35,12 +44,15 @@ class TeamMemberAdd(BaseModel):
 
     @model_validator(mode="after")
     def exactly_one_target(self) -> "TeamMemberAdd":
+        """Reject a body that gives both or neither of `email` and `user_id` (422)."""
         if (self.email is None) == (self.user_id is None):
             raise ValueError("Provide exactly one of email or user_id")
         return self
 
 
 class TeamMemberRoleUpdate(BaseModel):
+    """Body of the member-role change — the new role for a non-owner member."""
+
     # Owner-only, and only ever toggles a non-owner between CAPTAIN and
     # MEMBER — see api/teams.py's set_member_role for why OWNER is rejected
     # here rather than modeled as a valid target.
@@ -48,12 +60,19 @@ class TeamMemberRoleUpdate(BaseModel):
 
 
 class TeamMemberOut(BaseModel):
+    """One team member: the user, their role in the team and when they joined."""
+
     user: UserOut
     role: TeamRole
     joined_at: datetime
 
 
 class TeamOut(BaseModel):
+    """A team as seen by one of its members, with the full roster.
+
+    `my_role` is the caller's own role in the team.
+    """
+
     id: uuid.UUID
     name: str
     sport_type: SportType | None
@@ -80,6 +99,8 @@ class TeamSummaryOut(BaseModel):
 
 
 class TeamJoinRequestOut(BaseModel):
+    """A player's request to join a public team, and its status."""
+
     model_config = {"from_attributes": True}
 
     id: uuid.UUID

@@ -19,6 +19,8 @@ DEFAULT_CLOSES_MINUTE = 22 * 60
 
 
 def add_default_hours(db: Session, venue: Venue) -> None:
+    """Add the default 07:00–22:00 opening hours for all seven weekdays of a newly
+    created `venue` to the session (no flush)."""
     for weekday in range(7):
         db.add(
             VenueOpeningHours(
@@ -48,6 +50,8 @@ def hours_on(
 
 
 def instants(day: date, minutes: tuple[int, int]) -> tuple[datetime, datetime]:
+    """Turn venue-local `(opens_minute, closes_minute)` on `day` into two
+    zone-aware datetimes in VENUE_TZ."""
     midnight = datetime.combine(day, datetime.min.time(), tzinfo=VENUE_TZ)
     # Adding minutes to a zone-aware midnight keeps the wall-clock meaning
     # on a DST day too (Python datetime arithmetic is wall-clock arithmetic).

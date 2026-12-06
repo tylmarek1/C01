@@ -22,6 +22,15 @@ CENT = Decimal("0.01")
 def quote(
     db: Session, court: Court, start_time: datetime, end_time: datetime
 ) -> Decimal | None:
+    """Price of booking `court` for `[start_time, end_time)`, or None.
+
+    Walks the interval in 30-minute steps; each step costs half of the hourly
+    rate in force at its venue-local start — the first of the court's
+    `CourtPriceRule`s for that weekday whose `[start_minute, end_minute)`
+    contains the step, else the court's base `price_per_hour`. Returns None
+    as soon as a step has no rate at all. The total is rounded to cents.
+    Read-only.
+    """
     rules = list(
         db.scalars(select(CourtPriceRule).where(CourtPriceRule.court_id == court.id))
     )

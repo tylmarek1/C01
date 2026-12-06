@@ -22,6 +22,7 @@ z této složky skriptem [`to-github-wiki.py`](to-github-wiki.py), takže zdroj 
 | **30 minut**, chcete pochopit návrh | [Architektura na jedné stránce](03-architektura.md), pak [Confirm Reservation od cíle po test](04-confirm-od-cile-po-test.md) |
 | konkrétní cvičení C01–C12 | [Cvičení C01–C12](05-cviceni.md) |
 | ID, kterému nerozumíte (BR-02, VE-03.6, DD-T7, R-09 …) | [Glosář ID a pojmů](06-glosar.md) |
+| konkrétní endpoint, funkci, metodu nebo komponentu | [API](07-api.md), [Backend](08-backend.md), [Frontend](09-frontend.md) |
 
 ## Stránky
 
@@ -34,6 +35,17 @@ z této složky skriptem [`to-github-wiki.py`](to-github-wiki.py), takže zdroj 
    funkce prošlá vrstvu po vrstvě s klikacími odkazy.
 5. [Cvičení C01–C12](05-cviceni.md): co zadání chtělo, co jsme odevzdali, kde je důkaz a co chybí.
 6. [Glosář ID a pojmů](06-glosar.md): všechny řady identifikátorů a kde je která definovaná.
+
+**Referenční příručka kódu.** Tyto stránky jsou generované z docstringů a JSDoc v kódu
+skriptem [`gen-code-reference.py`](gen-code-reference.py). Dokumentace tedy žije u kódu a
+stránky ji jen sbírají. CI selže, pokud v kódu přibude nezdokumentovaná funkce, metoda, třída
+nebo komponenta.
+
+7. [API: všechny endpointy](07-api.md): metoda, cesta, obsluhující funkce a popis. Totéž
+   ukazuje běžící backend na `/docs` (Swagger UI).
+8. [Backend: moduly, třídy a funkce](08-backend.md): každý modul `backend/src/reservations/` s
+   docstringy a odkazem na řádek.
+9. [Frontend: stránky, komponenty, hooky a funkce](09-frontend.md): každý soubor `frontend/src/`.
 
 ## Hlavní dokumenty (zdroje pravdy)
 

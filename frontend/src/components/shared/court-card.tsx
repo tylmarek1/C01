@@ -10,6 +10,7 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { Court } from "@/types"
 
+/** Star + average rating + review count for a court, or a translated "no reviews" note when it has none. */
 function RatingInline({ court, className }: { court: Court; className?: string }) {
   const { t } = useTranslation()
   if (court.review_count === 0 || court.average_rating === null) {
@@ -24,6 +25,7 @@ function RatingInline({ court, className }: { court: Court; className?: string }
   )
 }
 
+/** Court's hourly price (CZK), or a "price not set" note when `price_per_hour` is null. Exported as `CourtPrice`. */
 function Price({ court, className }: { court: Court; className?: string }) {
   const { t } = useTranslation()
   if (court.price_per_hour === null) return <span className={cn("text-xs text-subtle-foreground", className)}>{t("courts.priceUnset")}</span>
@@ -35,6 +37,7 @@ function Price({ court, className }: { court: Court; className?: string }) {
   )
 }
 
+/** Up to `max` amenity icons with tooltips, then a "+N" for the rest; renders nothing for a court without amenities. */
 function AmenityIcons({ court, max = 4 }: { court: Court; max?: number }) {
   const labels = useAmenityLabels()
   if (court.amenities.length === 0) return null
@@ -57,6 +60,7 @@ function AmenityIcons({ court, max = 4 }: { court: Court; max?: number }) {
   )
 }
 
+/** Props of `CourtCard`; `selected`/`onSelect` drive the inline-picker variant, `href`/`compact` the link variants. */
 interface CourtCardProps {
   court: Court
   selected?: boolean
@@ -70,6 +74,9 @@ interface CourtCardProps {
   className?: string
 }
 
+/** A court in one of three forms: with `href` (and not `compact`) a showcase card with cover art, rating, price,
+ * amenities and an optional favourite toggle; with `href` + `compact` a linked row; without `href` a selectable row
+ * button (`aria-pressed`) that calls `onSelect` (disabled when no `onSelect` is given). */
 function CourtCard({ court, selected = false, onSelect, href, compact = false, isFavorite, onToggleFavorite, className }: CourtCardProps) {
   const { t } = useTranslation()
   const sportLabels = useSportLabels()

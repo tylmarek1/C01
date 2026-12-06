@@ -1,3 +1,6 @@
+"""Request/response schemas for courts, their gallery images and pricing (ADR-008,
+ADR-009)."""
+
 import uuid
 from datetime import datetime
 
@@ -8,6 +11,8 @@ from reservations.schemas.time_of_day import TimeOfDay, to_minute
 
 
 class CourtImageOut(BaseModel):
+    """One gallery photo of a court; `position` orders the gallery."""
+
     model_config = {"from_attributes": True}
 
     id: uuid.UUID
@@ -16,6 +21,14 @@ class CourtImageOut(BaseModel):
 
 
 class CourtOut(BaseModel):
+    """A court as shown to players and managers.
+
+    `requires_approval` marks an approval-required court (BR-11).
+    `price_per_hour` is the base rate used outside every price rule; None when
+    the court publishes no price. `active` False means the court can't be
+    booked or confirmed (the "court active" guard of BR-09).
+    """
+
     model_config = {"from_attributes": True}
 
     id: uuid.UUID
@@ -40,6 +53,12 @@ class CourtOut(BaseModel):
 
 
 class CourtCreate(BaseModel):
+    """Body of `POST /courts` (venue manager or admin).
+
+    `venue_id` may be omitted only when the caller's choice is unambiguous —
+    see the field comment (ADR-008).
+    """
+
     name: str = Field(min_length=1, max_length=100)
     # Optional while a manager manages exactly one venue (or, for an admin,
     # while only one venue exists) — then the court goes there (ADR-008).
@@ -54,6 +73,12 @@ class CourtCreate(BaseModel):
 
 
 class CourtUpdate(BaseModel):
+    """Body of `PATCH /courts/{id}` — every field optional; only fields sent change.
+
+    Switching `requires_approval` on is grandfathered: it affects only future
+    Confirms (BR-11, D-19).
+    """
+
     name: str | None = Field(default=None, min_length=1, max_length=100)
     sport_type: SportType | None = None
     indoor: bool | None = None
@@ -78,16 +103,25 @@ class PriceRuleIn(BaseModel):
 
     @model_validator(mode="after")
     def starts_before_it_ends(self) -> "PriceRuleIn":
+        """Reject a rule whose `starts_at` is not before its `ends_at` (422)."""
         if to_minute(self.starts_at) >= to_minute(self.ends_at):
             raise ValueError("starts_at must be before ends_at")
         return self
 
 
 class PriceRulesUpdate(BaseModel):
+    """Body of `PUT /courts/{id}/price-rules` — the court's complete new rule set,
+    replacing the old one (ADR-009)."""
+
     rules: list[PriceRuleIn] = Field(max_length=200)
 
 
 class PriceQuote(BaseModel):
+    """The price of one interval on a court (`GET /courts/{id}/quote`).
+
+    Computed from the court's price rules and base rate as of now (ADR-009).
+    """
+
     court_id: uuid.UUID
     start_time: datetime
     end_time: datetime

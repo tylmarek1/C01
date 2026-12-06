@@ -23,11 +23,20 @@ import { useTranslation } from "@/lib/i18n"
 import { useCourts } from "@/lib/queries"
 import type { Amenity, Court, SportType } from "@/types"
 
+/** Sports accepted from the `?sport=` URL parameter and offered as filter chips. */
 const SPORTS: SportType[] = ["TENNIS", "VOLLEYBALL", "BADMINTON"]
+/** Client-side sort orders for the court grid; `recommended` keeps the API's order. */
 type Sort = "recommended" | "rating" | "priceAsc" | "priceDesc" | "name"
+/** Every valid `Sort`, used to validate the `?sort=` URL parameter and to render the sort select. */
 const SORTS: Sort[] = ["recommended", "rating", "priceAsc", "priceDesc", "name"]
+/** Indoor/outdoor filter value (`?env=`), applied client-side on `Court.indoor`. */
 type Environment = "indoor" | "outdoor"
 
+/**
+ * Returns a sorted copy of `courts` (the input is not mutated). `rating` sorts by average
+ * rating then review count, with unrated courts last; the price sorts push courts without
+ * a price to the end; `recommended` returns the API order unchanged.
+ */
 function sortCourts(courts: Court[], sort: Sort): Court[] {
   const list = [...courts]
   switch (sort) {
@@ -44,6 +53,18 @@ function sortCourts(courts: Court[], sort: Sort): Court[] {
   }
 }
 
+/**
+ * Court catalogue at `/courts` — public, rendered in `AdaptiveLayout` (the app shell when
+ * signed in, the marketing layout otherwise). Filters (sport, amenity, indoor/outdoor,
+ * debounced search, sort) live in the URL query string so a filtered view is shareable.
+ *
+ * Data: `api.listCourts({ sport, amenity, q })` (`GET /courts`, server-side filtering,
+ * previous result kept while refetching); `useCourts()` for the per-sport chip counts;
+ * without filters also the "trending" rail (`GET /courts/trending`) and, when signed in,
+ * the "recommended" rail (`GET /courts/recommended`). Signed-in users additionally load
+ * their favorites (`GET /favorites/mine`) and can toggle a heart on each card
+ * (`POST`/`DELETE /favorites/{court_id}`).
+ */
 function CourtsPage() {
   const { user, token } = useAuth()
   const { t } = useTranslation()
@@ -64,6 +85,7 @@ function CourtsPage() {
   const [searchInput, setSearchInput] = useState(searchParams.get("q") ?? "")
   const q = searchParams.get("q") ?? undefined
 
+  /** Sets or (for an empty value) removes one query-string parameter, replacing the history entry. */
   function updateParam(key: string, value: string | undefined) {
     setSearchParams(
       (prev) => {
@@ -132,6 +154,7 @@ function CourtsPage() {
   })
   const toggleFavorite = user ? (court: Court) => favoriteMutation.mutate(court) : undefined
 
+  /** Clears the search box and every filter parameter at once. */
   function handleClearFilters() {
     setSearchInput("")
     setSearchParams(new URLSearchParams(), { replace: true })

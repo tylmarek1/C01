@@ -1,3 +1,10 @@
+"""Facility blocks: a venue manager closing a court for an interval (BR-08).
+
+A block makes the court unavailable to new bookings and availability
+checks, and creating one cancels every overlapping reservation in a blocking
+state. Blocks can repeat weekly as a series sharing a `series_id`.
+"""
+
 import uuid
 from datetime import datetime, timedelta
 
@@ -28,6 +35,11 @@ def list_facility_blocks(
     court_id: uuid.UUID | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> list[FacilityBlock]:
+    """List facility blocks in start-time order, optionally for one court.
+
+    Public (no authentication), like availability; includes past blocks and
+    blocks on inactive courts.
+    """
     stmt = select(FacilityBlock).order_by(FacilityBlock.start_time)
     if court_id is not None:
         stmt = stmt.where(FacilityBlock.court_id == court_id)
@@ -43,6 +55,15 @@ def _create_one_block(
     manager: User,
     series_id: uuid.UUID | None,
 ) -> FacilityBlock:
+    """Add one facility block and cancel the reservations it overlaps.
+
+    Every reservation on the court in a blocking state (BR-02) that overlaps
+    `[start_time, end_time)` (BR-01) is locked with `SELECT ... FOR UPDATE`,
+    moved to CANCELLED through the lifecycle with the block's reason as the
+    note, and its owner gets a FACILITY_UNAVAILABLE notification. Unlike a
+    player's cancel, nobody on the waitlist is offered the slot — the court
+    genuinely isn't available. Does not commit; the caller does.
+    """
     block = FacilityBlock(
         court_id=court.id,
         start_time=start_time,
@@ -88,6 +109,15 @@ def create_facility_block(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> FacilityBlock:
+    """Close a court for an interval, optionally every week (BR-08).
+
+    Only a manager of the court's venue or an admin (403 otherwise; 404 for an
+    unknown court). With `weeks` set, that many weekly occurrences are created,
+    each `timedelta(weeks=n)` after the first, under one shared `series_id`.
+    Every occurrence cancels the reservations it overlaps and notifies their
+    owners. All occurrences commit together; the response is only the first
+    one.
+    """
     court = db.get(Court, payload.court_id)
     if court is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
@@ -121,6 +151,12 @@ def delete_facility_block_series(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> None:
+    """Delete every occurrence of a recurring facility block.
+
+    Only a manager of the venue of every court in the series, or an admin
+    (403 otherwise); 404 if no block has that `series_id`. Reservations already
+    cancelled by the blocks stay cancelled.
+    """
     blocks = list(
         db.scalars(select(FacilityBlock).where(FacilityBlock.series_id == series_id))
     )
@@ -142,6 +178,11 @@ def delete_facility_block(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> None:
+    """Delete one facility block, reopening the court for that interval.
+
+    Only a manager of the court's venue or an admin (403 otherwise; 404 if
+    unknown). Reservations the block already cancelled stay cancelled.
+    """
     block = db.get(FacilityBlock, block_id)
     if block is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Facility block not found")

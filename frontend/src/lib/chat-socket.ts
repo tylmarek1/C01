@@ -1,18 +1,25 @@
+/** The single per-tab chat WebSocket (`/ws/chat`, ADR-004) and a tiny
+ * pub/sub over it. The socket authenticates with a first `auth` frame,
+ * reconnects with exponential backoff (1 s doubling up to 15 s) while a
+ * token is set, and fans valid frames out to `onChatEvent` listeners. */
 import { API_URL } from "@/lib/api"
 import type { Message } from "@/types"
 
+/** A new message was posted to a conversation the user is in. */
 interface MessageFrame {
   type: "message"
   conversation_id: string
   message: Message
 }
 
+/** A message was deleted (the client should show it as removed). */
 interface MessageDeletedFrame {
   type: "message_deleted"
   conversation_id: string
   message_id: string
 }
 
+/** Someone added or removed an emoji reaction on a message. */
 interface ReactionFrame {
   type: "reaction"
   conversation_id: string
@@ -22,8 +29,10 @@ interface ReactionFrame {
   action: "added" | "removed"
 }
 
+/** Any server-to-client frame the chat socket forwards to listeners. */
 export type ChatFrame = MessageFrame | MessageDeletedFrame | ReactionFrame
 
+/** Callback registered through {@link onChatEvent}. */
 type Listener = (frame: ChatFrame) => void
 
 const listeners = new Set<Listener>()
@@ -33,10 +42,14 @@ let currentToken: string | null = null
 let reconnectDelayMs = 1000
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 
+/** `ws(s)://…/ws/chat` derived from `API_URL` (http→ws, https→wss). */
 function wsUrl(): string {
   return `${API_URL.replace(/^http/, "ws")}/ws/chat`
 }
 
+/** Opens a socket, sends the `auth` frame on connect (resetting the backoff),
+ * dispatches recognised frames to listeners (malformed ones are ignored), and
+ * on close schedules a reconnect unless `disconnectChatSocket` cleared the token. */
 function open(token: string) {
   const ws = new WebSocket(wsUrl())
   socket = ws
@@ -74,6 +87,7 @@ export function connectChatSocket(token: string): void {
   open(token)
 }
 
+/** Closes the socket and stops reconnecting (on logout). Listeners stay registered. */
 export function disconnectChatSocket(): void {
   currentToken = null
   if (reconnectTimer) clearTimeout(reconnectTimer)

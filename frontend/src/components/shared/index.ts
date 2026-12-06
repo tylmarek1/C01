@@ -1,3 +1,7 @@
+/**
+ * Barrel of the app-specific composite components (`components/shared/*`). It doubles as the catalogue to check
+ * before writing a new shared component (frontend/CLAUDE.md); call sites import from the individual files.
+ */
 export * from "@/components/shared/achievement-icon"
 export * from "@/components/shared/activity-feed-item"
 export * from "@/components/shared/app-layout"

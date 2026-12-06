@@ -29,6 +29,7 @@ function PageContainer({
   )
 }
 
+/** Props of `PageHeader`; `back` renders a "← label" link above the title, `actions` sit right of the title, `children` go below the description. */
 interface PageHeaderProps {
   title: ReactNode
   description?: ReactNode

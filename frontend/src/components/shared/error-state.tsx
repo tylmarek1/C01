@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** Props of `ErrorState`; `title`/`description` default to generic translated copy, `onRetry` adds a Retry button. */
 interface ErrorStateProps {
   title?: string
   description?: string

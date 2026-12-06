@@ -15,6 +15,7 @@ function LogoMark({ className }: { className?: string }) {
   )
 }
 
+/** Logo mark + "Courtly" wordmark as a router link (to `/` by default). */
 function Logo({ className, to = "/" }: { className?: string; to?: string }) {
   return (
     <Link

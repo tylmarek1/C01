@@ -1,3 +1,5 @@
+"""`ReviewComment` — a discussion reply under a `Review`."""
+
 import uuid
 from datetime import datetime
 

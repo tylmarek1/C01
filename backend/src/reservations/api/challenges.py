@@ -1,3 +1,7 @@
+"""Seasonal challenges API — managers publish time-boxed goals, players
+read their progress. The metric computation and award logic live in
+`reservations.challenges`; this router only lists, creates and reports."""
+
 import uuid
 
 from fastapi import APIRouter, Depends
@@ -20,6 +24,12 @@ router = APIRouter(prefix="/challenges", tags=["challenges"])
 def list_challenges(
     db: Session = Depends(get_db), _current_user: User = Depends(get_current_user)
 ) -> list[ChallengeOut]:
+    """List every challenge (newest start first) with how many players
+    completed it.
+
+    Any signed-in user. Not filtered by date window — past and upcoming
+    challenges are included; `completed_count` is the number of
+    `ChallengeCompletion` rows for that challenge."""
     all_challenges = list(
         db.scalars(select(Challenge).order_by(Challenge.starts_at.desc()))
     )
@@ -44,6 +54,11 @@ def create_challenge(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_manager),
 ) -> Challenge:
+    """Create a new challenge (venue manager or admin only).
+
+    The caller is recorded as `created_by`. Field validation is the
+    `ChallengeCreate` schema's; a non-manager gets 403 from
+    `get_current_manager`. Commits and returns the new challenge."""
     challenge = Challenge(
         title=payload.title,
         description=payload.description,
@@ -64,6 +79,14 @@ def create_challenge(
 def my_challenge_progress(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> list[ChallengeProgressOut]:
+    """Return the caller's progress on every challenge, awarding any newly met.
+
+    Side effect on a read: for each challenge the current progress is
+    computed fresh and `challenges.evaluate_and_award` inserts a
+    `ChallengeCompletion` (plus a CHALLENGE_COMPLETED notification and
+    activity event) the first time progress reaches the target. These are
+    committed before the response is built, so `completed`/`completed_at`
+    reflect awards made by this very call."""
     all_challenges = list(
         db.scalars(select(Challenge).order_by(Challenge.starts_at.desc()))
     )

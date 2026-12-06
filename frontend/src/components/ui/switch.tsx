@@ -3,6 +3,7 @@ import { Switch as SwitchPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** On/off toggle (Radix Switch) — square-cut track that fills with ink when checked; `size` `sm` for dense rows. */
 function Switch({
   className,
   size = "default",

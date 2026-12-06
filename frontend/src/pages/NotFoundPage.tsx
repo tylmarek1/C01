@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button"
 import { LogoMark } from "@/components/shared/logo"
 import { useTranslation } from "@/lib/i18n"
 
+/**
+ * Catch-all 404 page for any unmatched path (the `*` route inside `AppLayout`, so it is
+ * public). Offers links back to the landing page and to the public `/courts` list; makes
+ * no API calls. Loaded eagerly rather than lazily (see `App.tsx`).
+ */
 function NotFoundPage() {
   const { t } = useTranslation()
 

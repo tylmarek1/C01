@@ -47,7 +47,8 @@ change behavior if missed, so they stay here rather than in the map:
   condition on a transition is a guard in that edge's `GUARDS` row
   (C05 DD), not an `if` in the route that requests it.
 - `worker.py` is the *only* place a time-based side effect belongs
-  (hold-expiry, reminders, auto-complete, waitlist cascade, push dispatch),
+  (the jobs in `worker._SUB_TASKS` — hold and approval expiry, reminders,
+  auto-complete/no-show, waitlist offers, refunds — plus the push dispatch loop),
   following its existing tick pattern — not an ad hoc call from a route handler.
 - Never call an external service inside a business transaction (it would
   run under the reservation's row lock and could announce a change that
@@ -185,8 +186,8 @@ doesn't know how to parse it yet.
   SQLite; the exclusion constraint is Postgres-specific and is exactly what
   the tests need to exercise.
 - One file per feature area (`test_<feature>_api.py`), matching the `api/`
-  router split. Exception: `test_spec_baseline.py` and `test_approval_api.py`
-  are the executable form of `docs/specification*.md` — each test name starts
+  router split. Exception: `test_spec_baseline.py`, `test_approval_api.py` and the
+  other files spec §10 lists are the executable form of `docs/specification*.md` — each test name starts
   with the id of the verification example (`VE-xx.y`) it runs. Change
   behaviour those examples describe → change the specification and the VE
   together, not one of them.

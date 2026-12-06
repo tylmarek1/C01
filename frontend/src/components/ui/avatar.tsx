@@ -3,6 +3,7 @@ import { Avatar as AvatarPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Square-cut avatar frame (Radix Avatar root); `size` (`sm`/`default`/`lg`) also scales the fallback initials via `data-size`. */
 function Avatar({
   className,
   size = "default",
@@ -23,6 +24,7 @@ function Avatar({
   )
 }
 
+/** The avatar's image; Radix only shows it once it has loaded, otherwise the fallback stays. */
 function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
   return (
     <AvatarPrimitive.Image
@@ -33,6 +35,7 @@ function AvatarImage({ className, ...props }: React.ComponentProps<typeof Avatar
   )
 }
 
+/** Initials shown while the image loads or when there is none — uppercase display type sized to the parent avatar. */
 function AvatarFallback({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
   return (
     <AvatarPrimitive.Fallback
@@ -46,6 +49,7 @@ function AvatarFallback({ className, ...props }: React.ComponentProps<typeof Ava
   )
 }
 
+/** Small status dot pinned to the avatar's bottom-right corner. */
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -59,6 +63,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+/** Horizontal overlapping stack of avatars, each ringed in the card colour to separate them. */
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

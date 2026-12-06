@@ -13,8 +13,14 @@ import { useAuth } from "@/lib/auth-context"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** Minimum password length — mirrors the backend's `RegisterRequest.password` `min_length=8`. */
 const MIN_PASSWORD = 8
 
+/**
+ * Heuristic password strength from 0 to 4 for the strength meter: one point each for
+ * reaching `MIN_PASSWORD`, reaching 12 characters, mixing upper/lower case, and
+ * containing a digit or symbol. UX only — the backend checks just the length.
+ */
 function passwordScore(password: string): number {
   let score = 0
   if (password.length >= MIN_PASSWORD) score++
@@ -24,6 +30,13 @@ function passwordScore(password: string): number {
   return score
 }
 
+/**
+ * Public `/register` page, wrapped in `RedirectIfAuthed`. Collects name, email and a
+ * password typed twice, shows a live strength meter, and creates the account through
+ * `useAuth().register` (`POST /auth/register`, which also signs the user in), then
+ * navigates to `/app`. Mismatch / too-short passwords are caught client-side before any
+ * request; server errors (e.g. an email already registered) are shown from `ApiError`.
+ */
 function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
@@ -40,6 +53,7 @@ function RegisterPage() {
   const score = passwordScore(password)
   const strengthLabel = [t("auth.strength.weak"), t("auth.strength.weak"), t("auth.strength.fair"), t("auth.strength.good"), t("auth.strength.strong")][score]
 
+  /** Validates the two password fields locally, registers, toasts success and goes to `/app`. */
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)

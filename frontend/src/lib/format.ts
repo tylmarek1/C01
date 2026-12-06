@@ -1,3 +1,5 @@
+/** Date, time, number and currency formatting that follows the UI language.
+ * Components format through `useFormatters()`, never `toLocaleString()`. */
 import { useMemo } from "react"
 
 import { useTranslation, type Lang } from "@/lib/i18n"
@@ -6,6 +8,7 @@ import { useTranslation, type Lang } from "@/lib/i18n"
  * through these so a Czech user never sees English month names. */
 export const LOCALE: Record<Lang, string> = { en: "en-GB", cs: "cs-CZ" }
 
+/** Today as a local `YYYY-MM-DD` (see {@link toDateString}). */
 export function todayDateString(): string {
   return toDateString(new Date())
 }
@@ -17,38 +20,49 @@ export function toDateString(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 }
 
+/** Inverse of {@link toDateString}: local midnight of a `YYYY-MM-DD` string (not UTC, unlike `new Date("YYYY-MM-DD")`). */
 export function parseDateString(value: string): Date {
   const [year, month, day] = value.split("-").map(Number)
   return new Date(year, month - 1, day)
 }
 
+/** A copy of `date` moved by `days` calendar days (negative goes back); DST-safe because it uses local date arithmetic. */
 export function addDays(date: Date, days: number): Date {
   const next = new Date(date)
   next.setDate(next.getDate() + days)
   return next
 }
 
+/** Whether two dates fall on the same local calendar day. */
 export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
+/** A copy of `date` at local 00:00:00.000. */
 export function startOfDay(date: Date): Date {
   const next = new Date(date)
   next.setHours(0, 0, 0, 0)
   return next
 }
 
+/** Whole minutes from `startIso` to `endIso` (rounded). */
 function minutesBetween(startIso: string, endIso: string): number {
   return Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60_000)
 }
 
 /** The seed data and every price field on the backend is in CZK. */
 const currencyFormatter = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 })
+/** A CZK amount as whole crowns with Czech grouping, e.g. `1 200 Kč` — the same in both UI languages. */
 export function formatCurrency(amount: number): string {
   return `${currencyFormatter.format(amount)} Kč`
 }
 
-/** Locale-bound formatters for the current UI language. */
+/** Locale-bound formatters for the current UI language.
+ *
+ * Returns a memoized object (rebuilt when the language changes) of
+ * functions that accept an ISO string or a `Date`: times, date styles,
+ * weekday/month names, ranges, relative times, durations, numbers,
+ * percentages and CZK currency. Times are shown in the browser's time zone. */
 export function useFormatters() {
   const { lang, t } = useTranslation()
 
@@ -73,6 +87,8 @@ export function useFormatters() {
     const number = new Intl.NumberFormat(locale)
     const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
 
+    /** "just now" under 45 s, then minutes/hours/days/weeks ago or ahead
+     * ("in 3 hours"), and a medium date beyond ~30 days. */
     function relativeTime(iso: string, now = Date.now()): string {
       const diffSeconds = Math.round((new Date(iso).getTime() - now) / 1000)
       const abs = Math.abs(diffSeconds)
@@ -95,6 +111,7 @@ export function useFormatters() {
       return dateShort.format(date)
     }
 
+    /** Minutes as a localized short duration, e.g. "1 h 30 min" / "45 min". */
     function duration(minutes: number): string {
       const hours = Math.floor(minutes / 60)
       const rest = minutes % 60
@@ -133,4 +150,5 @@ export function useFormatters() {
   }, [lang, t])
 }
 
+/** The object `useFormatters()` returns, for passing formatters to non-hook helpers. */
 export type Formatters = ReturnType<typeof useFormatters>

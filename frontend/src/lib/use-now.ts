@@ -1,3 +1,4 @@
+/** A ticking clock hook for render-time "now". */
 import { useEffect, useState } from "react"
 
 /** Current time that re-renders every `intervalMs` — the render-safe way to

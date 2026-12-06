@@ -1,3 +1,6 @@
+"""Creating in-app notifications (and queueing their Web Push copy,
+ADR-005). Every module that tells a user something goes through `notify`."""
+
 import uuid
 
 from sqlalchemy import exists, select
@@ -18,7 +21,10 @@ def notify(
     """Record an in-app notification and, if the user has a push
     subscription, queue a Web Push for it — both in the caller's
     transaction, with no network I/O (ADR-005). The push is sent by
-    `push_delivery.py` after the caller commits; a rollback drops both."""
+    `push_delivery.py` after the caller commits; a rollback drops both.
+
+    Returns the new Notification, or None (nothing recorded, no push) when
+    the user has muted this notification type."""
     muted = (
         db.scalar(select(User.muted_notification_types).where(User.id == user_id)) or []
     )

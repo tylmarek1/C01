@@ -9,6 +9,7 @@ import { SportIcon, useSportLabels } from "@/components/shared/sport-icon"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 
+/** Props of `AuthLayout`; `children` is the form, `footer` the line under it (e.g. "No account? Register"). */
 interface AuthLayoutProps {
   title: string
   description: string

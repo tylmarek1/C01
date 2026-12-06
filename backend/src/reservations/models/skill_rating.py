@@ -1,3 +1,5 @@
+"""`SkillRating` — a user's Elo-style rating in one sport."""
+
 import uuid
 
 from sqlalchemy import Enum, ForeignKey, UniqueConstraint

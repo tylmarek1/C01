@@ -24,8 +24,19 @@ import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { FacilityBlock } from "@/types"
 
+/** Quick-pick reasons for a facility block (translated chip labels); free text is also allowed. */
 const REASON_PRESETS = ["maintenance", "tournament", "event", "weather"] as const
 
+/**
+ * Admin "Availability" tab for facility blocks (BR-08). The form closes a court for an
+ * interval — optionally weekly for 2–26 weeks — via `POST /facility-blocks`; the backend
+ * cancels every overlapping reservation and notifies its owner, and answers 403 for a court
+ * outside the manager's venues (the court select lists every court from
+ * `GET /courts?include_inactive=true`, not only managed ones). Below, blocks from
+ * `GET /facility-blocks` (optionally per court), split into upcoming and past, can be removed
+ * one by one (`DELETE /facility-blocks/{id}`) or as a whole weekly series
+ * (`DELETE /facility-blocks/series/{series_id}`), each after a confirm dialog.
+ */
 function AvailabilityTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
@@ -49,6 +60,7 @@ function AvailabilityTab() {
   const [deleteTarget, setDeleteTarget] = useState<FacilityBlock | null>(null)
   const [deleteSeriesTarget, setDeleteSeriesTarget] = useState<FacilityBlock | null>(null)
 
+  /** Refetches block lists and every cached court availability (a block changes what is free). */
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["facility-blocks"] })
     queryClient.invalidateQueries({ queryKey: ["court-availability"] })

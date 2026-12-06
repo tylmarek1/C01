@@ -1,8 +1,12 @@
+/** Light/dark theme state, persisted in `localStorage` (`courtly.theme`) and
+ * applied as the `.dark` class on `<html>`, which re-themes the `--c-*` tokens (DESIGN.md). */
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react"
 
+/** The two supported colour schemes. */
 export type Theme = "light" | "dark"
 const STORAGE_KEY = "courtly.theme"
 
+/** The saved theme, else the OS `prefers-color-scheme`, else light. */
 function detectInitialTheme(): Theme {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -13,6 +17,7 @@ function detectInitialTheme(): Theme {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
+/** What `useTheme()` returns. */
 interface ThemeContextValue {
   theme: Theme
   toggleTheme: () => void
@@ -20,6 +25,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
+/** Provides {@link useTheme}; toggles `.dark` on `<html>` before paint and persists each change. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(detectInitialTheme)
 
@@ -40,6 +46,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
 }
 
+/** Current theme and `toggleTheme`. Throws outside {@link ThemeProvider}. */
 export function useTheme() {
   const context = useContext(ThemeContext)
   if (!context) throw new Error("useTheme must be used within a ThemeProvider")

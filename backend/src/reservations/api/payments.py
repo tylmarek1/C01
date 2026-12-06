@@ -32,7 +32,15 @@ def pay_for_reservation(
     current_user: User = Depends(get_current_user),
 ) -> Payment:
     """Charge the reservation's quoted price (`price_total`) to its booker.
-    A declined charge answers 402 and leaves a FAILED payment behind."""
+    A declined charge answers 402 and leaves a FAILED payment behind.
+
+    Only the booker may pay online (403 otherwise; 404 if the reservation
+    doesn't exist; 409 if its state can't be paid). `decline=true` makes the
+    mock gateway refuse the charge, to try the failure path.
+    `payments.pay_online` commits before and after the gateway call
+    (ADR-010); if the reservation was released while the charge ran, the
+    payment comes back as `REFUND_PENDING` instead of `PAID`.
+    """
     payment = payments.pay_online(
         db, reservation_id, current_user, decline=payload.decline
     )
@@ -53,7 +61,14 @@ def record_cash_payment(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Payment:
-    """A manager of the court's venue took the price at the desk."""
+    """A manager of the court's venue took the price at the desk.
+
+    Venue manager or admin (403 for a player or a manager of another
+    venue); 404 if the reservation doesn't exist, 409 if its state can't
+    be paid at the desk. Locks the reservation row, records a `PAID` cash
+    payment for the reservation's `price_total`, notifies the booker and
+    commits.
+    """
     reservation = db.get(Reservation, reservation_id, with_for_update=True)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -69,7 +84,8 @@ def list_reservation_payments(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[Payment]:
-    """Newest first — the booker's own, or for a manager of the venue."""
+    """Every payment of one reservation, newest first — for its booker or a
+    manager of the court's venue (403 otherwise, 404 if it doesn't exist)."""
     reservation = db.get(Reservation, reservation_id)
     if reservation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
@@ -115,6 +131,9 @@ def list_payments(
 
 
 def _managed_payment(db: Session, manager: User, payment_id: uuid.UUID) -> Payment:
+    """Load and row-lock (`SELECT ... FOR UPDATE`) a payment the caller may
+    act on as a manager of its reservation's venue; 404 if it doesn't
+    exist, 403 if the caller doesn't manage that venue."""
     payment = db.get(Payment, payment_id, with_for_update=True)
     if payment is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Payment not found")
@@ -128,7 +147,10 @@ def hand_back_cash(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Payment:
-    """A released reservation's cash was handed back at the desk."""
+    """A released reservation's cash was handed back at the desk: marks a
+    `REFUND_PENDING` cash payment as refunded. Manager of the court's venue
+    or admin (403 otherwise); 404 if the payment doesn't exist, 409 if it
+    isn't a cash payment awaiting its refund."""
     payment = _managed_payment(db, manager, payment_id)
     payments.refund_cash(db, payment)
     db.commit()
@@ -141,7 +163,11 @@ def retry_failed_refund(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> Payment:
-    """Give a refund the gateway kept refusing another round of attempts."""
+    """Give a refund the gateway kept refusing another round of attempts:
+    a `REFUND_FAILED` payment goes back to `REFUND_PENDING` with its attempt
+    counter reset, for the background worker to retry (ADR-010). Manager of
+    the court's venue or admin (403 otherwise); 404 if the payment doesn't
+    exist, 409 unless it is `REFUND_FAILED`."""
     payment = _managed_payment(db, manager, payment_id)
     payments.retry_refund(db, payment)
     db.commit()

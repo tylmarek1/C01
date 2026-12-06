@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** `Input` with an eye button that toggles the value between masked and plain text.
+ * The toggle is skipped in the tab order so keyboard users go straight from field to field; its aria-label is translated. */
 function PasswordInput({ className, ...props }: React.ComponentProps<typeof Input>) {
   const [visible, setVisible] = React.useState(false)
   const { t } = useTranslation()

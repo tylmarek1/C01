@@ -160,6 +160,8 @@ DEMO_ACCOUNTS = (DEMO_MANAGER, DEMO_VENUE_MANAGER, DEMO_PLAYER, DEMO_TEAMMATE)
 def _slot(
     days_ahead: int, hour: int, duration_minutes: int = 60
 ) -> tuple[datetime, datetime]:
+    """A `(start, end)` pair `days_ahead` days from today at `hour`:00 venue-local
+    time, lasting `duration_minutes`."""
     start = datetime.now(VENUE_TZ).replace(
         hour=hour, minute=0, second=0, microsecond=0
     ) + timedelta(days=days_ahead)
@@ -167,6 +169,16 @@ def _slot(
 
 
 def main() -> None:
+    """Bring the database to the latest migration, then idempotently seed the
+    demo data: venue with default opening hours, courts and price rules, the
+    four demo accounts (the venue manager assigned to the venue), the player's
+    upcoming/past reservations with their events, a review, a guest invite, a
+    favorite, two notifications, a facility block, and awarded achievements.
+
+    Each part is only created when its marker data is missing, so re-running
+    it adds nothing twice. Commits as it goes and prints the demo logins.
+    Bypasses the API and the Lifecycle on purpose (statuses are set directly).
+    """
     engine = make_engine()
     upgrade_schema(engine)
     session_factory = make_session_factory(engine)

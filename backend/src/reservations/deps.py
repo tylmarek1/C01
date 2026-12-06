@@ -1,3 +1,7 @@
+"""FastAPI dependencies shared by the routers: the per-request database
+session and the authentication/role checks built on the JWT bearer token
+(ADR-003). Also owns the process-wide engine and session factory."""
+
 import uuid
 from collections.abc import Iterator
 
@@ -21,6 +25,8 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_db() -> Iterator[Session]:
+    """Yield a fresh Session for one request and always close it afterwards. Does
+    not commit — route handlers commit explicitly."""
     db = _session_factory()
     try:
         yield db
@@ -32,6 +38,14 @@ def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    """Resolve the bearer token to the signed-in User, or reject the request.
+
+    Binds the user id to the request's log context (`bind_user`) on success.
+
+    Raises:
+        HTTPException: 401 when the header is missing, the token is invalid
+            or expired, or its subject no longer exists.
+    """
     if credentials is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     try:

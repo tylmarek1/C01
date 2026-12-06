@@ -1,3 +1,5 @@
+"""`CourtImage` — extra gallery photos of a court."""
+
 import uuid
 from datetime import datetime
 

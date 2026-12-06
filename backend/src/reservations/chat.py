@@ -24,6 +24,8 @@ from reservations.schemas.chat import ConversationOut, MessageOut
 
 
 def _dm_key(user_a: uuid.UUID, user_b: uuid.UUID) -> str:
+    """Order-independent key for the DM between two users (`"<smaller
+    uuid>:<larger uuid>"`), so A→B and B→A resolve to the same conversation."""
     a, b = sorted((str(user_a), str(user_b)))
     return f"{a}:{b}"
 
@@ -31,6 +33,11 @@ def _dm_key(user_a: uuid.UUID, user_b: uuid.UUID) -> str:
 def get_or_create_dm_conversation(
     db: Session, user_a: uuid.UUID, user_b: uuid.UUID
 ) -> Conversation:
+    """Return the DM conversation between `user_a` and `user_b`, creating it
+    with both as participants if it doesn't exist yet.
+
+    Flushes (to get the new conversation's id) but does not commit.
+    """
     key = _dm_key(user_a, user_b)
     existing = db.scalar(select(Conversation).where(Conversation.dm_key == key))
     if existing is not None:
@@ -122,6 +129,8 @@ def get_or_create_team_conversation(db: Session, team: Team) -> Conversation:
 
 
 def is_participant(db: Session, conversation_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+    """True iff `user_id` is a participant of `conversation_id` — the access check
+    every chat read/write uses."""
     return (
         db.scalar(
             select(ConversationParticipant)
@@ -133,6 +142,8 @@ def is_participant(db: Session, conversation_id: uuid.UUID, user_id: uuid.UUID) 
 
 
 def participant_ids(db: Session, conversation_id: uuid.UUID) -> list[uuid.UUID]:
+    """User ids of every participant of `conversation_id` — the recipients for a
+    `chat_hub.broadcast`."""
     return list(
         db.scalars(
             select(ConversationParticipant.user_id).where(

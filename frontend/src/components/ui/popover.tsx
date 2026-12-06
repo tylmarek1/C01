@@ -3,14 +3,17 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Popover root (Radix Popover) — owns the open state. */
 function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
+/** Element that toggles the popover. */
 function PopoverTrigger(props: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
+/** Floating, portalled popover panel; keeps 12px from viewport edges (`collisionPadding`). */
 function PopoverContent({
   className,
   align = "center",

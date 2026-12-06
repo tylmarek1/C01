@@ -1,6 +1,7 @@
 import { useTranslation, type Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** UI languages offered by the switcher, in display order. */
 const LANGUAGES: { code: Lang; label: string }[] = [
   { code: "en", label: "EN" },
   { code: "cs", label: "CS" },

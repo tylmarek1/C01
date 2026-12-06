@@ -1,3 +1,12 @@
+"""Back-office endpoints for venue managers and admins: dashboard stats, user
+list and role changes, CSV export, a court-utilization heatmap and the audit
+log.
+
+Reservation and court figures are scoped to the venues the caller manages
+(every venue for an admin, ADR-008); user listings are global. The audit log
+is admin-only (ADR-007).
+"""
+
 import csv
 import io
 import uuid
@@ -55,6 +64,18 @@ def get_stats(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> AdminStats:
+    """Return the dashboard statistics for the caller's venues (ADR-008).
+
+    Requires a venue manager or admin (403 otherwise). Reservation figures —
+    total, per-status breakdown, no-show rate, bookings created in the last
+    `days` days, the five most-booked courts, and bookings per venue-local start
+    hour — cover only courts of the venues the caller manages (all of them for
+    an admin); `total_courts` is scoped the same way, `total_users` is global.
+
+    The no-show rate is `NO_SHOW / (COMPLETED + NO_SHOW)`, 0 when neither has
+    happened. "Most-booked" and "busiest hours" count only bookings that really
+    took the court: CONFIRMED, CHECKED_IN, COMPLETED and NO_SHOW.
+    """
     # Reservation figures cover only the venues this manager manages (all of
     # them for an admin); the user count stays global (ADR-008).
     in_scope = managed_courts_filter(db, manager, Reservation.court_id)
@@ -150,6 +171,14 @@ def list_users(
     db: Session = Depends(get_db),
     _manager: User = Depends(get_current_manager),
 ) -> list[UserAdminOut]:
+    """List user accounts, newest first, with their reservation counters.
+
+    Requires a venue manager or admin (403 otherwise). Not venue-scoped — every
+    account is listed, paginated by `limit`/`offset`. Each row carries the
+    user's count of reservations in a blocking state (BR-02, the statuses the
+    BR-07 active limit counts) and their all-time NO_SHOW count, computed with
+    two grouped queries for the whole page.
+    """
     stmt = select(User).order_by(User.created_at.desc()).offset(offset).limit(limit)
     users = list(db.scalars(stmt))
     if not users:
@@ -195,6 +224,19 @@ def update_user_role(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> UserAdminOut:
+    """Change a user's role (PLAYER, VENUE_MANAGER or ADMIN).
+
+    Requires a venue manager or admin. A venue manager may only toggle
+    PLAYER <-> VENUE_MANAGER: granting ADMIN, or changing an existing admin's
+    role, is 403 for anyone but an admin. Nobody can change their own role
+    (409); 404 for an unknown user.
+
+    Any role other than VENUE_MANAGER drops all of the user's venue
+    assignments, so a re-promoted manager regains no venue silently — an admin
+    assigns venues afresh (ADR-008). A non-admin may only demote a manager whose
+    every assignment is at a venue they themselves manage (403 otherwise).
+    Returns the user with fresh reservation counters.
+    """
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
@@ -269,6 +311,15 @@ def export_reservations_csv(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> StreamingResponse:
+    """Download the caller's venues' reservations as a CSV file.
+
+    Requires a venue manager or admin (403 otherwise). Rows are scoped to the
+    venues the caller manages (ADR-008), newest start first, optionally limited
+    to one `status` so the file matches the filter shown in the admin UI.
+    Columns: id, court, sport, booked_by, email, start_time, end_time, status,
+    created_at (times as ISO 8601). Served as an attachment named
+    `reservations.csv`.
+    """
     # Matches whatever the manager currently has filtered in the UI (see
     # ReservationsTab) rather than always exporting every status — an
     # export used to silently ignore the on-screen filter entirely.
@@ -323,8 +374,20 @@ def get_court_utilization(
     db: Session = Depends(get_db),
     manager: User = Depends(get_current_manager),
 ) -> CourtUtilization:
-    """How full each weekday/hour slot has been over the trailing window —
-    feeds an admin heatmap so managers can spot dead hours and busy hours."""
+    """Return a weekday × hour occupancy grid for one court over the last `days` days.
+
+    Feeds the admin heatmap, so managers can spot dead and busy hours. Only a
+    manager of the court's venue or an admin (403 otherwise; 404 for an unknown
+    court).
+
+    For each venue-local (weekday, hour) cell, `possible_count` is how many
+    times that hour was open in the window, from the venue's opening hours
+    (ADR-009), and `booked_count` how many reservation-hours started in it —
+    blocking or COMPLETED reservations that started within the window and
+    before now, each counted once per whole hour it lasts. The grid spans the
+    earliest opening to the latest closing across the week, so a cell where the
+    venue is closed has `possible_count` 0.
+    """
     court = db.get(Court, court_id)
     if court is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
@@ -405,8 +468,14 @@ def list_audit_log(
     db: Session = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ) -> list[AuditLog]:
-    """Newest first. Admin-only: the log spans every venue and every user's
-    account changes (ADR-007)."""
+    """List audit-log entries, newest first (ADR-007).
+
+    Admin-only (403 otherwise): the log spans every venue and every user's
+    account changes. Filter by table name (`entity_type`, e.g. `courts`), entity
+    id, acting user or action (CREATE/UPDATE/DELETE); paginated by
+    `limit`/`offset`. Each entry carries the acting user, the request id, and
+    the changed fields.
+    """
     stmt = select(AuditLog).options(selectinload(AuditLog.actor))
     if entity_type is not None:
         stmt = stmt.where(AuditLog.entity_type == entity_type)

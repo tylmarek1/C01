@@ -23,6 +23,9 @@ PAGES = {
     "04-confirm-od-cile-po-test.md": "Confirm-od-cile-po-test",
     "05-cviceni.md": "Cviceni-C01-C12",
     "06-glosar.md": "Glosar",
+    "07-api.md": "API-endpointy",
+    "08-backend.md": "Backend-reference",
+    "09-frontend.md": "Frontend-reference",
 }
 
 SIDEBAR = """**Courtly — wiki**
@@ -34,6 +37,12 @@ SIDEBAR = """**Courtly — wiki**
 - [Confirm od cíle po test](Confirm-od-cile-po-test)
 - [Cvičení C01–C12](Cviceni-C01-C12)
 - [Glosář ID](Glosar)
+
+**Referenční příručka kódu**
+
+- [API: endpointy](API-endpointy)
+- [Backend: moduly a funkce](Backend-reference)
+- [Frontend: komponenty a funkce](Frontend-reference)
 
 [Repozitář](https://github.com/tylmarek1/C01) · [SUBMISSION.md](https://github.com/tylmarek1/C01/blob/main/SUBMISSION.md)
 """
@@ -63,7 +72,7 @@ def main() -> None:
     for name, page in PAGES.items():
         body = (SRC / name).read_text(encoding="utf-8")
         if page != "Home":  # GitHub already shows the page title as a heading
-            body = re.sub(r"\A# .*\n+", "", body)
+            body = re.sub(r"\A(<!--.*?-->\n+)?# .*\n+", "", body)
         body = re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", rewrite, body)
         body += "\n---\n" + FOOTER.format(repo=REPO)
         (out / f"{page}.md").write_text(body, encoding="utf-8")

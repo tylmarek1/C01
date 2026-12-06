@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
+/** Props of `StarRating`; `value` is an average and is rounded to whole stars. */
 interface StarRatingProps {
   value: number
   className?: string
@@ -25,6 +26,7 @@ function StarRating({ value, className, size = "sm" }: StarRatingProps) {
   )
 }
 
+/** Props of `StarRatingInput` — controlled 1–5 value. */
 interface StarRatingInputProps {
   value: number
   onChange: (value: number) => void

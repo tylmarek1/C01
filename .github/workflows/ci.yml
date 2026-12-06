@@ -1,7 +1,10 @@
 # Runs the same checks as `finish-task` on every push and pull request:
 # the backend suite against a real PostgreSQL 16 (never mocked, ADR-001)
 # and the frontend build + lint. Added for risk R-02 (no CI) in
-# docs/evidence-and-evolution.md § "Risk Assessment".
+# docs/evidence-and-evolution.md § "Risk Assessment". A third job, `docs`,
+# fails if a backend or frontend module, class, function, component or hook
+# lacks a docstring/JSDoc (docs/wiki/gen-code-reference.py --check, the
+# script that generates the code reference pages docs/wiki/07-09).
 name: CI
 
 on:
@@ -51,3 +54,15 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run lint
+
+  # Every module, class, function, method, component and hook carries a
+  # docstring/JSDoc; docs/wiki/07-09 are generated from them.
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python docs/wiki/gen-code-reference.py --check
