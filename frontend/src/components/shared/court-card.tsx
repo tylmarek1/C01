@@ -25,7 +25,7 @@ function RatingInline({ court, className }: { court: Court; className?: string }
   )
 }
 
-/** Court's hourly price (CZK), or a "price not set" note when `price_per_hour` is null. Exported as `CourtPrice`. */
+/** Court's hourly price (CZK), or a "price not set" note when `price_per_hour` is null. */
 function Price({ court, className }: { court: Court; className?: string }) {
   const { t } = useTranslation()
   if (court.price_per_hour === null) return <span className={cn("text-xs text-subtle-foreground", className)}>{t("courts.priceUnset")}</span>
@@ -178,4 +178,4 @@ function CourtCard({ court, selected = false, onSelect, href, compact = false, i
   )
 }
 
-export { AmenityIcons, CourtCard, Price as CourtPrice, RatingInline }
+export { CourtCard, RatingInline }

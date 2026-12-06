@@ -436,3 +436,35 @@ def test_websocket_closes_on_invalid_auth(session_factory: sessionmaker) -> None
         except Exception:
             raised = True
         assert raised
+
+
+def test_unread_count_ignores_deleted_messages(session_factory: sessionmaker) -> None:
+    """A tombstoned message has no content to read, so it must not keep the
+    unread badge up — in the list view and in the single-conversation view."""
+    client = TestClient(app)
+    token_a, user_a = register_and_login(client, "tomb-a@example.com")
+    token_b, user_b = register_and_login(client, "tomb-b@example.com")
+    headers_a = {"Authorization": f"Bearer {token_a}"}
+    headers_b = {"Authorization": f"Bearer {token_b}"}
+
+    conversation_id = client.post(f"/chat/dm/{user_b}", headers=headers_a).json()["id"]
+    kept = client.post(
+        f"/conversations/{conversation_id}/messages",
+        json={"body": "kept"},
+        headers=headers_a,
+    )
+    assert kept.status_code == 201
+    doomed_id = client.post(
+        f"/conversations/{conversation_id}/messages",
+        json={"body": "oops"},
+        headers=headers_a,
+    ).json()["id"]
+    deleted = client.delete(
+        f"/conversations/{conversation_id}/messages/{doomed_id}", headers=headers_a
+    )
+    assert deleted.status_code == 204
+
+    listing = client.get("/conversations", headers=headers_b).json()
+    assert listing[0]["unread_count"] == 1
+    single = client.post(f"/chat/dm/{user_a}", headers=headers_b).json()
+    assert single["unread_count"] == 1

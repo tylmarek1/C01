@@ -200,6 +200,12 @@ jen změna CR-01a: přesun rezervace podléhá storno lhůtě a karta rezervace 
 začátkem schová „Reschedule“ stejně jako „Cancel“. Úlohy A1/A2 rezervaci nepřesouvají a A2 ruší
 rezervaci 2 dny předem, takže kroky ani očekávané výsledky se nemění.
 
+*Úprava 2026-12-07, zapsaná před sezením:* verze pro sezení je **`v4.2.4`** (opravy z auditu kódu,
+`CHANGELOG.md` § 4.2.4). Create, Confirm a Cancel se nemění; v kartě rezervace se změnilo jen to,
+kdy se zobrazí menu „More actions“ (nově se počítá i položka check-in) a že „dnes“ bere sdílené
+hodiny. A2 vede přes „More actions → Cancel“ na rezervaci 2 dny předem, kde menu bylo i dřív, takže
+kroky ani očekávané výsledky A1/A2 se nemění. Text v patičce už neuvádí pevnou otevírací dobu.
+
 **Záznam (vyplní se po provedení, ne dřív):**
 
 | Položka | Hodnota |

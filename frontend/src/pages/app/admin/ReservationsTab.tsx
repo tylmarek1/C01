@@ -31,7 +31,8 @@ import { formatCurrency, useFormatters } from "@/lib/format"
 import { CASH_PAYABLE, SETTLED } from "@/lib/payment-status"
 import { useTranslation } from "@/lib/i18n"
 import { useAdminStats } from "@/lib/queries"
-import { useStatusLabels } from "@/lib/reservation-status"
+import { CANCELLABLE_STATUSES, useStatusLabels } from "@/lib/reservation-status"
+import { useNow } from "@/lib/use-now"
 import type { ReservationAdmin, ReservationStatus } from "@/types"
 import { useReservationActions } from "@/pages/app/admin/use-reservation-actions"
 
@@ -49,11 +50,6 @@ const STATUS_FILTERS: ReservationStatus[] = [
   "REJECTED",
   "NO_SHOW",
 ]
-/**
- * Statuses whose reservation still offers "cancel" in the row menu (only before its start;
- * mirrors the manager branch of BR-03 — the backend decides).
- */
-const CANCELLABLE_STATUSES: ReservationStatus[] = ["PENDING", "PENDING_APPROVAL", "CONFIRMED"]
 
 /**
  * Per-row actions, chosen by status: approve / reject for `PENDING_APPROVAL` (OP-05/OP-06),
@@ -75,7 +71,8 @@ function RowActions({
 }) {
   const { t } = useTranslation()
   const [historyOpen, setHistoryOpen] = useState(false)
-  const canCancel = CANCELLABLE_STATUSES.includes(reservation.status) && new Date(reservation.start_time) > new Date()
+  const now = useNow(30_000)
+  const canCancel = CANCELLABLE_STATUSES.includes(reservation.status) && new Date(reservation.start_time).getTime() > now
   const canTakeCash =
     reservation.price_total !== null &&
     CASH_PAYABLE.includes(reservation.status) &&

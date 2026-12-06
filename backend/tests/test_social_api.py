@@ -337,3 +337,37 @@ def test_recent_matches_hidden_for_a_private_profile(
 
     profile = client.get(f"/users/{user_a}/profile", headers=headers_b).json()
     assert profile["stats"] is None
+
+
+def test_name_search_respects_offset(session_factory: sessionmaker) -> None:
+    """Regression: `offset` was ignored once `q` had 2+ characters."""
+    client = TestClient(app)
+    token, _user_id = register_named(client, "Searcher", "s0@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    for i in range(3):
+        register_named(client, f"Zed {i}", f"zed{i}@example.com")
+
+    first_page = client.get(
+        "/users/search", params={"q": "zed", "limit": 2, "offset": 0}, headers=headers
+    ).json()
+    second_page = client.get(
+        "/users/search", params={"q": "zed", "limit": 2, "offset": 2}, headers=headers
+    ).json()
+    assert len(first_page) == 2
+    assert len(second_page) == 1
+    assert {r["id"] for r in first_page}.isdisjoint({r["id"] for r in second_page})
+
+
+def test_name_search_treats_like_wildcards_literally(
+    session_factory: sessionmaker,
+) -> None:
+    client = TestClient(app)
+    token, _user_id = register_named(client, "Searcher", "w0@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    _t, percent_id = register_named(client, "Mr 100%", "w1@example.com")
+    register_named(client, "Plain Name", "w2@example.com")
+
+    percent = client.get("/users/search", params={"q": "0%"}, headers=headers).json()
+    assert [r["id"] for r in percent] == [percent_id]
+    underscore = client.get("/users/search", params={"q": "__"}, headers=headers).json()
+    assert underscore == []

@@ -86,25 +86,6 @@ def _participants(
     return by_conversation
 
 
-def _unread_count(
-    db: Session,
-    conversation_id: uuid.UUID,
-    user_id: uuid.UUID,
-    last_read_at: datetime | None,
-) -> int:
-    """Count messages in a conversation sent by others after `last_read_at`
-    (all of them when the user has never read it). Tombstoned (deleted)
-    messages are counted too."""
-    stmt = (
-        select(Message.id)
-        .where(Message.conversation_id == conversation_id)
-        .where(Message.sender_id != user_id)
-    )
-    if last_read_at is not None:
-        stmt = stmt.where(Message.created_at > last_read_at)
-    return len(list(db.scalars(stmt)))
-
-
 def _attach_reactions(
     db: Session, messages: list[Message], viewer_id: uuid.UUID
 ) -> list[Message]:
@@ -170,7 +151,9 @@ def list_my_conversations(
     results: list[ConversationOut] = []
     for conversation in conversations:
         last_read_at = last_read_by_conversation.get(conversation.id)
-        unread_count = _unread_count(db, conversation.id, current_user.id, last_read_at)
+        unread_count = chat.count_unread(
+            db, conversation.id, current_user.id, last_read_at
+        )
         results.append(
             chat.to_conversation_out(
                 conversation,
@@ -292,7 +275,7 @@ def list_messages(
     )
     if my_row is not None:
         # The database's clock, like Message.created_at it is compared with
-        # in _unread_count: mixing it with the app's clock miscounts a just-read
+        # in chat.count_unread: mixing it with the app's clock miscounts a just-read
         # message as unread whenever the two clocks drift apart.
         my_row.last_read_at = func.now()
         db.commit()

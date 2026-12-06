@@ -158,6 +158,7 @@ def check_no_show_penalty(db: Session, user: User) -> None:
     if count >= rules.NO_SHOW_LIMIT:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"You've missed {count} recent reservations without checking in — "
-            f"new bookings are paused for {rules.NO_SHOW_WINDOW_DAYS} days from your last no-show. Contact the venue if this is a mistake.",
+            f"You've missed {count} reservations in the last {rules.NO_SHOW_WINDOW_DAYS} days without checking in — "
+            f"new bookings are paused until fewer than {rules.NO_SHOW_LIMIT} of your no-shows fall within "
+            f"the last {rules.NO_SHOW_WINDOW_DAYS} days. Contact the venue if this is a mistake.",
         )

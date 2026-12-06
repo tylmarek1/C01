@@ -27,7 +27,7 @@ from reservations.schemas.reservation import VENUE_TZ
 
 
 @dataclass
-class _Stats:
+class AchievementStats:
     """Per-user counters the achievement predicates read, all derived from
     history (`_compute_stats`). `weeks_played` holds ISO (year, week) pairs of
     completed games in venue-local time; it only feeds `current_streak_weeks`.
@@ -50,27 +50,28 @@ class _Stats:
 class AchievementDef:
     """One catalog entry: a stable `key` (stored in UserAchievement), the
     user-facing `title`/`description`/`icon`, and `check`, the predicate over
-    `_Stats` that decides whether it is earned.
+    `AchievementStats` that decides whether it is earned.
     """
 
     key: str
     title: str
     description: str
     icon: str
-    check: Callable[[_Stats], bool]
+    check: Callable[[AchievementStats], bool]
 
 
-def _compute_stats(db: Session, user_id: uuid.UUID) -> _Stats:
-    """Recompute every `_Stats` counter for `user_id` from the database.
+def _compute_stats(db: Session, user_id: uuid.UUID) -> AchievementStats:
+    """Recompute every `AchievementStats` counter for `user_id` from the database.
 
     COMPLETED reservations drive the play counters (distinct courts, sports,
     early-bird starts before 08:00 and night-owl starts at/after 20:00 venue
     local); NO_SHOW reservations, guests invited, ACCEPTED join requests and
     reviews are counted separately. The streak counts consecutive ISO weeks
-    with a completed game going back from the *current* week — a week without
-    a game so far resets it to 0. Read-only; one query per counter.
+    with a completed game going back from the current week, or from last week
+    while the current one has no game yet — it resets to 0 only once a whole
+    week has passed without one. Read-only; one query per counter.
     """
-    stats = _Stats()
+    stats = AchievementStats()
 
     completed = list(
         db.scalars(
@@ -128,6 +129,10 @@ def _compute_stats(db: Session, user_id: uuid.UUID) -> _Stats:
 
     streak = 0
     cursor = datetime.now(VENUE_TZ)
+    if cursor.isocalendar()[:2] not in stats.weeks_played:
+        # The current week isn't over: a streak that ran up to last week is
+        # still alive, it only breaks once a whole week passes without a game.
+        cursor -= timedelta(weeks=1)
     while cursor.isocalendar()[:2] in stats.weeks_played:
         streak += 1
         cursor -= timedelta(weeks=1)
@@ -223,8 +228,6 @@ ACHIEVEMENTS: list[AchievementDef] = [
     ),
 ]
 
-_BY_KEY = {a.key: a for a in ACHIEVEMENTS}
-
 
 def evaluate_and_award(db: Session, user_id: uuid.UUID) -> list[AchievementDef]:
     """Recomputes stats for a user and inserts UserAchievement rows for any
@@ -263,7 +266,7 @@ def evaluate_and_award(db: Session, user_id: uuid.UUID) -> list[AchievementDef]:
     return newly_earned
 
 
-def player_stats(db: Session, user_id: uuid.UUID) -> _Stats:
-    """Public read-only access to the computed `_Stats` for `user_id`
+def player_stats(db: Session, user_id: uuid.UUID) -> AchievementStats:
+    """Public read-only access to the computed `AchievementStats` for `user_id`
     (profile/statistics views); same as `_compute_stats`."""
     return _compute_stats(db, user_id)

@@ -77,8 +77,8 @@ def upgrade_schema(engine: Engine, revision: str = "head") -> None:
 
 
 def downgrade_schema(engine: Engine, revision: str) -> None:
-    """Run Alembic downgrades to `revision` in one transaction on `engine` (used
-    by the migration tests)."""
+    """Test-only: run Alembic downgrades to `revision` in one transaction on
+    `engine` (used by `tests/test_migrations.py`; never called by the app)."""
     config = alembic_config()
     with engine.begin() as conn:
         config.attributes["connection"] = conn
@@ -86,8 +86,9 @@ def downgrade_schema(engine: Engine, revision: str) -> None:
 
 
 def drop_schema(engine: Engine) -> None:
-    """Drop every table and type the models define, plus Alembic's own
-    bookkeeping table — leaves an empty database for `upgrade_schema`."""
+    """Test-only: drop every table and type the models define, plus Alembic's
+    own bookkeeping table — leaves an empty database for `upgrade_schema`
+    (used by the test fixtures in `tests/conftest.py`; never called by the app)."""
     from reservations import models  # noqa: F401
 
     Base.metadata.drop_all(engine)

@@ -84,11 +84,12 @@ Jsou to vývojové hodnoty, ne skutečná hesla.
 
 ```bash
 git describe --tags                               # odevzdávaná verze, viz SUBMISSION.md §1
-sh docs/release-build.sh v4.2.3 /tmp/courtly-rel   # sestaví z tagu backend wheel + frontend dist a vypíše sha256
+sh docs/release-build.sh v4.2.4 /tmp/courtly-rel   # sestaví z tagu backend wheel + frontend dist a vypíše sha256
 ```
 
 Skript staví z obsahu tagu v gitu, ne z pracovní kopie, takže potřebuje klon s `.git` (ze ZIPu bez
-`.git` nepůjde). Backend wheel je doložené reprodukovatelný bajt po bajtu. U frontendu `dist/` vyšly oba záznamové
-běhy stejně, obecnou reprodukovatelnost ale evidence netvrdí. Hashe obou běhů:
-[Release `v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05) a
-[`docs/logs/release-build-v4.2.3.txt`](../logs/release-build-v4.2.3.txt).
+`.git` nepůjde). Backend wheel je doložené reprodukovatelný bajt po bajtu (dva běhy na `v4.2.3`).
+Reprodukovatelnost frontendu `dist/` evidence netvrdí. Hashe:
+[Release `v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07) a
+[`docs/logs/release-build-v4.2.4.txt`](../logs/release-build-v4.2.4.txt); předchozí release
+[`v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05).

@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from support import default_venue_id
 
+from reservations import rules
 from reservations.main import app
 from reservations.models import Court, Reservation, ReservationStatus, SportType, User
 
@@ -51,4 +52,10 @@ def test_repeat_no_shows_block_new_booking(session_factory: sessionmaker) -> Non
     )
 
     assert response.status_code == 409
-    assert "no-show" in response.json()["detail"].lower()
+    detail = response.json()["detail"]
+    assert "no-show" in detail.lower()
+    # The message states the real rule (a trailing-window count, built from
+    # rules.py), not a fixed pause "from your last no-show".
+    assert "from your last no-show" not in detail
+    assert f"fewer than {rules.NO_SHOW_LIMIT}" in detail
+    assert f"last {rules.NO_SHOW_WINDOW_DAYS} days" in detail

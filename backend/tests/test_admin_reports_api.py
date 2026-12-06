@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -6,7 +8,7 @@ from sqlalchemy.orm import sessionmaker
 from support import default_venue_id, make_venue_manager
 
 from reservations.main import app
-from reservations.models import Court, SportType, User
+from reservations.models import Court, Reservation, ReservationStatus, SportType, User
 
 PRAGUE = ZoneInfo("Europe/Prague")
 
@@ -38,7 +40,12 @@ def promote_to_manager(session_factory: sessionmaker, email: str) -> None:
 
 def seed_court(session_factory: sessionmaker, name: str = "Report Court") -> str:
     with session_factory() as session:
-        court = Court(venue_id=default_venue_id(session), name=name, sport_type=SportType.TENNIS, indoor=False)
+        court = Court(
+            venue_id=default_venue_id(session),
+            name=name,
+            sport_type=SportType.TENNIS,
+            indoor=False,
+        )
         session.add(court)
         session.commit()
         return str(court.id)
@@ -179,3 +186,110 @@ def test_court_utilization_heatmap_shape(session_factory: sessionmaker) -> None:
     # 7 days x 15 opening hours (07:00-22:00)
     assert len(body["cells"]) == 7 * 15
     assert all(cell["possible_count"] > 0 for cell in body["cells"])
+
+
+def _past_local(days_ago: int, hour: int, minute: int = 0) -> datetime:
+    day = (datetime.now(PRAGUE) - timedelta(days=days_ago)).date()
+    return datetime(day.year, day.month, day.day, hour, minute, tzinfo=PRAGUE)
+
+
+def test_court_utilization_counts_every_hour_a_booking_touches(
+    session_factory: sessionmaker,
+) -> None:
+    """Regression: the span used to be floored to whole hours from the start,
+    so a 90-minute booking, or a 60-minute one starting at :30, missed the
+    hour it ends in. A NO_SHOW held the court too (same set as the admin
+    stats' busiest hours); a CANCELLED one did not."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory, "Partial Hours Court")
+    manager_email = "util-partial-mgr@example.com"
+    register_and_login(client, manager_email)
+    promote_to_manager(session_factory, manager_email)
+    manager_token = client.post(
+        "/auth/login", json={"email": manager_email, "password": "supersecret"}
+    ).json()["access_token"]
+
+    half_past = _past_local(2, 10, 30)  # 10:30-11:30 -> hours 10 and 11
+    ninety = _past_local(3, 14)  # 14:00-15:30 -> hours 14 and 15
+    no_show = _past_local(4, 18)  # 18:00-19:00 -> hour 18
+    cancelled = _past_local(5, 8)  # not counted
+    with session_factory() as session:
+        user = session.query(User).filter_by(email=manager_email).one()
+        for start, minutes, status in (
+            (half_past, 60, ReservationStatus.COMPLETED),
+            (ninety, 90, ReservationStatus.COMPLETED),
+            (no_show, 60, ReservationStatus.NO_SHOW),
+            (cancelled, 60, ReservationStatus.CANCELLED),
+        ):
+            session.add(
+                Reservation(
+                    court_id=court_id,
+                    user_id=user.id,
+                    start_time=start,
+                    end_time=start + timedelta(minutes=minutes),
+                    status=status,
+                )
+            )
+        session.commit()
+
+    body = client.get(
+        f"/admin/courts/{court_id}/utilization",
+        params={"days": 30},
+        headers={"Authorization": f"Bearer {manager_token}"},
+    ).json()
+    booked = {
+        (c["day_of_week"], c["hour"]): c["booked_count"]
+        for c in body["cells"]
+        if c["booked_count"]
+    }
+    assert booked == {
+        (half_past.weekday(), 10): 1,
+        (half_past.weekday(), 11): 1,
+        (ninety.weekday(), 14): 1,
+        (ninety.weekday(), 15): 1,
+        (no_show.weekday(), 18): 1,
+    }
+
+
+def test_reservations_csv_export_neutralises_formula_cells(
+    session_factory: sessionmaker,
+) -> None:
+    """A user-controlled cell starting with = + - @ (or tab/CR) would run as a
+    formula when the export is opened in a spreadsheet (OWASP CSV injection);
+    it gets a leading apostrophe instead."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory, '=HYPERLINK("http://evil")')
+    client.post(
+        "/auth/register",
+        json={
+            "name": "@SUM(1+1)",
+            "email": "csv-inject@example.com",
+            "password": "supersecret",
+        },
+    )
+    token = client.post(
+        "/auth/login",
+        json={"email": "csv-inject@example.com", "password": "supersecret"},
+    ).json()["access_token"]
+    client.post(
+        "/reservations",
+        json={"court_id": court_id, "start_time": at(18), "end_time": at(19)},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    promote_to_manager(session_factory, "csv-inject@example.com")
+    token = client.post(
+        "/auth/login",
+        json={"email": "csv-inject@example.com", "password": "supersecret"},
+    ).json()["access_token"]
+
+    response = client.get(
+        "/admin/reservations/export.csv",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    rows = list(csv.reader(io.StringIO(response.text)))
+    row = next(r for r in rows[1:] if r[1].endswith('HYPERLINK("http://evil")'))
+    assert row[1] == '\'=HYPERLINK("http://evil")'
+    assert row[3] == "'@SUM(1+1)"
+    # Values that merely contain those characters (ISO times with a "+01:00"
+    # offset) are left alone.
+    assert "+" in row[5] and not row[5].startswith("'")

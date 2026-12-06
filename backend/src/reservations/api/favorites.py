@@ -40,9 +40,10 @@ def add_favorite(
     """Mark a court as one of the caller's favorites.
 
     Idempotent: favoriting an already-favorited court is a silent no-op
-    (204 either way). Raises 404 if the court does not exist."""
+    (204 either way). Raises 404 if the court does not exist or is inactive
+    (same as every other court lookup)."""
     court = db.get(Court, court_id)
-    if court is None:
+    if court is None or not court.active:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
 
     existing = db.scalar(

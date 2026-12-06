@@ -159,3 +159,23 @@ def test_feed_pagination(session_factory: sessionmaker) -> None:
     ).json()
     assert len(second_page) == 1
     assert {e["id"] for e in first_page}.isdisjoint({e["id"] for e in second_page})
+
+
+def test_feed_rejects_out_of_range_limit_and_offset(
+    session_factory: sessionmaker,
+) -> None:
+    """Regression: a negative `limit` reached Postgres (LIMIT -1) and 500'd."""
+    client = TestClient(app)
+    token, _user_id = register_and_login(client, "bounds@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    _t, followee_id = register_and_login(client, "followee@example.com")
+    client.post(f"/users/{followee_id}/follow", headers=headers)
+
+    for params in ({"limit": -1}, {"limit": 0}, {"offset": -1}):
+        response = client.get("/activity/feed", params=params, headers=headers)
+        assert response.status_code == 422, params
+    # Above 100 is capped, not rejected: the feed's "load more" grows `limit`.
+    assert (
+        client.get("/activity/feed", params={"limit": 500}, headers=headers).status_code
+        == 200
+    )

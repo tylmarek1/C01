@@ -55,6 +55,32 @@ def test_login_wrong_password_rejected(session_factory: sessionmaker) -> None:
     assert response.status_code == 401
 
 
+def test_register_rejects_a_password_over_72_utf8_bytes(session_factory: sessionmaker) -> None:
+    """bcrypt's limit is 72 *bytes*: 40 "ř" (80 bytes) used to pass the
+    72-character cap and crash hashing with a 500."""
+    client = TestClient(app)
+    response = client.post(
+        "/auth/register",
+        json={"name": "Řehoř", "email": "rehor@example.com", "password": "ř" * 40},
+    )
+
+    assert response.status_code == 422
+
+
+def test_login_with_a_password_over_72_bytes_is_a_plain_401(session_factory: sessionmaker) -> None:
+    """No stored password can be over 72 bytes, so a longer one is simply
+    wrong — not a 500 from bcrypt."""
+    client = TestClient(app)
+    client.post(
+        "/auth/register",
+        json={"name": "Dana", "email": "dana@example.com", "password": "supersecret"},
+    )
+
+    response = client.post("/auth/login", json={"email": "dana@example.com", "password": "ř" * 40})
+
+    assert response.status_code == 401
+
+
 def test_login_success_returns_token(session_factory: sessionmaker) -> None:
     client = TestClient(app)
     client.post(

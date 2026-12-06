@@ -22,7 +22,8 @@ import { ROLE_VARIANT, useRoleLabels } from "@/lib/user-role"
 import { cn } from "@/lib/utils"
 import type { UserAdmin, UserRole } from "@/types"
 
-/** No-show count from which a user is highlighted. Mirrors backend rules.NO_SHOW_LIMIT — highlight only; the backend enforces it. */
+/** All-time no-show count from which a user is highlighted. Same number as backend rules.NO_SHOW_LIMIT, but that
+ * pause (BR-07) counts only the last 30 days, which the API doesn't expose — so this is a highlight, not the pause. */
 const NO_SHOW_LIMIT = 3
 /** Role filter chips and the options of the per-user role select. */
 const ROLES: UserRole[] = ["PLAYER", "VENUE_MANAGER", "ADMIN"]

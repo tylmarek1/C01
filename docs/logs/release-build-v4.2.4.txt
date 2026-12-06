@@ -1,0 +1,5 @@
+## run 1 (on the release-candidate commit 22cc8ce, fresh work directory, Linux)
+# release build of 22cc8ce (22cc8ce), SOURCE_DATE_EPOCH=1796600610
+# uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
+6a9420f039b604766835af49c438609280fa732bbdb612c911a492435d4752c1  dist/reservations-0.5.4-py3-none-any.whl
+522691ef69dc1c4fc000ab5fc254260dc9382a96286650a87ecf5f8c1546afb4  frontend/dist (77 files, sha256 of the sorted file list)

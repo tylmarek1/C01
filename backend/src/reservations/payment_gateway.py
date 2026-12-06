@@ -93,6 +93,7 @@ def get_gateway() -> PaymentGateway:
 
 
 def set_gateway(gateway: PaymentGateway) -> None:
-    """For tests: swap in a gateway that fails or records calls."""
+    """Test-only: swap in a gateway that fails or records calls (never called
+    by the app, which always uses the default mock gateway)."""
     global _gateway
     _gateway = gateway

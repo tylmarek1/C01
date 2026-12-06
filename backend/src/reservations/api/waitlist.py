@@ -18,7 +18,10 @@ from sqlalchemy.orm import Session
 from reservations import approval_service, rules
 from reservations.booking_validation import (
     check_active_reservation_limit,
+    check_facility_available,
     check_no_show_penalty,
+    check_within_booking_window,
+    check_within_opening_hours,
 )
 from reservations.deps import get_current_user, get_db
 from reservations.lifecycle import transition
@@ -153,8 +156,11 @@ def accept_waitlist_offer(
 
     Only the entry's owner (403 otherwise; 404 if unknown). The entry must be
     OFFERED and its offer not yet expired (409 otherwise). Accepting is booking,
-    so the BR-07 active-reservation limit and no-show pause apply; a refusal
-    leaves the offer OFFERED.
+    so the same checks as Create apply in the same order: the booking window
+    (BR-05, 409 — e.g. the slot has started or is inside the lead time), the
+    venue's opening hours (BR-04, 422), facility blocks added since the offer
+    (BR-08, 409), the active-reservation limit and the no-show pause (BR-07,
+    409). A refusal leaves the offer OFFERED.
 
     The new reservation is created as a PENDING hold priced at today's rates
     (ADR-009) and then moved through the lifecycle like a Confirm: to
@@ -173,8 +179,12 @@ def accept_waitlist_offer(
         timezone.utc
     ):
         raise HTTPException(status.HTTP_409_CONFLICT, "This offer has expired")
-    # Accepting is booking: the same per-player limits as Create Reservation.
-    # A refusal leaves the offer OFFERED, so freeing up a slot in time still works.
+    # Accepting is booking: the same slot and per-player checks as Create
+    # Reservation, in the same order. A refusal leaves the offer OFFERED, so
+    # freeing up a slot in time still works.
+    check_within_booking_window(entry.start_time)
+    check_within_opening_hours(db, entry.court, entry.start_time, entry.end_time)
+    check_facility_available(db, entry.court_id, entry.start_time, entry.end_time)
     check_active_reservation_limit(db, current_user)
     check_no_show_penalty(db, current_user)
 

@@ -21,6 +21,7 @@ from reservations.models import (
     Conversation,
     ConversationParticipant,
     Message,
+    MessageReaction,
     NotificationType,
     SportType,
     Team,
@@ -191,7 +192,8 @@ def discover_teams(
 ) -> list[TeamSummaryOut]:
     """Public teams the caller isn't already in — the browsable counterpart
     to /teams/mine, same "public unless opted out" shape as GET /users/search
-    browsing public player profiles."""
+    browsing public player profiles. `q` is a case-insensitive substring of
+    the team name (LIKE wildcards in it are matched literally)."""
     my_team_ids = select(TeamMember.team_id).where(
         TeamMember.user_id == current_user.id
     )
@@ -200,7 +202,9 @@ def discover_teams(
     )
     query = q.strip()
     if query:
-        stmt = stmt.where(Team.name.ilike(f"%{query}%"))
+        # autoescape: `%` and `_` in the search text match themselves, not
+        # LIKE wildcards.
+        stmt = stmt.where(Team.name.icontains(query, autoescape=True))
     if sport is not None:
         stmt = stmt.where(Team.sport_type == sport)
     stmt = stmt.order_by(Team.name).offset(offset).limit(limit)
@@ -481,19 +485,35 @@ def request_to_join(
     """Ask to join a public team; notifies its owner and captains.
 
     Raises 404 if the team doesn't exist, 403 if it isn't public, 409 if the
-    caller is already a member or already has a request row for this team
-    (unique per team and user — including a previously decided one)."""
+    caller is already a member or already has a PENDING request for this
+    team. Requests are unique per team and user, so a previously decided
+    (DECLINED, or ACCEPTED and since removed from the team) request row is
+    reset to PENDING and reused rather than blocking the player forever."""
     team = _get_team_or_404(db, team_id)
     if not team.is_public:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "This team isn't public")
     if _get_membership(db, team_id, current_user.id) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Already a member of this team")
 
-    join_request = TeamJoinRequest(team_id=team_id, user_id=current_user.id)
-    db.add(join_request)
+    join_request = db.scalar(
+        select(TeamJoinRequest)
+        .where(TeamJoinRequest.team_id == team_id)
+        .where(TeamJoinRequest.user_id == current_user.id)
+    )
+    if join_request is not None:
+        if join_request.status == TeamJoinRequestStatus.PENDING:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "You already requested to join this team"
+            )
+        join_request.status = TeamJoinRequestStatus.PENDING
+        join_request.created_at = func.now()
+    else:
+        join_request = TeamJoinRequest(team_id=team_id, user_id=current_user.id)
+        db.add(join_request)
     try:
         db.flush()
     except IntegrityError as exc:
+        # A concurrent first request for the same team won the insert.
         db.rollback()
         raise HTTPException(
             status.HTTP_409_CONFLICT, "You already requested to join this team"
@@ -665,9 +685,9 @@ def delete_team(
 ) -> None:
     """Permanently delete a team — owner only (403 otherwise, 404 if missing).
 
-    Deletes, in dependency order, the team chat's messages and participants
-    and the conversation itself, all join requests, all memberships, then
-    the team, in one commit."""
+    Deletes, in dependency order, the reactions on the team chat's messages,
+    the messages and participants and the conversation itself, all join
+    requests, all memberships, then the team, in one commit."""
     team = _get_team_or_404(db, team_id)
     membership = _require_member(db, team_id, current_user.id)
     if membership.role != TeamRole.OWNER:
@@ -679,6 +699,16 @@ def delete_team(
         select(Conversation).where(Conversation.team_id == team_id)
     )
     if conversation is not None:
+        message_ids = select(Message.id).where(
+            Message.conversation_id == conversation.id
+        )
+        # message_reactions.message_id has no ON DELETE CASCADE, so the
+        # reactions must go before the messages they point at.
+        for reaction in db.scalars(
+            select(MessageReaction).where(MessageReaction.message_id.in_(message_ids))
+        ):
+            db.delete(reaction)
+        db.flush()
         for message in db.scalars(
             select(Message).where(Message.conversation_id == conversation.id)
         ):

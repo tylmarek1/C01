@@ -20,6 +20,7 @@ import { ApiError, api } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { useFormatters } from "@/lib/format"
 import { useTranslation } from "@/lib/i18n"
+import { useManagedVenues } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { FacilityBlock } from "@/types"
@@ -31,19 +32,25 @@ const REASON_PRESETS = ["maintenance", "tournament", "event", "weather"] as cons
  * Admin "Availability" tab for facility blocks (BR-08). The form closes a court for an
  * interval — optionally weekly for 2–26 weeks — via `POST /facility-blocks`; the backend
  * cancels every overlapping reservation and notifies its owner, and answers 403 for a court
- * outside the manager's venues (the court select lists every court from
- * `GET /courts?include_inactive=true`, not only managed ones). Below, blocks from
- * `GET /facility-blocks` (optionally per court), split into upcoming and past, can be removed
+ * outside the manager's venues — so, as in the Courts tab, a venue manager's court selects and
+ * block list are narrowed to the courts of `useManagedVenues()` (an admin sees every court).
+ * Below, blocks from `GET /facility-blocks` (optionally per court), split into upcoming and past, can be removed
  * one by one (`DELETE /facility-blocks/{id}`) or as a whole weekly series
  * (`DELETE /facility-blocks/series/{series_id}`), each after a confirm dialog.
  */
 function AvailabilityTab() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const { t } = useTranslation()
   const fmt = useFormatters()
   const queryClient = useQueryClient()
 
-  const { data: courts } = useQuery({ queryKey: ["admin-courts"], queryFn: () => api.listCourts({ includeInactive: true }, token) })
+  const isAdmin = user?.role === "ADMIN"
+  const { data: venues } = useManagedVenues()
+  const { data: allCourts } = useQuery({ queryKey: ["admin-courts"], queryFn: () => api.listCourts({ includeInactive: true }, token) })
+  // A venue manager may only block their own venues' courts (ADR-008; 403 otherwise) — same scoping as CourtsTab.
+  const managedVenueIds = useMemo(() => new Set(venues?.map((venue) => venue.id)), [venues])
+  const isManaged = (venueId: string) => isAdmin || !venues || managedVenueIds.has(venueId)
+  const courts = allCourts?.filter((court) => isManaged(court.venue_id))
   const [filterCourtId, setFilterCourtId] = useState("ALL")
   const [when, setWhen] = useState<"upcoming" | "past">("upcoming")
   const { data: blocks, isLoading, isError, refetch } = useQuery({
@@ -113,13 +120,14 @@ function AvailabilityTab() {
   const visible = useMemo(
     () =>
       (blocks ?? [])
+        .filter((block) => isAdmin || !venues || managedVenueIds.has(block.court.venue_id))
         .filter((block) => (when === "upcoming" ? new Date(block.end_time).getTime() >= now : new Date(block.end_time).getTime() < now))
         .sort((a, b) =>
           when === "upcoming"
             ? new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
             : new Date(b.start_time).getTime() - new Date(a.start_time).getTime(),
         ),
-    [blocks, when, now],
+    [blocks, when, now, isAdmin, venues, managedVenueIds],
   )
 
   return (

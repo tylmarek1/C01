@@ -366,15 +366,15 @@ function ManagersDialog({ venue, open, onOpenChange }: { venue: Venue; open: boo
 
 /**
  * One venue: name, address, an opening-hours summary (`GET /venues/{id}/opening-hours`) and
- * actions to edit, set hours and see managers. Admins additionally get an active switch
- * (`PATCH /venues/{id}` with `active`).
+ * actions to edit, set hours and see managers, plus an active switch (`PATCH /venues/{id}` with
+ * `active`) — the backend lets a manager of the venue toggle it as well as an admin, and
+ * `GET /venues/mine` keeps listing a deactivated venue so its manager can turn it back on.
  */
 function VenueRow({ venue, onEdit, onHours, onManagers }: { venue: Venue; onEdit: () => void; onHours: () => void; onManagers: () => void }) {
-  const { token, user } = useAuth()
+  const { token } = useAuth()
   const { t } = useTranslation()
   const summarize = useHoursSummary()
   const invalidate = useInvalidateVenues()
-  const isAdmin = user?.role === "ADMIN"
   const { data: hours } = useQuery({ queryKey: ["opening-hours", venue.id], queryFn: () => api.getOpeningHours(venue.id) })
   const activeMutation = useMutation({
     mutationFn: (active: boolean) => api.updateVenue(token!, venue.id, { active }),
@@ -401,16 +401,15 @@ function VenueRow({ venue, onEdit, onHours, onManagers }: { venue: Venue; onEdit
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {isAdmin && (
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            {venue.active ? t("admin.venues.active") : t("admin.venues.inactive")}
-            <Switch
-              checked={venue.active}
-              onCheckedChange={(checked) => activeMutation.mutate(checked)}
-              aria-label={t("admin.venues.activeToggle", { venue: venue.name })}
-            />
-          </label>
-        )}
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          {venue.active ? t("admin.venues.active") : t("admin.venues.inactive")}
+          <Switch
+            checked={venue.active}
+            disabled={activeMutation.isPending}
+            onCheckedChange={(checked) => activeMutation.mutate(checked)}
+            aria-label={t("admin.venues.activeToggle", { venue: venue.name })}
+          />
+        </label>
         <Button size="sm" variant="outline" onClick={onHours}>
           <Clock3 /> {t("admin.venues.hours.button")}
         </Button>

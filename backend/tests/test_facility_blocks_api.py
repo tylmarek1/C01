@@ -181,7 +181,10 @@ def test_recurring_block_creates_one_occurrence_per_week(
         key=lambda b: b["start_time"],
     )
     assert len(series_blocks) == 3
-    first_start = datetime.fromisoformat(series_blocks[0]["start_time"])
+    # Same venue-local wall clock every week, even across a DST change.
+    first_start = datetime.fromisoformat(series_blocks[0]["start_time"]).astimezone(
+        PRAGUE
+    )
     for offset, block in enumerate(series_blocks):
         assert datetime.fromisoformat(block["start_time"]) == first_start + timedelta(
             weeks=offset
@@ -228,3 +231,67 @@ def test_deleting_an_unknown_series_returns_404(session_factory: sessionmaker) -
     )
 
     assert response.status_code == 404
+
+
+def test_facility_block_with_naive_end_time_is_422_not_500(
+    session_factory: sessionmaker,
+) -> None:
+    """An aware start with a naive end can't be compared — answered as a
+    validation error, not a TypeError surfacing as 500."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    manager_token = register_and_login(client, "olga-manager@example.com")
+    promote_to_manager(session_factory, "olga-manager@example.com")
+
+    response = client.post(
+        "/facility-blocks",
+        json={
+            "court_id": court_id,
+            "start_time": at(14),
+            "end_time": at(18)[:19],
+            "reason": "Maintenance",
+        },
+        headers={"Authorization": f"Bearer {manager_token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_weekly_block_keeps_its_local_time_across_the_end_of_dst(
+    session_factory: sessionmaker,
+) -> None:
+    """Weeks are added to the venue-local wall clock (pitfall #1), so a block
+    at 10:00 on the Sunday before DST ends is still 10:00 a week later
+    (2027-10-31 is the last Sunday of October), not 09:00."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    manager_token = register_and_login(client, "petr-manager@example.com")
+    promote_to_manager(session_factory, "petr-manager@example.com")
+
+    first_start = datetime(2027, 10, 24, 10, tzinfo=PRAGUE)
+    created = client.post(
+        "/facility-blocks",
+        json={
+            "court_id": court_id,
+            "start_time": first_start.isoformat(),
+            "end_time": (first_start + timedelta(hours=2)).isoformat(),
+            "reason": "Sunday league",
+            "weeks": 2,
+        },
+        headers={"Authorization": f"Bearer {manager_token}"},
+    )
+    assert created.status_code == 201
+
+    listing = client.get("/facility-blocks", params={"court_id": court_id}).json()
+    blocks = sorted(listing, key=lambda b: b["start_time"])
+    local = [
+        (
+            datetime.fromisoformat(b["start_time"]).astimezone(PRAGUE),
+            datetime.fromisoformat(b["end_time"]).astimezone(PRAGUE),
+        )
+        for b in blocks
+    ]
+    assert [(s.date().isoformat(), s.hour, e.hour) for s, e in local] == [
+        ("2027-10-24", 10, 12),
+        ("2027-10-31", 10, 12),
+    ]

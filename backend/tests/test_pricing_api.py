@@ -11,7 +11,6 @@ from test_spec_baseline import at, bearer, create, make_court, make_user
 from reservations.main import app
 from reservations.models import Court, User, UserRole
 
-WEEKDAY = at(9).weekday()
 
 
 def set_base_price(
@@ -36,9 +35,11 @@ def quote(client: TestClient, court_id: uuid.UUID, start, end):
 
 
 def peak_from_17(price: float = 600) -> list[dict]:
+    """A 17:00–22:00 peak rule on the weekday `at()` books on, computed at call
+    time (not import time) so a run that crosses midnight stays consistent."""
     return [
         {
-            "weekday": WEEKDAY,
+            "weekday": at(9).weekday(),
             "starts_at": "17:00",
             "ends_at": "22:00",
             "price_per_hour": price,

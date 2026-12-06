@@ -43,7 +43,7 @@ import { useAuth } from "@/lib/auth-context"
 import { useFormatters } from "@/lib/format"
 import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import { compressImageFile } from "@/lib/image"
-import { useCourts } from "@/lib/queries"
+import { useCourts, useFavorites } from "@/lib/queries"
 import { ROLE_VARIANT, useRoleLabels } from "@/lib/user-role"
 import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
@@ -203,11 +203,7 @@ function FavoritesTab() {
   const { token } = useAuth()
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const { data: favorites, isLoading, isError, refetch } = useQuery({
-    queryKey: ["favorites-mine"],
-    queryFn: () => api.listMyFavorites(token!),
-    enabled: Boolean(token),
-  })
+  const { data: favorites, isLoading, isError, refetch } = useFavorites()
   const removeMutation = useMutation({
     mutationFn: (court: Court) => api.removeFavorite(token!, court.id),
     onSuccess: (_v, court) => {

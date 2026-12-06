@@ -11,6 +11,7 @@ from reservations import rules
 from reservations.main import app
 from reservations.models import (
     Court,
+    FacilityBlock,
     Reservation,
     ReservationEvent,
     ReservationEventType,
@@ -240,3 +241,89 @@ def test_offer_cannot_be_accepted_during_a_no_show_penalty(session_factory: sess
 
     assert response.status_code == 409
     assert "missed" in response.json()["detail"]
+
+
+def test_offer_cannot_be_accepted_once_a_facility_block_covers_the_slot(session_factory: sessionmaker) -> None:
+    """Accepting is booking — BR-08 applies: a block added on the slot after
+    the offer went out refuses the accept (409) and books nothing."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    token = register_and_login(client, "lena@example.com")
+    entry_id = _offer(session_factory, court_id, "lena@example.com")
+    with session_factory() as session:
+        creator = session.scalar(select(User).where(User.email == "lena@example.com"))
+        session.add(
+            FacilityBlock(
+                court_id=uuid.UUID(court_id),
+                created_by_id=creator.id,
+                start_time=datetime.fromisoformat(at(17)),
+                end_time=datetime.fromisoformat(at(20)),
+                reason="Resurfacing",
+            )
+        )
+        session.commit()
+
+    response = client.post(f"/waitlist/{entry_id}/accept", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 409
+    assert "Resurfacing" in response.json()["detail"]
+    with session_factory() as session:
+        assert session.scalar(select(Reservation).where(Reservation.court_id == uuid.UUID(court_id))) is None
+
+
+def test_offer_for_a_slot_that_already_started_cannot_be_accepted(session_factory: sessionmaker) -> None:
+    """Accepting is booking — BR-05's lead time applies: a slot that has
+    already started (or starts inside the lead time) can't be booked from the
+    waitlist any more than directly."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    token = register_and_login(client, "milan@example.com")
+    with session_factory() as session:
+        user = session.scalar(select(User).where(User.email == "milan@example.com"))
+        start = datetime.now(timezone.utc).replace(second=0, microsecond=0) - timedelta(minutes=10)
+        entry = WaitlistEntry(
+            court_id=uuid.UUID(court_id),
+            user_id=user.id,
+            start_time=start,
+            end_time=start + timedelta(hours=1),
+            status=WaitlistStatus.OFFERED,
+            offer_expires_at=datetime.now(timezone.utc) + timedelta(minutes=10),
+        )
+        session.add(entry)
+        session.commit()
+        entry_id = str(entry.id)
+
+    response = client.post(f"/waitlist/{entry_id}/accept", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 409
+    assert "minutes from now" in response.json()["detail"]
+    with session_factory() as session:
+        assert session.scalar(select(Reservation).where(Reservation.court_id == uuid.UUID(court_id))) is None
+
+
+def test_join_waitlist_rejects_end_before_start(session_factory: sessionmaker) -> None:
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    token = register_and_login(client, "nora@example.com")
+
+    response = client.post(
+        "/waitlist",
+        json={"court_id": court_id, "start_time": at(19), "end_time": at(18)},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_join_waitlist_rejects_a_naive_end_time(session_factory: sessionmaker) -> None:
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    token = register_and_login(client, "oto@example.com")
+
+    response = client.post(
+        "/waitlist",
+        json={"court_id": court_id, "start_time": at(18), "end_time": at(19)[:19]},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422

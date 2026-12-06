@@ -6,12 +6,15 @@ import type { OpeningHoursDay } from "@/types"
 /** Time zone of every venue; mirrors `VENUE_TZ` in backend/src/reservations/schemas/reservation.py. */
 export const VENUE_TZ = "Europe/Prague"
 /** The closing hour every venue starts with — lib/slots.ts uses it only to
- * guess whether today still has a bookable start. */
+ * guess whether today (venue-local) still has a bookable start. */
 export const DEFAULT_CLOSING_HOUR = 22
 
-/** Formats an instant into venue-local weekday + 24 h time parts. */
+/** Formats an instant into venue-local date, weekday + 24 h time parts. */
 const clockFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: VENUE_TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
   weekday: "short",
   hour: "2-digit",
   minute: "2-digit",
@@ -20,11 +23,16 @@ const clockFormatter = new Intl.DateTimeFormat("en-GB", {
 const WEEKDAY_INDEX: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
 
 
-/** Venue-local weekday (0 = Monday, like the backend) and minutes since
- * midnight — known pitfall #1: never use the browser's own wall clock. */
-export function venueClock(now: number): { weekday: number; minutes: number } {
+/** Venue-local calendar date (`YYYY-MM-DD`), weekday (0 = Monday, like the
+ * backend) and minutes since midnight — known pitfall #1: never use the
+ * browser's own wall clock. */
+export function venueClock(now: number): { date: string; weekday: number; minutes: number } {
   const parts = Object.fromEntries(clockFormatter.formatToParts(new Date(now)).map((part) => [part.type, part.value]))
-  return { weekday: WEEKDAY_INDEX[parts.weekday], minutes: Number(parts.hour) * 60 + Number(parts.minute) }
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    weekday: WEEKDAY_INDEX[parts.weekday],
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+  }
 }
 
 /** Result of {@link venueStatus}. */

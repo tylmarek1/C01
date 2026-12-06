@@ -31,6 +31,7 @@ from reservations.models import (
     UserRole,
     VenueManager,
 )
+from reservations.models.reservation import REAL_BOOKING_STATUSES
 from reservations.schemas.admin import (
     AdminStats,
     AuditLogOut,
@@ -50,12 +51,17 @@ from reservations.venue_access import (
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-_REAL_BOOKING_STATUSES = (
-    ReservationStatus.CONFIRMED,
-    ReservationStatus.CHECKED_IN,
-    ReservationStatus.COMPLETED,
-    ReservationStatus.NO_SHOW,
-)
+# A cell a spreadsheet would evaluate as a formula (OWASP "CSV injection").
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value: object) -> object:
+    """Prefix a string cell that starts like a formula with an apostrophe, so a
+    spreadsheet opening the export shows it as text instead of running it
+    (OWASP CSV injection). Non-string values pass through unchanged."""
+    if isinstance(value, str) and value.startswith(_CSV_FORMULA_PREFIXES):
+        return "'" + value
+    return value
 
 
 @router.get("/stats", response_model=AdminStats)
@@ -119,33 +125,28 @@ def get_stats(
         or 0
     )
 
-    top_rows = (
-        db.execute(
-            select(Reservation.court_id, func.count())
-            .where(in_scope)
-            .where(Reservation.status.in_(_REAL_BOOKING_STATUSES))
-            .group_by(Reservation.court_id)
-            .order_by(func.count().desc())
-            .limit(5)
-        )
+    booking_count = func.count(Reservation.id)
+    top_rows = db.execute(
+        select(Court, booking_count)
+        .join(Reservation, Reservation.court_id == Court.id)
+        .where(in_scope)
+        .where(Reservation.status.in_(REAL_BOOKING_STATUSES))
+        .group_by(Court.id)
+        .order_by(booking_count.desc())
+        .limit(5)
     ).all()
-    top_courts: list[CourtPopularity] = []
-    for court_id, count in top_rows:
-        court = db.get(Court, court_id)
-        if court is not None:
-            top_courts.append(
-                CourtPopularity(
-                    court=CourtOut.model_validate(court), reservation_count=count
-                )
-            )
+    top_courts = [
+        CourtPopularity(court=CourtOut.model_validate(court), reservation_count=count)
+        for court, count in top_rows
+    ]
 
     hour_expr = func.extract(
-        "hour", Reservation.start_time.op("AT TIME ZONE")("Europe/Prague")
+        "hour", Reservation.start_time.op("AT TIME ZONE")(VENUE_TZ.key)
     )
     hour_rows = db.execute(
         select(hour_expr, func.count())
         .where(in_scope)
-        .where(Reservation.status.in_(_REAL_BOOKING_STATUSES))
+        .where(Reservation.status.in_(REAL_BOOKING_STATUSES))
         .group_by(hour_expr)
         .order_by(hour_expr)
     ).all()
@@ -317,7 +318,9 @@ def export_reservations_csv(
     venues the caller manages (ADR-008), newest start first, optionally limited
     to one `status` so the file matches the filter shown in the admin UI.
     Columns: id, court, sport, booked_by, email, start_time, end_time, status,
-    created_at (times as ISO 8601). Served as an attachment named
+    created_at (times as ISO 8601). A text cell starting with = + - @, a tab or
+    a carriage return gets a leading apostrophe so a spreadsheet won't run it
+    as a formula (OWASP CSV injection). Served as an attachment named
     `reservations.csv`.
     """
     # Matches whatever the manager currently has filtered in the UI (see
@@ -347,7 +350,8 @@ def export_reservations_csv(
     )
     for r in db.scalars(stmt):
         writer.writerow(
-            [
+            _csv_safe(cell)
+            for cell in [
                 r.id,
                 r.court.name,
                 r.court.sport_type.value,
@@ -382,9 +386,11 @@ def get_court_utilization(
 
     For each venue-local (weekday, hour) cell, `possible_count` is how many
     times that hour was open in the window, from the venue's opening hours
-    (ADR-009), and `booked_count` how many reservation-hours started in it —
-    blocking or COMPLETED reservations that started within the window and
-    before now, each counted once per whole hour it lasts. The grid spans the
+    (ADR-009), and `booked_count` how many reservations occupied it — real
+    bookings (`REAL_BOOKING_STATUSES`, the same set the dashboard's busiest
+    hours use) that started within the window and before now, each counted in
+    every venue-local hour its [start, end) interval touches, so a 90-minute
+    booking or one starting at :30 counts in two hours. The grid spans the
     earliest opening to the latest closing across the week, so a cell where the
     venue is closed has `possible_count` 0.
     """
@@ -424,23 +430,24 @@ def get_court_utilization(
     stmt = (
         select(Reservation)
         .where(Reservation.court_id == court_id)
-        .where(
-            Reservation.status.in_(
-                (*ACTIVE_RESERVATION_STATUSES, ReservationStatus.COMPLETED)
-            )
-        )
+        .where(Reservation.status.in_(REAL_BOOKING_STATUSES))
         .where(Reservation.start_time >= since)
         .where(Reservation.start_time < now)
     )
     booked_count: Counter[tuple[int, int]] = Counter()
     for reservation in db.scalars(stmt):
-        local_start = reservation.start_time.astimezone(VENUE_TZ)
-        span_hours = int(
-            (reservation.end_time - reservation.start_time).total_seconds() // 3600
+        # Step hour by hour in UTC from the top of the starting hour, so a
+        # partial first or last hour still counts and a DST change can't
+        # skip or repeat one (the venue's UTC offsets are whole hours, so a
+        # UTC hour boundary is a local one); label each hour in venue time
+        # (pitfall #1).
+        hour_start = reservation.start_time.astimezone(timezone.utc).replace(
+            minute=0, second=0, microsecond=0
         )
-        for offset in range(max(span_hours, 1)):
-            slot = local_start + timedelta(hours=offset)
-            booked_count[(slot.weekday(), slot.hour)] += 1
+        while hour_start < reservation.end_time:
+            local = hour_start.astimezone(VENUE_TZ)
+            booked_count[(local.weekday(), local.hour)] += 1
+            hour_start += timedelta(hours=1)
 
     cells = [
         CourtUtilizationCell(

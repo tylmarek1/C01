@@ -134,3 +134,42 @@ def test_join_requests_require_reservation_to_be_open(session_factory: sessionma
         headers={"Authorization": f"Bearer {joiner_token}"},
     )
     assert response.status_code == 409
+
+
+def _pending_request(client: TestClient, court_id: str, host: str, joiner: str) -> tuple[dict, str, dict]:
+    """An open confirmed game with one PENDING join request; returns
+    (reservation, request id, host headers)."""
+    host_headers = {"Authorization": f"Bearer {register_and_login(client, host)}"}
+    joiner_headers = {"Authorization": f"Bearer {register_and_login(client, joiner)}"}
+    reservation = make_confirmed_reservation(client, court_id, host_headers)
+    client.patch(f"/reservations/{reservation['id']}/open", json={"open_to_join": True}, headers=host_headers)
+    request = client.post(f"/reservations/{reservation['id']}/join-requests", json={}, headers=joiner_headers)
+    assert request.status_code == 201
+    return reservation, request.json()["id"], host_headers
+
+
+def test_join_request_cannot_be_accepted_after_the_game_is_cancelled(session_factory: sessionmaker) -> None:
+    client = TestClient(app)
+    court_id = seed_court(session_factory, "Volleyball Arena 4")
+    reservation, request_id, host_headers = _pending_request(client, court_id, "host4@example.com", "joiner4@example.com")
+    assert client.post(f"/reservations/{reservation['id']}/cancel", headers=host_headers).status_code == 200
+
+    response = client.post(
+        f"/reservations/{reservation['id']}/join-requests/{request_id}/accept", headers=host_headers
+    )
+
+    assert response.status_code == 409
+    assert client.get(f"/reservations/{reservation['id']}/guests", headers=host_headers).json() == []
+
+
+def test_join_request_cannot_be_accepted_after_the_game_is_closed(session_factory: sessionmaker) -> None:
+    client = TestClient(app)
+    court_id = seed_court(session_factory, "Volleyball Arena 5")
+    reservation, request_id, host_headers = _pending_request(client, court_id, "host5@example.com", "joiner5@example.com")
+    client.patch(f"/reservations/{reservation['id']}/open", json={"open_to_join": False}, headers=host_headers)
+
+    response = client.post(
+        f"/reservations/{reservation['id']}/join-requests/{request_id}/accept", headers=host_headers
+    )
+
+    assert response.status_code == 409

@@ -292,3 +292,60 @@ def test_a_players_rating_appears_on_their_public_profile(
     assert len(ratings) == 1
     assert ratings[0]["sport_type"] == "TENNIS"
     assert ratings[0]["matches_played"] == 1
+
+
+def test_a_concurrent_duplicate_result_is_409_not_500(
+    session_factory: sessionmaker, monkeypatch
+) -> None:
+    """Regression: the "already reported" check is select-then-insert, so a
+    concurrent report can land between the check and the insert. The unique
+    constraint then rejects the insert — that must surface as 409, not 500."""
+    from reservations import ratings as ratings_module
+    from reservations.models import MatchResult
+
+    client = TestClient(app)
+    booker_token, booker_id = register_and_login(client, "race1@example.com")
+    _guest_token, guest_id = register_and_login(client, "race2@example.com")
+    reservation_id = seed_completed_reservation(session_factory, booker_id, [guest_id])
+
+    original = ratings_module.record_result
+
+    def racing_record_result(*args, **kwargs):
+        # The "other" request commits its result after our existence check.
+        with session_factory() as other:
+            other.add(
+                MatchResult(
+                    reservation_id=uuid.UUID(reservation_id),
+                    reported_by=uuid.UUID(guest_id),
+                    winner_user_id=None,
+                )
+            )
+            other.commit()
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(ratings_module, "record_result", racing_record_result)
+    response = client.post(
+        f"/reservations/{reservation_id}/result",
+        json={"winner_user_id": booker_id},
+        headers={"Authorization": f"Bearer {booker_token}"},
+    )
+    assert response.status_code == 409
+
+
+def test_leaderboard_limit_is_bounded(session_factory: sessionmaker) -> None:
+    client = TestClient(app)
+    token, _user_id = register_and_login(client, "bounds@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    for bad in (0, -1, 101):
+        response = client.get(
+            "/ratings/leaderboard",
+            params={"sport": "TENNIS", "limit": bad},
+            headers=headers,
+        )
+        assert response.status_code == 422, bad
+    ok = client.get(
+        "/ratings/leaderboard",
+        params={"sport": "TENNIS", "limit": 100},
+        headers=headers,
+    )
+    assert ok.status_code == 200

@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from support import default_venue_id
 
+from reservations.calendar_export import _fold
 from reservations.main import app
 from reservations.models import Court, SportType
 
@@ -78,3 +79,18 @@ def test_regenerating_calendar_token_revokes_the_old_one(session_factory: sessio
 
     assert client.get("/reservations/calendar.ics", params={"token": first}).status_code == 404
     assert client.get("/reservations/calendar.ics", params={"token": second}).status_code == 200
+
+
+def test_fold_limits_lines_to_75_octets_without_splitting_a_character() -> None:
+    """RFC 5545 §3.1: a folded line is at most 75 *octets*. Czech text is
+    mostly two-byte UTF-8, so cutting by characters overshot the limit."""
+    line = "SUMMARY:" + "Příliš žluťoučký kůň úpěl ďábelské ódy na kurtu č. 3 " * 4
+    folded = _fold(line)
+
+    physical = folded.split("\r\n")
+    assert len(physical) > 1
+    for part in physical:
+        assert len(part.encode("utf-8")) <= 75  # also proves no char was split (str parts)
+    assert all(part.startswith(" ") for part in physical[1:])
+    # Unfolding (drop CRLF + one space) restores the original exactly.
+    assert folded.replace("\r\n ", "") == line

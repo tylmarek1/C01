@@ -6,7 +6,7 @@ state. Blocks can repeat weekly as a series sharing a `series_id`.
 """
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
@@ -25,6 +25,7 @@ from reservations.models import (
 )
 from reservations.notifications import notify
 from reservations.schemas.facility_block import FacilityBlockCreate, FacilityBlockOut
+from reservations.schemas.reservation import VENUE_TZ
 from reservations.venue_access import managed_venue_ids, require_court_manager
 
 router = APIRouter(prefix="/facility-blocks", tags=["facility-blocks"])
@@ -112,8 +113,9 @@ def create_facility_block(
     """Close a court for an interval, optionally every week (BR-08).
 
     Only a manager of the court's venue or an admin (403 otherwise; 404 for an
-    unknown court). With `weeks` set, that many weekly occurrences are created,
-    each `timedelta(weeks=n)` after the first, under one shared `series_id`.
+    unknown court). With `weeks` set, that many weekly occurrences are created
+    under one shared `series_id`, each at the same venue-local wall-clock time
+    as the first (so a series keeps its local time across a DST change).
     Every occurrence cancels the reservations it overlaps and notifies their
     owners. All occurrences commit together; the response is only the first
     one.
@@ -128,12 +130,15 @@ def create_facility_block(
     # refetches the full list, so every occurrence (including this one)
     # shows up there.
     series_id = uuid.uuid4() if payload.weeks else None
-    duration = payload.end_time - payload.start_time
+    # Weeks are added on the venue's wall clock, not to the UTC instant, or a
+    # series crossing a DST change would drift by an hour (pitfall #1).
+    local_start = payload.start_time.astimezone(VENUE_TZ)
+    local_end = payload.end_time.astimezone(VENUE_TZ)
 
     first_block: FacilityBlock | None = None
     for week in range(payload.weeks or 1):
-        start_time = payload.start_time + timedelta(weeks=week)
-        end_time = start_time + duration
+        start_time = (local_start + timedelta(weeks=week)).astimezone(timezone.utc)
+        end_time = (local_end + timedelta(weeks=week)).astimezone(timezone.utc)
         block = _create_one_block(
             db, court, start_time, end_time, payload.reason, manager, series_id
         )

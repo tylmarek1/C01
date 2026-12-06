@@ -131,7 +131,7 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Přesný postup spuštění a testů | [Rychlý start](02-rychly-start.md), [`README.md` § Run](../../README.md#run) |
 | CI: backend na PostgreSQL 16, frontend build + lint, kontrola dokumentace kódu (job `docs`) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
 | Čistý klon na druhém stroji (Windows), dvě nalezené a opravené chyby přenositelnosti | [Follow-up 2026-11-29 — clean checkout](../evidence-and-evolution.md#follow-up-2026-11-29--clean-checkout-on-a-second-machine-c09-step-5) |
-| Identita release včetně sha256 buildů | [Release `v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05), [`release-build.sh`](../release-build.sh) |
+| Identita release včetně sha256 buildů | [Release `v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
 | Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
 
 **Mezera:** čistý checkout zatím provedl jen autor změny, ne jiný člen týmu (R-01, I-3).

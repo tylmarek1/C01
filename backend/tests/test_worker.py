@@ -145,6 +145,38 @@ def test_worker_sends_reminder_once(session_factory: sessionmaker) -> None:
         assert len(reminders) == 1
 
 
+def test_worker_reminder_shows_the_venue_local_start_time(
+    session_factory: sessionmaker,
+) -> None:
+    """Known pitfall #1: the reminder text must show the Europe/Prague wall
+    clock, not the UTC hour the database hands back."""
+    start = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(second=0, microsecond=0)
+    with session_factory() as session:
+        user = make_user(session, "reminder-tz@example.com")
+        court = make_court(session, "Reminder TZ Court")
+        session.add(
+            Reservation(
+                court_id=court.id,
+                user_id=user.id,
+                start_time=start,
+                end_time=start + timedelta(hours=1),
+                status=ReservationStatus.CONFIRMED,
+            )
+        )
+        session.commit()
+        user_id = user.id
+
+    worker.tick(session_factory)
+
+    with session_factory() as session:
+        reminder = next(
+            n
+            for n in session.query(Notification).filter_by(user_id=user_id).all()
+            if n.type.value == "RESERVATION_REMINDER"
+        )
+        assert f"starts at {start.astimezone(PRAGUE).strftime('%H:%M')}." in reminder.message
+
+
 def test_worker_tick_survives_one_failing_sub_task(
     session_factory: sessionmaker, monkeypatch: pytest.MonkeyPatch
 ) -> None:

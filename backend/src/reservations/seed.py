@@ -7,7 +7,6 @@ Run with: uv run python -m reservations.seed
 """
 
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from reservations.achievements import evaluate_and_award
 from reservations.db import make_engine, make_session_factory, upgrade_schema
@@ -33,9 +32,8 @@ from reservations.models import (
 )
 from reservations.opening_hours import add_default_hours
 from reservations.pricing import quote
+from reservations.schemas.reservation import VENUE_TZ
 from reservations.security import hash_password
-
-VENUE_TZ = ZoneInfo("Europe/Prague")
 
 # Same name the 0003 migration gives the venue it backfills, so seeding a
 # migrated database reuses that venue instead of adding a second one.

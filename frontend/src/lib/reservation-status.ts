@@ -23,6 +23,15 @@ export const STATUS_VARIANT: Record<ReservationStatus, BadgeProps["variant"]> = 
 export const ACTIVE_STATUSES: ReservationStatus[] = ["PENDING", "PENDING_APPROVAL", "CONFIRMED", "CHECKED_IN"]
 /** Terminal statuses — the reservation no longer holds its court. */
 export const ENDED_STATUSES: ReservationStatus[] = ["COMPLETED", "CANCELLED", "EXPIRED", "REJECTED", "NO_SHOW"]
+/** Terminal statuses reached without the slot ever being played or forfeited
+ * (cancelled, expired hold, rejected request) — no split, no chat. */
+export const VOIDED_STATUSES: ReservationStatus[] = ["CANCELLED", "EXPIRED", "REJECTED"]
+/** Statuses that still offer "cancel" (only before the start; mirrors BR-03 —
+ * the backend decides, including the player's cutoff for CONFIRMED). */
+export const CANCELLABLE_STATUSES: ReservationStatus[] = ["PENDING", "PENDING_APPROVAL", "CONFIRMED"]
+/** Statuses in which guests can still be invited or managed — mirrors the
+ * 409 check in the backend's add-guest endpoint (api/reservations.py). */
+export const GUEST_STATUSES: ReservationStatus[] = ["PENDING", "CONFIRMED", "CHECKED_IN"]
 
 /** Whether the reservation is in a blocking status (BR-02), see {@link ACTIVE_STATUSES}. */
 export function isActive(reservation: Pick<Reservation, "status">): boolean {

@@ -250,6 +250,17 @@ def test_search_courts_by_name(session_factory: sessionmaker) -> None:
     assert names == ["Riverside Tennis Court"]
 
 
+def test_search_treats_like_wildcards_literally(session_factory: sessionmaker) -> None:
+    client = TestClient(app)
+    seed_court(session_factory, name="Court 100% clay")
+    seed_court(session_factory, name="Court 100 indoor")
+
+    response = client.get("/courts", params={"q": "100%"})
+
+    assert response.status_code == 200
+    assert [c["name"] for c in response.json()] == ["Court 100% clay"]
+
+
 def test_list_courts_respects_limit_and_offset(session_factory: sessionmaker) -> None:
     client = TestClient(app)
     names = [f"Pagination Court {i}" for i in range(5)]
@@ -509,3 +520,17 @@ def test_deleting_a_court_cleans_up_its_gallery_images(
 
         remaining = session.query(CourtImage).filter_by(court_id=court_id).count()
         assert remaining == 0
+
+
+def test_availability_404_for_inactive_court(session_factory: sessionmaker) -> None:
+    """Same answer as the court detail and the availability check: an
+    inactive court isn't public."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory, name="Retired Court", active=False)
+    day = (datetime.now(PRAGUE) + timedelta(days=5)).date()
+
+    response = client.get(
+        f"/courts/{court_id}/availability", params={"date": day.isoformat()}
+    )
+
+    assert response.status_code == 404

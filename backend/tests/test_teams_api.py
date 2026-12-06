@@ -581,3 +581,120 @@ def test_non_manager_cannot_upload_team_avatar(session_factory: sessionmaker) ->
         headers=other_headers,
     )
     assert forbidden.status_code == 403
+
+
+def test_deleting_a_team_whose_chat_has_reactions(
+    session_factory: sessionmaker,
+) -> None:
+    """Regression: delete_team removed the chat's messages but not their
+    reactions, so the FK from message_reactions made the delete 500."""
+    client = TestClient(app)
+    owner_token, _owner_id = register_and_login(client, "react-owner@example.com")
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    team_id = client.post(
+        "/teams", json={"name": "Reaction Crew"}, headers=owner_headers
+    ).json()["id"]
+    conversation_id = client.get(
+        f"/teams/{team_id}/chat", headers=owner_headers
+    ).json()["id"]
+    message_id = client.post(
+        f"/conversations/{conversation_id}/messages",
+        json={"body": "gg"},
+        headers=owner_headers,
+    ).json()["id"]
+    reacted = client.post(
+        f"/conversations/{conversation_id}/messages/{message_id}/reactions",
+        json={"emoji": "🎉"},
+        headers=owner_headers,
+    )
+    assert reacted.status_code == 200
+
+    deleted = client.delete(f"/teams/{team_id}", headers=owner_headers)
+    assert deleted.status_code == 204
+    assert client.get(f"/teams/{team_id}", headers=owner_headers).status_code == 404
+
+
+def test_a_declined_player_can_request_to_join_again(
+    session_factory: sessionmaker,
+) -> None:
+    """Regression: the unique (team, user) row of a declined request blocked
+    every later request with 409 "already requested"."""
+    client = TestClient(app)
+    owner_token, _owner_id = register_and_login(client, "again-owner@example.com")
+    requester_token, requester_id = register_and_login(client, "again@example.com")
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    requester_headers = {"Authorization": f"Bearer {requester_token}"}
+    team_id = client.post(
+        "/teams", json={"name": "Second Chance Crew"}, headers=owner_headers
+    ).json()["id"]
+
+    first_id = client.post(
+        f"/teams/{team_id}/join-requests", headers=requester_headers
+    ).json()["id"]
+    client.post(
+        f"/teams/{team_id}/join-requests/{first_id}/decline", headers=owner_headers
+    )
+
+    again = client.post(f"/teams/{team_id}/join-requests", headers=requester_headers)
+    assert again.status_code == 201
+    assert again.json()["status"] == "PENDING"
+    pending = client.get(f"/teams/{team_id}/join-requests", headers=owner_headers)
+    assert [r["user"]["id"] for r in pending.json()] == [requester_id]
+
+    # While it's pending, a further request is still a 409.
+    dup = client.post(f"/teams/{team_id}/join-requests", headers=requester_headers)
+    assert dup.status_code == 409
+
+
+def test_a_removed_member_can_request_to_join_again(
+    session_factory: sessionmaker,
+) -> None:
+    """A member admitted via an (ACCEPTED) join request and later removed
+    must be able to ask to rejoin rather than being blocked forever."""
+    client = TestClient(app)
+    owner_token, _owner_id = register_and_login(client, "rejoin-owner@example.com")
+    requester_token, requester_id = register_and_login(client, "rejoin@example.com")
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    requester_headers = {"Authorization": f"Bearer {requester_token}"}
+    team_id = client.post(
+        "/teams", json={"name": "Revolving Door Crew"}, headers=owner_headers
+    ).json()["id"]
+
+    request_id = client.post(
+        f"/teams/{team_id}/join-requests", headers=requester_headers
+    ).json()["id"]
+    client.post(
+        f"/teams/{team_id}/join-requests/{request_id}/accept", headers=owner_headers
+    )
+    removed = client.delete(
+        f"/teams/{team_id}/members/{requester_id}", headers=owner_headers
+    )
+    assert removed.status_code == 200
+
+    again = client.post(f"/teams/{team_id}/join-requests", headers=requester_headers)
+    assert again.status_code == 201
+    assert again.json()["status"] == "PENDING"
+
+
+def test_discover_treats_like_wildcards_literally(
+    session_factory: sessionmaker,
+) -> None:
+    client = TestClient(app)
+    viewer_token, _viewer_id = register_and_login(client, "wild-viewer@example.com")
+    other_token, _other_id = register_and_login(client, "wild-other@example.com")
+    viewer_headers = {"Authorization": f"Bearer {viewer_token}"}
+    other_headers = {"Authorization": f"Bearer {other_token}"}
+    percent_id = client.post(
+        "/teams", json={"name": "100% Effort"}, headers=other_headers
+    ).json()["id"]
+    client.post("/teams", json={"name": "Plain Crew"}, headers=other_headers)
+    client.post("/teams", json={"name": "Snake Crew"}, headers=other_headers)
+
+    percent = client.get(
+        "/teams/discover", params={"q": "%"}, headers=viewer_headers
+    ).json()
+    assert [t["id"] for t in percent] == [percent_id]
+    underscore = client.get(
+        "/teams/discover", params={"q": "_"}, headers=viewer_headers
+    ).json()
+    assert underscore == []
