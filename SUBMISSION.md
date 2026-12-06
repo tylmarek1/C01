@@ -2,6 +2,8 @@
 
 Zadání: `docs/course/final-submission.md`. Tento soubor je rozcestník k existujícím
 artefaktům; cesty jsou relativní ke kořeni projektu. Co není ověřené, je tak označené.
+Klikací průvodce po týchž artefaktech podle kritérií hodnocení: `docs/wiki/README.md`
+(zejména `docs/wiki/01-pro-hodnotitele.md`); nic v něm nenahrazuje tento soubor.
 
 ## 1. Identification / Identifikace
 

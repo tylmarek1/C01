@@ -115,6 +115,7 @@ sweeping multi-file edits, whichever workflow applies.
 
 ```
 docs/codebase-map.md                where modules/pages live and what they're responsible for — not a source-of-truth layer, a navigation aid (see below)
+docs/wiki/                          reader's guide (Czech): grading criteria / exercises / IDs → artifacts; links only, restates no counts or statuses
 docs/capability-map.md              engineering maturity map + backlog — strong/weak/missing across security/testing/backend/frontend/product; not a source-of-truth layer either
 docs/course/                        the course assignments, verbatim (C01.md, C02.md, ...) — layer 1
 docs/project-state.md               current phase, gates, drivers — layer 3

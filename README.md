@@ -174,6 +174,10 @@ DESIGN.md                           the UI design system — tokens, components,
 
 ## Learn more
 
+**Start here if you are reading the documentation, not developing:** the
+[project wiki (Czech)](docs/wiki/README.md) — a guided map from each grading
+criterion, exercise and ID to the artifact that holds it.
+
 This README covers the project as it stands today; the fuller history —
 original course assignments, specification revisions, decision records,
 and executed evidence — lives in [`docs/`](docs/) rather than here:
