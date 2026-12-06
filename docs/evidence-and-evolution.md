@@ -1377,3 +1377,52 @@ backend/src frontend/src` is empty).
   say it is closed. The day view itself stays outside the specification baseline (spec §9); OP-02
   is the interval verdict `GET /courts/{court_id}/availability/check`.
 - The entry under "Evidence C02" is left as written (append-only); this note supersedes it.
+
+### Follow-up 2026-12-07 — every function documented; the audit that found defects
+
+- **Trigger.** The teacher criticised undocumented functions and methods. On `main` before PR #115,
+  157 of 635 backend nodes (modules, classes, functions, methods) and 33 of 166 frontend exports
+  had a docstring/JSDoc.
+- **Documentation (PR #115).** Every backend module, class, function and method and every frontend
+  module, component, hook, function and type now has one, saying what it does, its preconditions,
+  error codes, side effects and rule IDs. The source changes in that PR were checked to be
+  documentation only: the Python AST with docstrings removed, and the TypeScript source with
+  comments and whitespace removed, are identical to `main` for every changed file. Wiki pages
+  `docs/wiki/07-api.md`, `08-backend.md` and `09-frontend.md` are generated from the docstrings by
+  `docs/wiki/gen-code-reference.py`; CI job `docs` (`--check`) fails on an undocumented symbol.
+- **Audit.** While documenting, the agents that wrote the docstrings, one read-only code-quality
+  review and one read-only documentation-vs-code review reported defects. The documentation errors
+  were corrected in PR #115 (list in `CHANGELOG.md` § 4.2.4 "Documentation"). The code defects are
+  fixed in release `v4.2.4` (below); each backend fix got a regression test written first and seen
+  to fail. Findings that were checked and found not to be defects, or left as they are, are named in
+  the release record.
+- **R-04 metric.** The trigger "a diff adds a `transition(` call site" was counted with a text
+  search, which the new docstrings now inflate. Counted on the syntax tree instead (calls named
+  `transition`): 12 at `v4.2.3`, 12 at `v4.2.4`. No new call site.
+- **R-03 occurred once more.** A full run that crossed midnight failed
+  `test_ve_01_12_a_closed_weekday_takes_no_bookings`: the test computed the weekday at import time.
+  It passed on re-run. The same pattern was in `test_pricing_api.py`. Both now compute it at call
+  time (in `v4.2.4`). This is a test defect, not a product defect.
+
+### Release `v4.2.4` (2026-12-07)
+
+Patch on top of `v4.2.3`: the defects from the audit above (`CHANGELOG.md` § 4.2.4). The final
+submission is built on it.
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.3 → **0.5.4**; frontend 4.2.1 → **4.2.2** |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged (no model or migration change) |
+| Locked dependencies | sha256 as stored in git: `backend/uv.lock` `7582077f269cdf30…`, `frontend/package-lock.json` `e4708bdc5d19b897…`. Only the projects' own version fields changed |
+| Built artifacts | `docs/release-build.sh 22cc8ce` (output in `docs/logs/release-build-v4.2.4.txt`). Backend wheel `reservations-0.5.4-py3-none-any.whl` sha256 `6a9420f039b604766835af49c438609280fa732bbdb612c911a492435d4752c1`. Frontend `dist/` list hash `522691ef…` for this build only (not byte-reproducible, § "Release `v4.2.2`") |
+| Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 |
+| Verification | Local (Linux, PostgreSQL 16) on the release-candidate code: **558 passed** in 689 s; frontend `tsc -b`, build and lint green; `gen-code-reference.py --check` complete. CI on the PR: CI_RESULT. The CI run of the tag itself is recorded after tagging in `docs/logs/ci-runs-summary.md` |
+| Booking paths touched (R-05 trigger) | Waitlist accept now runs Create's booking-window, opening-hours and facility-block checks; join-request accept re-checks that the game is open; weekly series and weekly facility blocks are computed in venue-local time and every series occurrence is checked against opening hours. OP-01…OP-06 themselves are unchanged; all VE and DD tests pass |
+| Not changed, by decision | check-in has no time guard (fulfilment is outside the baseline, spec §9); the long functions listed by the review stay as they are; the shadcn `ui/` re-exports and the six `only-export-components` lint warnings stay (the usual context/variant pattern) |
+| Rollback | revert to `v4.2.3`: code only, no schema or data change |
+| Decision | **CONDITIONAL**, as for `v4.2.3`. Still open: C12 (R-09); a clean checkout by a member other than the author (R-01, I-3); the peer review of CR-01 and CR-01a (I-1) |
+
+The risk register at `v4.2.3` stays the one current register: no risk, status or owner changes
+with `v4.2.4`. R-03 occurred and was handled as its contingency says (above); R-04 has no new call
+site; R-05's trigger fired (paths that free or book a slot changed) and the paths are covered by
+the regression tests named in the commit and the `CHANGELOG.md` entry.

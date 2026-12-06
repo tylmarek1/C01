@@ -90,7 +90,7 @@ každého cvičení (DONE / PENDING / NOT RUN) vede jen [`project-state.md`](../
 - **Kroky 0–7:** [C09](../evidence-and-evolution.md#c09--cr-01-implemented-integration-ci-and-release-candidate).
 - **Clean checkout na druhém stroji:** [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--clean-checkout-on-a-second-machine-c09-step-5).
 - **Release:** [Follow-up 2026-11-30 — `v4.2.0`](../evidence-and-evolution.md#follow-up-2026-11-30--review-merge-and-release-v420-c09-step-7),
-  dále [`v4.2.1`](../evidence-and-evolution.md#release-v421-2026-12-05), [`v4.2.2`](../evidence-and-evolution.md#release-v422-2026-12-05), [`v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05); [`CHANGELOG.md`](../../CHANGELOG.md).
+  dále [`v4.2.1`](../evidence-and-evolution.md#release-v421-2026-12-05), [`v4.2.2`](../evidence-and-evolution.md#release-v422-2026-12-05), [`v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07) (opravy z auditu kódu); [`CHANGELOG.md`](../../CHANGELOG.md).
 - **CI:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), výpisy [`docs/logs/ci-runs-summary.md`](../logs/ci-runs-summary.md).
 - **Otevřené:** clean checkout jiným členem než autorem změny.
 
