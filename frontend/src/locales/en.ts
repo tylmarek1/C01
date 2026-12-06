@@ -846,7 +846,7 @@ const en = {
   "help.booking.description": "The rules that decide what you can book, and when.",
   "help.booking.rule1.title": "Slot length and timing",
   "help.booking.rule1.description":
-    "Every booking is 60, 90 or 120 minutes, starting on the hour or half hour, between 07:00 and 22:00.",
+    "Every booking is 60, 90 or 120 minutes, starting on the hour or half hour, within the venue's opening hours.",
   "help.booking.rule2.title": "A 5-minute hold, then you confirm",
   "help.booking.rule2.description":
     "Picking a slot holds it just for you for 5 minutes. Confirm it from your dashboard before the hold runs out, or it's released automatically.",
@@ -950,7 +950,7 @@ const en = {
   "help.faq.title": "Frequently asked questions",
   "help.faq.duration.question": "What slot lengths and times can I book?",
   "help.faq.duration.answer":
-    "60, 90 or 120 minutes, starting on the hour or half hour, between 07:00 and 22:00. You can book from 15 minutes up to 14 days ahead.",
+    "60, 90 or 120 minutes, starting on the hour or half hour, within the venue's opening hours. You can book from 15 minutes up to 14 days ahead.",
   "help.faq.guests.question": "Can I bring guests?",
   "help.faq.guests.answer":
     "Yes — invite anyone with a Courtly account by email from your reservation. They can see it and check in with you.",
@@ -1057,7 +1057,7 @@ const en = {
   "dashboard.venueSnapshot.queueClear": "Queue is clear",
   "dashboard.view.upcoming": "Upcoming",
   "dashboard.view.history": "History",
-  "footer.venueHours": "Open daily 07:00–22:00 · Europe/Prague",
+  "footer.venueHours": "Opening hours vary by venue · Europe/Prague time",
   "nav.about": "About",
   "nav.contact": "Contact",
   "nav.community": "Community",
@@ -1159,12 +1159,12 @@ const en = {
   "admin.users.allRoles": "Everyone",
   "admin.users.changeRole": "Change role for {name}",
   "admin.users.col.active": "Active",
-  "admin.users.col.noShows": "No-shows",
+  "admin.users.col.noShows": "No-shows (total)",
   "admin.users.col.joined": "Joined",
   "admin.users.col.role": "Role",
   "admin.users.noMatches": "No users match",
   "admin.users.noMatchesHint": "Try a different name or email, or clear the role filter.",
-  "admin.users.noShowFlag": "At or over the no-show limit ({limit}) — booking is temporarily blocked",
+  "admin.users.noShowFlag": "{limit} or more no-shows in total — the booking pause only counts no-shows from the last 30 days",
   "admin.users.searchPlaceholder": "Search name or email…",
   "admin.users.selfHint": "You can't change your own role",
   "admin.users.sort.newest": "Newest first",

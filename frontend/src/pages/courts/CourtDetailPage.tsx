@@ -39,7 +39,7 @@ import { bookingHref } from "@/lib/booking"
 import { formatCurrency, useFormatters } from "@/lib/format"
 import { firstBookableDate } from "@/lib/slots"
 import { useTranslation } from "@/lib/i18n"
-import { isVenueStaff } from "@/lib/queries"
+import { isVenueStaff, useFavorites } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { useNow } from "@/lib/use-now"
 import type { Review } from "@/types"
@@ -246,11 +246,7 @@ function CourtDetailPage() {
     .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
     .slice(0, 3)
 
-  const { data: favorites } = useQuery({
-    queryKey: ["favorites-mine"],
-    queryFn: () => api.listMyFavorites(token!),
-    enabled: Boolean(token),
-  })
+  const { data: favorites } = useFavorites()
   const isFavorite = Boolean(favorites?.some((c) => c.id === id))
 
   const favoriteMutation = useMutation({

@@ -6,7 +6,7 @@
 
 Celé `frontend/src/` kromě překladových tabulek (`locales/`). U každého souboru jeho úvodní komentář, pak každá exportovaná deklarace a každá funkce na nejvyšší úrovni s odkazem na řádek a JSDoc.
 
-Zdokumentováno **425 z 425** (100 %).
+Zdokumentováno **429 z 429** (100 %).
 
 
 ## Vstup a routování
@@ -114,25 +114,25 @@ Every backend call in the app goes through `api` (wrapped in TanStack Query hook
   Downloads a file from an authenticated endpoint (the browser can't send an Authorization header via a plain &lt;a href&gt;) by fetching it as a blob and triggering a save through a synthetic anchor click.
 
 
-- **[`function buildQuery(params: Record<string, string | number | boolean | undefined>): string`](../../frontend/src/lib/api.ts#L155)**
+- **[`function buildQuery(params: Record<string, string | number | boolean | undefined>): string`](../../frontend/src/lib/api.ts#L158)**
 
 
   `?a=1&b=x` from the defined entries of `params` (undefined ones are dropped, so optional filters can be passed straight through); `""` when none are left.
 
 
-- **[`export type PlayerTarget`](../../frontend/src/lib/api.ts#L167)**
+- **[`export type PlayerTarget`](../../frontend/src/lib/api.ts#L170)**
 
 
   Shared shape for "add this person" endpoints (guest invite, team member add) now that a player-search result gives us an id directly — email stays as the fallback for a known address without searching.
 
 
-- **[`function playerTargetBody(target: PlayerTarget):`](../../frontend/src/lib/api.ts#L170)**
+- **[`function playerTargetBody(target: PlayerTarget):`](../../frontend/src/lib/api.ts#L173)**
 
 
   Maps a {@link PlayerTarget} onto the backend's request body (`user_id` or `email`).
 
 
-- **[`export const api`](../../frontend/src/lib/api.ts#L177)**
+- **[`export const api`](../../frontend/src/lib/api.ts#L180)**
 
 
   Every backend endpoint the frontend calls, one method each, grouped by area. Each resolves to the response type named in its generic and rejects with {@link ApiError}.
@@ -290,12 +290,6 @@ Date, time, number and currency formatting that follows the UI language. Compone
   Locale-bound formatters for the current UI language.
 
   Returns a memoized object (rebuilt when the language changes) of functions that accept an ISO string or a `Date`: times, date styles, weekday/month names, ranges, relative times, durations, numbers, percentages and CZK currency. Times are shown in the browser's time zone.
-
-
-- **[`export type Formatters`](../../frontend/src/lib/format.ts#L154)**
-
-
-  The object `useFormatters()` returns, for passing formatters to non-hook helpers.
 
 
 
@@ -572,25 +566,43 @@ Presentation helpers for reservation statuses (BR-09 lifecycle): badge tones, ac
   Terminal statuses — the reservation no longer holds its court.
 
 
-- **[`export function isActive(reservation: Pick<Reservation, "status">): boolean`](../../frontend/src/lib/reservation-status.ts#L28)**
+- **[`export const VOIDED_STATUSES: ReservationStatus[]`](../../frontend/src/lib/reservation-status.ts#L28)**
+
+
+  Terminal statuses reached without the slot ever being played or forfeited (cancelled, expired hold, rejected request) — no split, no chat.
+
+
+- **[`export const CANCELLABLE_STATUSES: ReservationStatus[]`](../../frontend/src/lib/reservation-status.ts#L31)**
+
+
+  Statuses that still offer "cancel" (only before the start; mirrors BR-03 — the backend decides, including the player's cutoff for CONFIRMED).
+
+
+- **[`export const GUEST_STATUSES: ReservationStatus[]`](../../frontend/src/lib/reservation-status.ts#L34)**
+
+
+  Statuses in which guests can still be invited or managed — mirrors the 409 check in the backend's add-guest endpoint (api/reservations.py).
+
+
+- **[`export function isActive(reservation: Pick<Reservation, "status">): boolean`](../../frontend/src/lib/reservation-status.ts#L37)**
 
 
   Whether the reservation is in a blocking status (BR-02), see {@link ACTIVE_STATUSES}.
 
 
-- **[`export function isUpcoming(reservation: Pick<Reservation, "status" | "end_time">, now = Date.now()): boolean`](../../frontend/src/lib/reservation-status.ts#L33)**
+- **[`export function isUpcoming(reservation: Pick<Reservation, "status" | "end_time">, now = Date.now()): boolean`](../../frontend/src/lib/reservation-status.ts#L42)**
 
 
   Still ahead of us (or in progress) and still holding the court.
 
 
-- **[`export function groupByDay<T extends`](../../frontend/src/lib/reservation-status.ts#L38)**
+- **[`export function groupByDay<T extends`](../../frontend/src/lib/reservation-status.ts#L47)**
 
 
   Group a list by local calendar day, keeping input order inside each day.
 
 
-- **[`export function useStatusLabels(): Record<ReservationStatus, string>`](../../frontend/src/lib/reservation-status.ts#L51)**
+- **[`export function useStatusLabels(): Record<ReservationStatus, string>`](../../frontend/src/lib/reservation-status.ts#L60)**
 
 
   Localized status display names — read live from the current language.
@@ -605,28 +617,28 @@ Presentation helpers for reservation statuses (BR-09 lifecycle): badge tones, ac
 Booking-grid logic: which start times a court offers on a day and what state each is in.
 
 
-- **[`export const MIN_LEAD_MINUTES`](../../frontend/src/lib/slots.ts#L8)**
+- **[`export const MIN_LEAD_MINUTES`](../../frontend/src/lib/slots.ts#L9)**
 
 
   BR-05: a new reservation must start at least this many minutes from now.
 
 
-- **[`export const MAX_ADVANCE_DAYS`](../../frontend/src/lib/slots.ts#L10)**
+- **[`export const MAX_ADVANCE_DAYS`](../../frontend/src/lib/slots.ts#L11)**
 
 
   BR-05: and at most this many days ahead.
 
 
-- **[`export const CANCEL_CUTOFF_HOURS`](../../frontend/src/lib/slots.ts#L12)**
+- **[`export const CANCEL_CUTOFF_HOURS`](../../frontend/src/lib/slots.ts#L13)**
 
 
   BR-03 item 4 (C08 CR-01): a player can't cancel a CONFIRMED booking this close to its start.
 
 
-- **[`export function firstBookableDate(now = new Date()): string`](../../frontend/src/lib/slots.ts#L22)**
+- **[`export function firstBookableDate(now = Date.now()): string`](../../frontend/src/lib/slots.ts#L24)**
 
 
-  Today, or tomorrow once no slot can still start today (YYYY-MM-DD, local). A heuristic: it assumes the default 22:00 closing and a 60-minute slot, measured on the browser's clock — the availability endpoint is the real source.
+  The venue's today, or its tomorrow once no slot can still start today (YYYY-MM-DD, venue-local — Europe/Prague via {@link venueClock}, known pitfall #1). A heuristic: it assumes the default 22:00 closing and a 60-minute slot — the availability endpoint is the real source.
 
 
 - **[`export type SlotState`](../../frontend/src/lib/slots.ts#L34)**
@@ -787,22 +799,22 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
 - **[`export const DEFAULT_CLOSING_HOUR`](../../frontend/src/lib/venue.ts#L10)**
 
 
-  The closing hour every venue starts with — lib/slots.ts uses it only to guess whether today still has a bookable start.
+  The closing hour every venue starts with — lib/slots.ts uses it only to guess whether today (venue-local) still has a bookable start.
 
 
-- **[`export function venueClock(now: number):`](../../frontend/src/lib/venue.ts#L25)**
+- **[`export function venueClock(now: number):`](../../frontend/src/lib/venue.ts#L29)**
 
 
-  Venue-local weekday (0 = Monday, like the backend) and minutes since midnight — known pitfall #1: never use the browser's own wall clock.
+  Venue-local calendar date (`YYYY-MM-DD`), weekday (0 = Monday, like the backend) and minutes since midnight — known pitfall #1: never use the browser's own wall clock.
 
 
-- **[`export interface VenueStatus`](../../frontend/src/lib/venue.ts#L31)**
+- **[`export interface VenueStatus`](../../frontend/src/lib/venue.ts#L39)**
 
 
   Result of {@link venueStatus}.
 
 
-- **[`export function venueStatus(hours: OpeningHoursDay[], now: number): VenueStatus`](../../frontend/src/lib/venue.ts#L44)**
+- **[`export function venueStatus(hours: OpeningHoursDay[], now: number): VenueStatus`](../../frontend/src/lib/venue.ts#L52)**
 
 
   Whether the venue is open at `now` (opening time inclusive, closing exclusive), today's hours, and — when closed — the next opening: later today if it hasn't opened yet, else the first following weekday with hours (null if the venue has none).
@@ -1490,37 +1502,37 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
 [Zdrojový soubor](../../frontend/src/pages/app/PlayersDirectoryPage.tsx)
 
 
-- **[`function RankBadge({ rank }:`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L34)**
+- **[`function RankBadge({ rank }:`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L35)**
 
 
   Rank marker for a leaderboard row: a crown for 1st, a medal for 2nd/3rd, the number otherwise.
 
 
-- **[`function LeaderRow({ rank, user, primary, secondary, isMe }:`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L44)**
+- **[`function LeaderRow({ rank, user, primary, secondary, isMe }:`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L45)**
 
 
   One leaderboard row linking to the player's profile, with a primary and a secondary metric; `isMe` highlights the signed-in user's own row.
 
 
-- **[`function Leaderboards()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L72)**
+- **[`function Leaderboards()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L73)**
 
 
   Two leaderboards side by side: activity (top 20 by hours played, `GET /stats/leaderboard`) and skill rating for the chosen sport (top 20, `GET /ratings/leaderboard?sport=`), with the user's own rating for that sport (`GET /ratings/me`) pinned above it when they have one.
 
 
-- **[`function Feed()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L158)**
+- **[`function Feed()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L159)**
 
 
   Activity feed of the players the user follows (`GET /activity/feed`; own events excluded), growing by `FEED_PAGE` on "load more" while keeping the previous page on screen.
 
 
-- **[`function Directory()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L207)**
+- **[`function Directory()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L209)**
 
 
-  Searchable grid of players (`GET /users/search?q=&limit=`); the query is debounced by 250 ms and resets the page size. Each card links to the player's profile.
+  Searchable grid of players (`GET /users/search?q=&limit=&offset=`), paged by offset; the query is debounced by 250 ms and a new query starts again from the first page. Each card links to the player's profile.
 
 
-- **[`function PlayersDirectoryPage()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L273)**
+- **[`function PlayersDirectoryPage()`](../../frontend/src/pages/app/PlayersDirectoryPage.tsx#L274)**
 
 
   Community hub at `/app/players` (`ProtectedRoute`, any signed-in role) with three tabs kept in `?tab=`: the activity `Feed`, the players `Directory` and the `Leaderboards`. Each tab fetches its own data.
@@ -1544,25 +1556,25 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
   Favorite courts as cards (`GET /favorites/mine`), each removable via `DELETE /favorites/{court_id}`.
 
 
-- **[`function ReviewsTab()`](../../frontend/src/pages/app/ProfilePage.tsx#L260)**
+- **[`function ReviewsTab()`](../../frontend/src/pages/app/ProfilePage.tsx#L256)**
 
 
   The user's own reviews (`GET /reviews/mine`) with court name, rating, helpful/comment counts and any manager reply. Photos can be added (compressed client-side, then `POST /reviews/{id}/images`, at most `MAX_REVIEW_IMAGES`) or removed (`DELETE /reviews/{id}/images/{image_id}`); a review can be deleted after a confirm dialog (`DELETE /reviews/{id}`). Court names come from `useCourts()`.
 
 
-- **[`function AchievementsTab()`](../../frontend/src/pages/app/ProfilePage.tsx#L396)**
+- **[`function AchievementsTab()`](../../frontend/src/pages/app/ProfilePage.tsx#L392)**
 
 
   All achievements with the user's unlock state (`GET /achievements/mine`), unlocked ones first, each showing when it was earned or that it is still locked.
 
 
-- **[`function ChallengesTab()`](../../frontend/src/pages/app/ProfilePage.tsx#L468)**
+- **[`function ChallengesTab()`](../../frontend/src/pages/app/ProfilePage.tsx#L464)**
 
 
   Every challenge with the user's progress (`GET /challenges/mine`), labelled completed, upcoming, active or ended relative to the current time, with a progress bar capped at 100 %.
 
 
-- **[`function ProfilePage()`](../../frontend/src/pages/app/ProfilePage.tsx#L529)**
+- **[`function ProfilePage()`](../../frontend/src/pages/app/ProfilePage.tsx#L525)**
 
 
   The signed-in user's own profile at `/app/profile` (`ProtectedRoute`, any role): a header with avatar, role, bio and privacy state (from `GET /users/{id}/profile`), links to the public view and to settings, then the tabs in `?tab=` — overview, achievements, challenges, favorites and reviews — each loading its own data.
@@ -1726,10 +1738,10 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
 [Zdrojový soubor](../../frontend/src/pages/app/admin/AvailabilityTab.tsx)
 
 
-- **[`function AvailabilityTab()`](../../frontend/src/pages/app/admin/AvailabilityTab.tsx#L40)**
+- **[`function AvailabilityTab()`](../../frontend/src/pages/app/admin/AvailabilityTab.tsx#L41)**
 
 
-  Admin "Availability" tab for facility blocks (BR-08). The form closes a court for an interval — optionally weekly for 2–26 weeks — via `POST /facility-blocks`; the backend cancels every overlapping reservation and notifies its owner, and answers 403 for a court outside the manager's venues (the court select lists every court from `GET /courts?include_inactive=true`, not only managed ones). Below, blocks from `GET /facility-blocks` (optionally per court), split into upcoming and past, can be removed one by one (`DELETE /facility-blocks/{id}`) or as a whole weekly series (`DELETE /facility-blocks/series/{series_id}`), each after a confirm dialog.
+  Admin "Availability" tab for facility blocks (BR-08). The form closes a court for an interval — optionally weekly for 2–26 weeks — via `POST /facility-blocks`; the backend cancels every overlapping reservation and notifies its owner, and answers 403 for a court outside the manager's venues — so, as in the Courts tab, a venue manager's court selects and block list are narrowed to the courts of `useManagedVenues()` (an admin sees every court). Below, blocks from `GET /facility-blocks` (optionally per court), split into upcoming and past, can be removed one by one (`DELETE /facility-blocks/{id}`) or as a whole weekly series (`DELETE /facility-blocks/series/{series_id}`), each after a confirm dialog.
 
 
 
@@ -1780,13 +1792,13 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
 [Zdrojový soubor](../../frontend/src/pages/app/admin/OverviewTab.tsx)
 
 
-- **[`function ApprovalQueue()`](../../frontend/src/pages/app/admin/OverviewTab.tsx#L48)**
+- **[`function ApprovalQueue()`](../../frontend/src/pages/app/admin/OverviewTab.tsx#L52)**
 
 
   The approval queue: up to 50 `PENDING_APPROVAL` reservations in the caller's scope (`GET /reservations/admin?status=PENDING_APPROVAL`), soonest approval deadline (BR-12) first, showing six with a link to the full filtered list. Approve runs at once (OP-05); reject asks for confirmation first (OP-06). Both go through `useReservationActions`.
 
 
-- **[`function OverviewTab()`](../../frontend/src/pages/app/admin/OverviewTab.tsx#L135)**
+- **[`function OverviewTab()`](../../frontend/src/pages/app/admin/OverviewTab.tsx#L139)**
 
 
   Admin "Overview" tab: the approval queue plus venue statistics from `GET /admin/stats?days=` (`useAdminStats`, scoped to the manager's venues by the backend): pending-approval count, reservations in the chosen window vs. all time, users, courts, no-show rate, a busiest-hours chart, the all-time status breakdown and the top courts.
@@ -1828,19 +1840,19 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
 [Zdrojový soubor](../../frontend/src/pages/app/admin/ReservationsTab.tsx)
 
 
-- **[`function RowActions(`](../../frontend/src/pages/app/admin/ReservationsTab.tsx#L65)**
+- **[`function RowActions(`](../../frontend/src/pages/app/admin/ReservationsTab.tsx#L61)**
 
 
   Per-row actions, chosen by status: approve / reject for `PENDING_APPROVAL` (OP-05/OP-06), confirm for `PENDING` (OP-03 on the player's behalf), check-in for `CONFIRMED`. The menu adds the status history, a link to the player, "record cash payment" for an unpaid priced reservation (ADR-010) and cancel (OP-04). Reject and cancel only open the parent's confirm dialog via `onReject` / `onCancel`; everything else runs `actions` directly.
 
 
-- **[`function HistoryDialogBody({ reservation }:`](../../frontend/src/pages/app/admin/ReservationsTab.tsx#L150)**
+- **[`function HistoryDialogBody({ reservation }:`](../../frontend/src/pages/app/admin/ReservationsTab.tsx#L147)**
 
 
   Dialog content with the reservation's status-change timeline (`ReservationTimeline`, `GET /reservations/{id}/history`).
 
 
-- **[`function ReservationsTab()`](../../frontend/src/pages/app/admin/ReservationsTab.tsx#L176)**
+- **[`function ReservationsTab()`](../../frontend/src/pages/app/admin/ReservationsTab.tsx#L173)**
 
 
   Admin "Reservations" tab: every reservation the caller may manage — all of them for an admin, those on their venues' courts for a venue manager (ADR-008, filtered by the backend) — from `GET /reservations/admin`, paged 50 at a time, filterable by status via `?status=` and searchable client-side (court, owner, email, guests) over the loaded pages. Shows a desktop table and mobile cards with payment, guest, open-game and approval-deadline (BR-12) markers. Row actions go through `useReservationActions`; "Export CSV" downloads `GET /admin/reservations/export.csv` for the current status filter. Per-status counts on the chips come from `useAdminStats(30)`.
@@ -1852,7 +1864,7 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
 [Zdrojový soubor](../../frontend/src/pages/app/admin/UsersTab.tsx)
 
 
-- **[`function UsersTab()`](../../frontend/src/pages/app/admin/UsersTab.tsx#L41)**
+- **[`function UsersTab()`](../../frontend/src/pages/app/admin/UsersTab.tsx#L42)**
 
 
   Admin "Users" tab: up to 200 accounts from `GET /admin/users` (not venue-scoped — every account, for managers too), with role chips, a name/email search and sorting, all client-side. Each row shows active reservations and all-time no-shows, highlighted from `NO_SHOW_LIMIT` (note: the BR-07 pause itself counts only the last 30 days). Roles change via `PATCH /admin/users/{id}/role`: the select is hidden for oneself, a manager cannot touch an admin nor offer the `ADMIN` option, and granting/revoking admin asks for confirmation first — the backend enforces the same rules (403/409).
@@ -1894,13 +1906,13 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
   Lists a venue's managers (`GET /venues/{id}/managers`, ADR-008). Admins can also assign any `VENUE_MANAGER` account not yet on it (candidates from `GET /admin/users`, first 200) via `PUT /venues/{id}/managers/{user_id}` and remove one after confirmation via `DELETE /venues/{id}/managers/{user_id}`; a venue manager only sees the list.
 
 
-- **[`function VenueRow({ venue, onEdit, onHours, onManagers }:`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L372)**
+- **[`function VenueRow({ venue, onEdit, onHours, onManagers }:`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L373)**
 
 
-  One venue: name, address, an opening-hours summary (`GET /venues/{id}/opening-hours`) and actions to edit, set hours and see managers. Admins additionally get an active switch (`PATCH /venues/{id}` with `active`).
+  One venue: name, address, an opening-hours summary (`GET /venues/{id}/opening-hours`) and actions to edit, set hours and see managers, plus an active switch (`PATCH /venues/{id}` with `active`) — the backend lets a manager of the venue toggle it as well as an admin, and `GET /venues/mine` keeps listing a deactivated venue so its manager can turn it back on.
 
 
-- **[`function VenuesTab()`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L442)**
+- **[`function VenuesTab()`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L441)**
 
 
   Admin "Venues" tab: the venues the caller may manage (`useManagedVenues` — every venue, inactive included, for an admin; `GET /venues/mine` for a manager), each as a `VenueRow`, plus the create/edit, opening-hours and managers dialogs. Only admins may create venues.
@@ -2284,7 +2296,7 @@ A court's cover: its real photo when it has one, otherwise a painted top-down pl
 - **[`function Price({ court, className }:`](../../frontend/src/components/shared/court-card.tsx#L29)**
 
 
-  Court's hourly price (CZK), or a "price not set" note when `price_per_hour` is null. Exported as `CourtPrice`.
+  Court's hourly price (CZK), or a "price not set" note when `price_per_hour` is null.
 
 
 - **[`function AmenityIcons({ court, max = 4 }:`](../../frontend/src/components/shared/court-card.tsx#L41)**
@@ -2551,43 +2563,43 @@ A court's cover: its real photo when it has one, otherwise a painted top-down pl
 [Zdrojový soubor](../../frontend/src/components/shared/reservation-card.tsx)
 
 
-- **[`function SplitCostDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L65)**
+- **[`function SplitCostDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L66)**
 
 
   Shows how the reservation's quoted price splits between the booker and guests (`api.splitReservationCost`, fetched only while open): per-person share, total and each participant's share, or a note when no price is set.
 
 
-- **[`function ReportResultDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L132)**
+- **[`function ReportResultDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L133)**
 
 
   Lets a participant report the result of a completed match (win / loss / draw) via `api.reportMatchResult`. Only possible when the reservation has exactly one guest (the opponent); on success it refreshes the rating queries (`ratings-mine`, `ratings-leaderboard`).
 
 
-- **[`function OpenToJoinDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L222)**
+- **[`function OpenToJoinDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L223)**
 
 
   Toggles whether a confirmed reservation is an open game other players may ask to join, with an optional note (max 200 chars). Saving hands `(openToJoin, trimmed note)` to `onSave` and closes the dialog.
 
 
-- **[`function ReviewDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L287)**
+- **[`function ReviewDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L288)**
 
 
   Review form for a completed reservation: 1–5 stars, an optional comment (max 1000 chars) and up to `MAX_REVIEW_IMAGES` photos with local previews (object URLs are revoked when the list changes). Submitting hands everything to `onSubmit`; the upload itself is the caller's job.
 
 
-- **[`function RescheduleDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L391)**
+- **[`function RescheduleDialog(`](../../frontend/src/components/shared/reservation-card.tsx#L392)**
 
 
   Picks a new start for the reservation on the same court, keeping its duration: a day strip, the occupancy timeline and slot grid from `api.getCourtAvailability`, with the reservation's own slot removed from the busy list so it does not block itself. Saving passes the new ISO start/end to `onSubmit` (only when it changed).
 
 
-- **[`function DateBlock({ iso, muted = false }:`](../../frontend/src/components/shared/reservation-card.tsx#L504)**
+- **[`function DateBlock({ iso, muted = false }:`](../../frontend/src/components/shared/reservation-card.tsx#L505)**
 
 
   Date block — the scannable anchor on the left of every reservation row.
 
 
-- **[`function ReservationCard(`](../../frontend/src/components/shared/reservation-card.tsx#L556)**
+- **[`function ReservationCard(`](../../frontend/src/components/shared/reservation-card.tsx#L557)**
 
 
   One reservation as a "ticket": sport-coloured date stub, court name, status/payment/recurring/open-game badges, price, and a live countdown for a PENDING hold (BR-06) or the decision deadline of a PENDING_APPROVAL request.
@@ -2601,19 +2613,19 @@ A court's cover: its real photo when it has one, otherwise a painted top-down pl
 [Zdrojový soubor](../../frontend/src/components/shared/reservation-detail-dialog.tsx)
 
 
-- **[`function Section({ title, count, children }:`](../../frontend/src/components/shared/reservation-detail-dialog.tsx#L51)**
+- **[`function Section({ title, count, children }:`](../../frontend/src/components/shared/reservation-detail-dialog.tsx#L52)**
 
 
   Titled block inside the reservation sheet, with an optional item count after the title.
 
 
-- **[`function ReservationTimeline({ reservationId, enabled = true }:`](../../frontend/src/components/shared/reservation-detail-dialog.tsx#L65)**
+- **[`function ReservationTimeline({ reservationId, enabled = true }:`](../../frontend/src/components/shared/reservation-detail-dialog.tsx#L66)**
 
 
   Shared timeline used by the reservation sheet and the admin history dialog: every status event of a reservation (`api.getReservationHistory`) with time, actor (or "system") and note. `enabled={false}` defers the fetch.
 
 
-- **[`function ReservationDetailDialog({ reservation, onClose }: ReservationDetailDialogProps)`](../../frontend/src/components/shared/reservation-detail-dialog.tsx#L111)**
+- **[`function ReservationDetailDialog({ reservation, onClose }: ReservationDetailDialogProps)`](../../frontend/src/components/shared/reservation-detail-dialog.tsx#L112)**
 
 
   Side sheet with everything about one reservation: when/where, who's playing, join requests, cost, and the full status timeline.
@@ -2813,28 +2825,40 @@ A court's cover: its real photo when it has one, otherwise a painted top-down pl
 [Zdrojový soubor](../../frontend/src/components/shared/week-calendar.tsx)
 
 
-- **[`function startOfWeek(date: Date): Date`](../../frontend/src/components/shared/week-calendar.tsx#L19)**
+- **[`function startOfWeek(date: Date): Date`](../../frontend/src/components/shared/week-calendar.tsx#L20)**
 
 
   Local midnight of the Monday of `date`'s week.
 
 
-- **[`function blockStyle(status: Reservation["status"]): string`](../../frontend/src/components/shared/week-calendar.tsx#L29)**
+- **[`function minutesOfDay(reservation: Reservation):`](../../frontend/src/components/shared/week-calendar.tsx#L31)**
+
+
+  A reservation's start and end as local minutes since its start day's midnight; an end on a later day counts as 24:00, so a booking running to midnight still has a positive length.
+
+
+- **[`function visibleHours(reservations: Reservation[]):`](../../frontend/src/components/shared/week-calendar.tsx#L42)**
+
+
+  The hour range to draw: the default {@link OPEN_HOUR}–{@link CLOSE_HOUR}, widened to whole hours so that every one of `reservations` fits (opening hours are per venue, ADR-009).
+
+
+- **[`function blockStyle(status: Reservation["status"]): string`](../../frontend/src/components/shared/week-calendar.tsx#L54)**
 
 
   Colour classes of a reservation block by status; cancelled/expired/other statuses are muted and struck through.
 
 
-- **[`function layoutDay(reservations: Reservation[]): PositionedReservation[]`](../../frontend/src/components/shared/week-calendar.tsx#L57)**
+- **[`function layoutDay(reservations: Reservation[], openHour: number, closeHour: number): PositionedReservation[]`](../../frontend/src/components/shared/week-calendar.tsx#L82)**
 
 
-  Lays out one day's reservations: clips them to the drawn hours, drops those fully outside, and assigns each the first free lane (greedy, by start time) so overlapping reservations sit side by side. Every block of the day shares the same lane count; blocks are at least 3 % tall.
+  Lays out one day's reservations on the `openHour`–`closeHour` grid: clips them to the drawn hours, drops those fully outside, and assigns each the first free lane (greedy, by start time) so overlapping reservations sit side by side. Every block of the day shares the same lane count; blocks are at least 3 % tall.
 
 
-- **[`function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps)`](../../frontend/src/components/shared/week-calendar.tsx#L104)**
+- **[`function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps)`](../../frontend/src/components/shared/week-calendar.tsx#L127)**
 
 
-  Monday–Sunday calendar of the user's reservations (07:00–22:00 grid) with previous/this/next-week navigation, a live "now" line and per-status colouring. Below `sm` it shows one day at a time with a day switcher.
+  Monday–Sunday calendar of the user's reservations (07:00–22:00 grid by default, widened to fit the shown week's reservations) with previous/this/next-week navigation, a live "now" line and per-status colouring. Below `sm` it shows one day at a time with a day switcher.
 
 
 

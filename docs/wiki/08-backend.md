@@ -8,7 +8,7 @@ Celý balíček `backend/src/reservations/`: u každého modulu jeho docstring, 
 
 Kudy začít: stavový automat rezervace je [`lifecycle.py`](#lifecyclepy), obchodní pravidla [`rules.py`](#rulespy) a [`booking_validation.py`](#booking_validationpy), tabulka rezervací s exclusion constraintem [`models/reservation.py`](#modelsreservationpy).
 
-Zdokumentováno **635 z 635** (100 %). Počítá se modul, každá třída, funkce i metoda.
+Zdokumentováno **638 z 638** (100 %). Počítá se modul, každá třída, funkce i metoda.
 
 
 ## Doména a služby
@@ -34,7 +34,7 @@ Sports court reservation system.
 Achievement catalog and awarding logic — entirely derived from existing reservation/review/join-request history, no new user input required. Kept out of the route handlers the same way rules.py/lifecycle.py are.
 
 
-- **[`class _Stats`](../../backend/src/reservations/achievements.py#L30)**
+- **[`class AchievementStats`](../../backend/src/reservations/achievements.py#L30)**
 
 
   Per-user counters the achievement predicates read, all derived from history (`_compute_stats`). `weeks_played` holds ISO (year, week) pairs of completed games in venue-local time; it only feeds `current_streak_weeks`.
@@ -43,27 +43,27 @@ Achievement catalog and awarding logic — entirely derived from existing reserv
 - **[`class AchievementDef`](../../backend/src/reservations/achievements.py#L50)**
 
 
-  One catalog entry: a stable `key` (stored in UserAchievement), the user-facing `title`/`description`/`icon`, and `check`, the predicate over `_Stats` that decides whether it is earned.
+  One catalog entry: a stable `key` (stored in UserAchievement), the user-facing `title`/`description`/`icon`, and `check`, the predicate over `AchievementStats` that decides whether it is earned.
 
 
-- **[`def _compute_stats(db: Session, user_id: uuid.UUID) -> _Stats`](../../backend/src/reservations/achievements.py#L63)**
+- **[`def _compute_stats(db: Session, user_id: uuid.UUID) -> AchievementStats`](../../backend/src/reservations/achievements.py#L63)**
 
 
-  Recompute every `_Stats` counter for `user_id` from the database.
+  Recompute every `AchievementStats` counter for `user_id` from the database.
 
-  COMPLETED reservations drive the play counters (distinct courts, sports, early-bird starts before 08:00 and night-owl starts at/after 20:00 venue local); NO_SHOW reservations, guests invited, ACCEPTED join requests and reviews are counted separately. The streak counts consecutive ISO weeks with a completed game going back from the *current* week — a week without a game so far resets it to 0. Read-only; one query per counter.
+  COMPLETED reservations drive the play counters (distinct courts, sports, early-bird starts before 08:00 and night-owl starts at/after 20:00 venue local); NO_SHOW reservations, guests invited, ACCEPTED join requests and reviews are counted separately. The streak counts consecutive ISO weeks with a completed game going back from the current week, or from last week while the current one has no game yet — it resets to 0 only once a whole week has passed without one. Read-only; one query per counter.
 
 
-- **[`def evaluate_and_award(db: Session, user_id: uuid.UUID) -> list[AchievementDef]`](../../backend/src/reservations/achievements.py#L229)**
+- **[`def evaluate_and_award(db: Session, user_id: uuid.UUID) -> list[AchievementDef]`](../../backend/src/reservations/achievements.py#L232)**
 
 
   Recomputes stats for a user and inserts UserAchievement rows for any newly-earned achievements, notifying them. Doesn't commit — callers already do that after their own transition/notify calls.
 
 
-- **[`def player_stats(db: Session, user_id: uuid.UUID) -> _Stats`](../../backend/src/reservations/achievements.py#L266)**
+- **[`def player_stats(db: Session, user_id: uuid.UUID) -> AchievementStats`](../../backend/src/reservations/achievements.py#L269)**
 
 
-  Public read-only access to the computed `_Stats` for `user_id` (profile/statistics views); same as `_compute_stats`.
+  Public read-only access to the computed `AchievementStats` for `user_id` (profile/statistics views); same as `_compute_stats`.
 
 
 
@@ -230,34 +230,34 @@ Hand-rolled RFC 5545 (iCalendar) export — no third-party ics library needed fo
 - **[`def _fold(line: str) -> str`](../../backend/src/reservations/calendar_export.py#L23)**
 
 
-  RFC 5545 line folding: no physical line longer than 75 octets, with continuations starting with a single space.
+  RFC 5545 §3.1 line folding: no physical line longer than 75 octets (UTF-8 bytes, not characters), with continuations starting with a single space. A multi-byte character is never split across two lines.
 
 
-- **[`def _escape(text: str) -> str`](../../backend/src/reservations/calendar_export.py#L36)**
+- **[`def _escape(text: str) -> str`](../../backend/src/reservations/calendar_export.py#L42)**
 
 
   Escape an iCalendar TEXT value (RFC 5545 §3.3.11): backslash, semicolon, comma and newline.
 
 
-- **[`def _stamp(value: datetime) -> str`](../../backend/src/reservations/calendar_export.py#L47)**
+- **[`def _stamp(value: datetime) -> str`](../../backend/src/reservations/calendar_export.py#L53)**
 
 
   Format `value` as an RFC 5545 UTC date-time (`YYYYMMDDTHHMMSSZ`).
 
 
-- **[`def _event_lines(reservation: Reservation) -> list[str]`](../../backend/src/reservations/calendar_export.py#L52)**
+- **[`def _event_lines(reservation: Reservation) -> list[str]`](../../backend/src/reservations/calendar_export.py#L58)**
 
 
   The VEVENT lines for one reservation: a stable UID derived from its id, start/end in UTC, "&lt;Sport&gt; — &lt;court&gt;" as summary, the court name as location, and STATUS mapped through `_STATUS_MAP` (TENTATIVE / CONFIRMED / CANCELLED).
 
 
-- **[`def build_single_event_ics(reservation: Reservation) -> str`](../../backend/src/reservations/calendar_export.py#L71)**
+- **[`def build_single_event_ics(reservation: Reservation) -> str`](../../backend/src/reservations/calendar_export.py#L77)**
 
 
   A complete VCALENDAR document (CRLF line endings) containing just `reservation` — the per-reservation `.ics` download.
 
 
-- **[`def build_calendar_feed_ics(reservations: list[Reservation]) -> str`](../../backend/src/reservations/calendar_export.py#L85)**
+- **[`def build_calendar_feed_ics(reservations: list[Reservation]) -> str`](../../backend/src/reservations/calendar_export.py#L91)**
 
 
   A complete VCALENDAR feed of `reservations` for the personal subscription URL, named "Courtly reservations" and hinting clients to refresh hourly. The caller chooses which reservations to include.
@@ -318,7 +318,7 @@ Chat conversations — DM and per-reservation group chat. This module owns persi
 - **[`def get_or_create_reservation_conversation(db: Session, reservation: Reservation) -> Conversation`](../../backend/src/reservations/chat.py#L55)**
 
 
-  Get-or-create, and re-sync participants to the reservation's current booker + accepted guests every call — cheaper and less bug-prone than keeping a separate membership-change hook in every place a guest is added/removed. A guest who's later removed keeps their read history (harmless) rather than being pruned.
+  Get-or-create, and re-sync participants to the reservation's current booker + guests (its `ReservationGuest` rows) every call — cheaper and less bug-prone than keeping a separate membership-change hook in every place a guest is added/removed. A guest who's later removed keeps their read history (harmless) rather than being pruned.
 
 
 - **[`def get_or_create_team_conversation(db: Session, team: Team) -> Conversation`](../../backend/src/reservations/chat.py#L95)**
@@ -339,13 +339,19 @@ Chat conversations — DM and per-reservation group chat. This module owns persi
   User ids of every participant of `conversation_id` — the recipients for a `chat_hub.broadcast`.
 
 
-- **[`def get_conversation_context(db: Session, conversation_id: uuid.UUID, viewer_id: uuid.UUID) -> tuple[list[User], Message | None, datetime…`](../../backend/src/reservations/chat.py#L156)**
+- **[`def count_unread(db: Session, conversation_id: uuid.UUID, user_id: uuid.UUID, last_read_at: datetime | None) -> int`](../../backend/src/reservations/chat.py#L156)**
+
+
+  Count the messages in a conversation that `user_id` hasn't read: sent by someone else after `last_read_at` (all of them when the user has never read it). Tombstoned (deleted) messages are excluded — there is nothing left in them to read. One `COUNT(*)` query.
+
+
+- **[`def get_conversation_context(db: Session, conversation_id: uuid.UUID, viewer_id: uuid.UUID) -> tuple[list[User], Message | None, datetime…`](../../backend/src/reservations/chat.py#L178)**
 
 
   Participants, most recent message, the viewer's last-read time, and their unread count for one conversation — the shared assembly a "get me this one conversation" endpoint needs, whether it's chat.py's DM/ reservation routes or teams.py's team-chat route. `list_my_conversations` (api/chat.py) has its own bulk-query variant of this for listing many conversations at once — not reused here, different access pattern.
 
 
-- **[`def to_conversation_out(conversation: Conversation, participants: list[User], last_message: Message | None, unread_count: int) -> Convers…`](../../backend/src/reservations/chat.py#L197)**
+- **[`def to_conversation_out(conversation: Conversation, participants: list[User], last_message: Message | None, unread_count: int) -> Convers…`](../../backend/src/reservations/chat.py#L212)**
 
 
   The one canonical way to build a ConversationOut — shared by every router that returns one (chat.py's DM/reservation/list endpoints, teams.py's team-chat endpoint) so the shape can't drift between them.
@@ -451,13 +457,13 @@ Database plumbing: the SQLAlchemy declarative base, engine and session factory c
 - **[`def downgrade_schema(engine: Engine, revision: str) -> None`](../../backend/src/reservations/db.py#L79)**
 
 
-  Run Alembic downgrades to `revision` in one transaction on `engine` (used by the migration tests).
+  Test-only: run Alembic downgrades to `revision` in one transaction on `engine` (used by `tests/test_migrations.py`; never called by the app).
 
 
 - **[`def drop_schema(engine: Engine) -> None`](../../backend/src/reservations/db.py#L88)**
 
 
-  Drop every table and type the models define, plus Alembic's own bookkeeping table — leaves an empty database for `upgrade_schema`.
+  Test-only: drop every table and type the models define, plus Alembic's own bookkeeping table — leaves an empty database for `upgrade_schema` (used by the test fixtures in `tests/conftest.py`; never called by the app).
 
 
 
@@ -949,7 +955,7 @@ No real provider is integrated yet: `MockGateway` approves every charge (unless 
 - **[`def set_gateway(gateway: PaymentGateway) -> None`](../../backend/src/reservations/payment_gateway.py#L95)**
 
 
-  For tests: swap in a gateway that fails or records calls.
+  Test-only: swap in a gateway that fails or records calls (never called by the app, which always uses the default mock gateway).
 
 
 
@@ -1187,25 +1193,27 @@ Booking rules — the limits every reservation is checked against, gathered in o
 Password hashing (bcrypt) and stateless JWT access tokens (HS256, ADR-003). Never log the values that pass through here.
 
 
-- **[`def hash_password(password: str) -> str`](../../backend/src/reservations/security.py#L14)**
+- **[`def hash_password(password: str) -> str`](../../backend/src/reservations/security.py#L18)**
 
 
   Hash `password` with bcrypt and a fresh salt; returns the hash as a UTF-8 string for storage.
 
 
-- **[`def verify_password(password: str, password_hash: str) -> bool`](../../backend/src/reservations/security.py#L20)**
+- **[`def verify_password(password: str, password_hash: str) -> bool`](../../backend/src/reservations/security.py#L24)**
 
 
   Return True iff `password` matches the stored bcrypt `password_hash`.
 
+  A password over BCRYPT_MAX_BYTES can never match (none can be stored), so it is simply False rather than bcrypt's ValueError (a 500 at login).
 
-- **[`def create_access_token(subject: str) -> str`](../../backend/src/reservations/security.py#L25)**
+
+- **[`def create_access_token(subject: str) -> str`](../../backend/src/reservations/security.py#L35)**
 
 
   Issue a signed JWT whose `sub` is `subject` (the user id) and which expires after `settings.access_token_expire_minutes`.
 
 
-- **[`def decode_access_token(token: str) -> str`](../../backend/src/reservations/security.py#L35)**
+- **[`def decode_access_token(token: str) -> str`](../../backend/src/reservations/security.py#L45)**
 
 
   Verify `token`'s signature and expiry and return its `sub` claim.
@@ -1224,13 +1232,13 @@ Seed demo courts (with amenities), a demo player + teammate + venue manager + ad
 Run with: uv run python -m reservations.seed
 
 
-- **[`def _slot(days_ahead: int, hour: int, duration_minutes: int=60) -> tuple[datetime, datetime]`](../../backend/src/reservations/seed.py#L160)**
+- **[`def _slot(days_ahead: int, hour: int, duration_minutes: int=60) -> tuple[datetime, datetime]`](../../backend/src/reservations/seed.py#L158)**
 
 
   A `(start, end)` pair `days_ahead` days from today at `hour`:00 venue-local time, lasting `duration_minutes`.
 
 
-- **[`def main() -> None`](../../backend/src/reservations/seed.py#L171)**
+- **[`def main() -> None`](../../backend/src/reservations/seed.py#L169)**
 
 
   Bring the database to the latest migration, then idempotently seed the demo data: venue with default opening hours, courts and price rules, the four demo accounts (the venue manager assigned to the venue), the player's upcoming/past reservations with their events, a review, a guest invite, a favorite, two notifications, a facility block, and awarded achievements.
@@ -1315,49 +1323,49 @@ In-process background worker — no Celery/Redis needed for this scale. One asyn
 A second, faster loop drains the Web Push outbox (ADR-005). Both loops run their synchronous DB/HTTP work in a thread, so a slow push service or a long tick never blocks the event loop that serves API requests.
 
 
-- **[`def _expire_stale_holds(db) -> None`](../../backend/src/reservations/worker.py#L40)**
+- **[`def _expire_stale_holds(db) -> None`](../../backend/src/reservations/worker.py#L41)**
 
 
   BR-06 / REQ-05: move every PENDING reservation whose hold deadline has passed to EXPIRED via `lifecycle.transition` (rows locked FOR UPDATE SKIP LOCKED), notify the owner, and offer the freed slot to the waitlist.
 
 
-- **[`def _expire_stale_approvals(db) -> None`](../../backend/src/reservations/worker.py#L75)**
+- **[`def _expire_stale_approvals(db) -> None`](../../backend/src/reservations/worker.py#L76)**
 
 
   BR-12 / REQ-10: move every PENDING_APPROVAL request whose approval deadline has passed to EXPIRED (FOR UPDATE SKIP LOCKED), notify the owner, and offer the freed slot to the waitlist.
 
 
-- **[`def _send_reminders(db) -> None`](../../backend/src/reservations/worker.py#L109)**
+- **[`def _send_reminders(db) -> None`](../../backend/src/reservations/worker.py#L110)**
 
 
-  Send the one-time "Upcoming reservation" notification for CONFIRMED or CHECKED_IN reservations starting within REMINDER_LEAD from now, stamping `reminder_sent_at` so it never repeats.
+  Send the one-time "Upcoming reservation" notification for CONFIRMED or CHECKED_IN reservations starting within REMINDER_LEAD from now, stamping `reminder_sent_at` so it never repeats. The start time in the text is the venue's wall clock (VENUE_TZ), not UTC — known pitfall #1.
 
 
-- **[`def _auto_complete(db) -> None`](../../backend/src/reservations/worker.py#L139)**
+- **[`def _auto_complete(db) -> None`](../../backend/src/reservations/worker.py#L141)**
 
 
   A slot that's ended either has someone who checked in (COMPLETED) or doesn't (NO_SHOW) — CONFIRMED reservations never checked in are the latter, which also feeds the no-show booking penalty.
 
 
-- **[`def _expire_waitlist_offers(db) -> None`](../../backend/src/reservations/worker.py#L175)**
+- **[`def _expire_waitlist_offers(db) -> None`](../../backend/src/reservations/worker.py#L177)**
 
 
   Expire OFFERED waitlist entries whose offer window has passed and pass each slot on to the next WAITING entry (`waitlist_service.offer_next`).
 
 
-- **[`def tick(session_factory: sessionmaker) -> None`](../../backend/src/reservations/worker.py#L204)**
+- **[`def tick(session_factory: sessionmaker) -> None`](../../backend/src/reservations/worker.py#L206)**
 
 
   Run every housekeeping sub-task once, each in its own session and transaction (committed on success). An exception in one sub-task is logged and rolled back without affecting the others.
 
 
-- **[`async def run_forever(session_factory: sessionmaker) -> None`](../../backend/src/reservations/worker.py#L218)**
+- **[`async def run_forever(session_factory: sessionmaker) -> None`](../../backend/src/reservations/worker.py#L220)**
 
 
   The main worker loop: run `tick` in a thread every TICK_SECONDS until the task is cancelled (at app shutdown). A failing tick is logged, never fatal.
 
 
-- **[`async def run_push_dispatcher(session_factory: sessionmaker) -> None`](../../backend/src/reservations/worker.py#L229)**
+- **[`async def run_push_dispatcher(session_factory: sessionmaker) -> None`](../../backend/src/reservations/worker.py#L231)**
 
 
   The Web Push outbox loop (ADR-005): run `push_delivery.dispatch_once` in a thread every DISPATCH_SECONDS until cancelled; failures are logged, never fatal.
@@ -1387,12 +1395,12 @@ FastAPI routers, one module per resource (reservations, courts, auth, payments, 
 The social activity feed — read side of the `ActivityEvent` rows that `reservations.activity.emit_activity` writes (matches reported, teams joined, players followed, challenges completed).
 
 
-- **[`def get_activity_feed(limit: int=30, offset: int=0, db: Session, current_user: User) -> list[ActivityEventOut]`](../../backend/src/reservations/api/activity.py#L20)**
+- **[`def get_activity_feed(limit: int=Query(default=30, ge=1), offset: int=Query(default=0, ge=0), db: Session, current_user: User) -> list[Ac…`](../../backend/src/reservations/api/activity.py#L18)**
 
 
   Return recent activity events of the players the caller follows.
 
-  Newest first, paged with `limit` (capped at 100) and `offset` (negative values treated as 0). The caller's own events are not included unless they follow themselves (which `follow_player` refuses). Returns an empty list when the caller follows nobody. Each item carries the acting user and the event's free-form `payload` as stored.
+  Newest first, paged with `limit` (at least 1, silently capped at 100 — the feed's "load more" keeps growing `limit` and relies on the cap) and `offset` (&gt;= 0); a value below those bounds is rejected with 422. The caller's own events are not included unless they follow themselves (which `follow_player` refuses). Returns an empty list when the caller follows nobody. Each item carries the acting user and the event's free-form `payload` as stored.
 
 
 
@@ -1406,7 +1414,13 @@ Back-office endpoints for venue managers and admins: dashboard stats, user list 
 Reservation and court figures are scoped to the venues the caller manages (every venue for an admin, ADR-008); user listings are global. The audit log is admin-only (ADR-007).
 
 
-- **[`def get_stats(days: int=Query(default=30, ge=1, le=180), db: Session, manager: User) -> AdminStats`](../../backend/src/reservations/api/admin.py#L62)**
+- **[`def _csv_safe(value: object) -> object`](../../backend/src/reservations/api/admin.py#L58)**
+
+
+  Prefix a string cell that starts like a formula with an apostrophe, so a spreadsheet opening the export shows it as text instead of running it (OWASP CSV injection). Non-string values pass through unchanged.
+
+
+- **[`def get_stats(days: int=Query(default=30, ge=1, le=180), db: Session, manager: User) -> AdminStats`](../../backend/src/reservations/api/admin.py#L68)**
 
 
   Return the dashboard statistics for the caller's venues (ADR-008).
@@ -1416,7 +1430,7 @@ Reservation and court figures are scoped to the venues the caller manages (every
   The no-show rate is `NO_SHOW / (COMPLETED + NO_SHOW)`, 0 when neither has happened. "Most-booked" and "busiest hours" count only bookings that really took the court: CONFIRMED, CHECKED_IN, COMPLETED and NO_SHOW.
 
 
-- **[`def list_users(limit: int=Query(default=100, ge=1, le=200), offset: int=Query(default=0, ge=0), db: Session, _manager: User) -> list[User…`](../../backend/src/reservations/api/admin.py#L168)**
+- **[`def list_users(limit: int=Query(default=100, ge=1, le=200), offset: int=Query(default=0, ge=0), db: Session, _manager: User) -> list[User…`](../../backend/src/reservations/api/admin.py#L169)**
 
 
   List user accounts, newest first, with their reservation counters.
@@ -1424,7 +1438,7 @@ Reservation and court figures are scoped to the venues the caller manages (every
   Requires a venue manager or admin (403 otherwise). Not venue-scoped — every account is listed, paginated by `limit`/`offset`. Each row carries the user's count of reservations in a blocking state (BR-02, the statuses the BR-07 active limit counts) and their all-time NO_SHOW count, computed with two grouped queries for the whole page.
 
 
-- **[`def update_user_role(user_id: uuid.UUID, payload: UserRoleUpdate, db: Session, manager: User) -> UserAdminOut`](../../backend/src/reservations/api/admin.py#L221)**
+- **[`def update_user_role(user_id: uuid.UUID, payload: UserRoleUpdate, db: Session, manager: User) -> UserAdminOut`](../../backend/src/reservations/api/admin.py#L222)**
 
 
   Change a user's role (PLAYER, VENUE_MANAGER or ADMIN).
@@ -1434,25 +1448,25 @@ Reservation and court figures are scoped to the venues the caller manages (every
   Any role other than VENUE_MANAGER drops all of the user's venue assignments, so a re-promoted manager regains no venue silently — an admin assigns venues afresh (ADR-008). A non-admin may only demote a manager whose every assignment is at a venue they themselves manage (403 otherwise). Returns the user with fresh reservation counters.
 
 
-- **[`def export_reservations_csv(status: ReservationStatus | None=Query(default=None), db: Session, manager: User) -> StreamingResponse`](../../backend/src/reservations/api/admin.py#L309)**
+- **[`def export_reservations_csv(status: ReservationStatus | None=Query(default=None), db: Session, manager: User) -> StreamingResponse`](../../backend/src/reservations/api/admin.py#L310)**
 
 
   Download the caller's venues' reservations as a CSV file.
 
-  Requires a venue manager or admin (403 otherwise). Rows are scoped to the venues the caller manages (ADR-008), newest start first, optionally limited to one `status` so the file matches the filter shown in the admin UI. Columns: id, court, sport, booked_by, email, start_time, end_time, status, created_at (times as ISO 8601). Served as an attachment named `reservations.csv`.
+  Requires a venue manager or admin (403 otherwise). Rows are scoped to the venues the caller manages (ADR-008), newest start first, optionally limited to one `status` so the file matches the filter shown in the admin UI. Columns: id, court, sport, booked_by, email, start_time, end_time, status, created_at (times as ISO 8601). A text cell starting with = + - @, a tab or a carriage return gets a leading apostrophe so a spreadsheet won't run it as a formula (OWASP CSV injection). Served as an attachment named `reservations.csv`.
 
 
-- **[`def get_court_utilization(court_id: uuid.UUID, days: int=Query(default=30, ge=1, le=180), db: Session, manager: User) -> CourtUtilization`](../../backend/src/reservations/api/admin.py#L371)**
+- **[`def get_court_utilization(court_id: uuid.UUID, days: int=Query(default=30, ge=1, le=180), db: Session, manager: User) -> CourtUtilization`](../../backend/src/reservations/api/admin.py#L375)**
 
 
   Return a weekday × hour occupancy grid for one court over the last `days` days.
 
   Feeds the admin heatmap, so managers can spot dead and busy hours. Only a manager of the court's venue or an admin (403 otherwise; 404 for an unknown court).
 
-  For each venue-local (weekday, hour) cell, `possible_count` is how many times that hour was open in the window, from the venue's opening hours (ADR-009), and `booked_count` how many reservation-hours started in it — blocking or COMPLETED reservations that started within the window and before now, each counted once per whole hour it lasts. The grid spans the earliest opening to the latest closing across the week, so a cell where the venue is closed has `possible_count` 0.
+  For each venue-local (weekday, hour) cell, `possible_count` is how many times that hour was open in the window, from the venue's opening hours (ADR-009), and `booked_count` how many reservations occupied it — real bookings (`REAL_BOOKING_STATUSES`, the same set the dashboard's busiest hours use) that started within the window and before now, each counted in every venue-local hour its [start, end) interval touches, so a 90-minute booking or one starting at :30 counts in two hours. The grid spans the earliest opening to the latest closing across the week, so a cell where the venue is closed has `possible_count` 0.
 
 
-- **[`def list_audit_log(entity_type: str | None=Query(default=None, max_length=50, description='Table name, e.g. courts'), entity_id: uuid.UUI…`](../../backend/src/reservations/api/admin.py#L459)**
+- **[`def list_audit_log(entity_type: str | None=Query(default=None, max_length=50, description='Table name, e.g. courts'), entity_id: uuid.UUI…`](../../backend/src/reservations/api/admin.py#L466)**
 
 
   List audit-log entries, newest first (ADR-007).
@@ -1571,19 +1585,13 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Return the participating users of each given conversation, keyed by conversation id, in one query.
 
 
-- **[`def _unread_count(db: Session, conversation_id: uuid.UUID, user_id: uuid.UUID, last_read_at: datetime | None) -> int`](../../backend/src/reservations/api/chat.py#L89)**
-
-
-  Count messages in a conversation sent by others after `last_read_at` (all of them when the user has never read it). Tombstoned (deleted) messages are counted too.
-
-
-- **[`def _attach_reactions(db: Session, messages: list[Message], viewer_id: uuid.UUID) -> list[Message]`](../../backend/src/reservations/api/chat.py#L108)**
+- **[`def _attach_reactions(db: Session, messages: list[Message], viewer_id: uuid.UUID) -> list[Message]`](../../backend/src/reservations/api/chat.py#L89)**
 
 
   Bulk-query-then-transient-attribute pattern (same as reviews.py's _attach_images) — one query for the whole message list, not one per message. Groups raw MessageReaction rows into per-emoji summaries.
 
 
-- **[`def list_my_conversations(db: Session, current_user: User) -> list[ConversationOut]`](../../backend/src/reservations/api/chat.py#L141)**
+- **[`def list_my_conversations(db: Session, current_user: User) -> list[ConversationOut]`](../../backend/src/reservations/api/chat.py#L122)**
 
 
   List every conversation the caller participates in, with last message, participants and the caller's unread count.
@@ -1591,7 +1599,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Sorted by most recent activity: the last message's time, or the conversation's creation time when it has no messages yet.
 
 
-- **[`def open_dm(user_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L190)**
+- **[`def open_dm(user_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L173)**
 
 
   Open (get or create) the direct-message conversation with another player.
@@ -1599,7 +1607,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   The DM is unique per pair of users, so repeated calls return the same conversation. Raises 400 for yourself, 404 if the player doesn't exist.
 
 
-- **[`def open_reservation_chat(reservation_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L216)**
+- **[`def open_reservation_chat(reservation_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L199)**
 
 
   Open (get or create) the group chat attached to a reservation.
@@ -1607,7 +1615,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Only the booker or an invited guest may open it (403 otherwise, 404 if the reservation doesn't exist). Each call re-syncs participants with the reservation's current booker and guests (new guests are added; removed ones are not pruned).
 
 
-- **[`def list_messages(conversation_id: uuid.UUID, limit: int=50, db: Session, current_user: User) -> list[Message]`](../../backend/src/reservations/api/chat.py#L257)**
+- **[`def list_messages(conversation_id: uuid.UUID, limit: int=50, db: Session, current_user: User) -> list[Message]`](../../backend/src/reservations/api/chat.py#L240)**
 
 
   Return up to `limit` (max 200) most recent messages, oldest first, with reaction summaries.
@@ -1615,7 +1623,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Participants only (403 otherwise). Side effect: marks the conversation read for the caller by setting `last_read_at` to the database's `now()` and committing.
 
 
-- **[`async def send_message(conversation_id: uuid.UUID, payload: MessageCreate, db: Session, current_user: User) -> Message`](../../backend/src/reservations/api/chat.py#L313)**
+- **[`async def send_message(conversation_id: uuid.UUID, payload: MessageCreate, db: Session, current_user: User) -> Message`](../../backend/src/reservations/api/chat.py#L296)**
 
 
   Post a text message to a conversation and push it to other participants.
@@ -1623,7 +1631,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Participants only (403 otherwise); body validation is `MessageCreate`'s. The message is committed first, then broadcast as a `"message"` event over `/ws/chat` to the other participants connected to this process.
 
 
-- **[`async def send_message_image(conversation_id: uuid.UUID, file: UploadFile=File(...), body: str=Form(default=''), db: Session, current_use…`](../../backend/src/reservations/api/chat.py#L346)**
+- **[`async def send_message_image(conversation_id: uuid.UUID, file: UploadFile=File(...), body: str=Form(default=''), db: Session, current_use…`](../../backend/src/reservations/api/chat.py#L329)**
 
 
   Post an image message (multipart: `file`, optional `body` caption).
@@ -1631,13 +1639,13 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Participants only (403). The image is validated, compressed and stored by `images.compress_and_store_chat_attachment` (400 for an unsupported, oversized or invalid image); the caption is stripped and truncated to 1000 characters. Committed, then broadcast like `send_message`.
 
 
-- **[`async def _broadcast_new_message(db: Session, conversation_id: uuid.UUID, sender_id: uuid.UUID, message: Message) -> None`](../../backend/src/reservations/api/chat.py#L382)**
+- **[`async def _broadcast_new_message(db: Session, conversation_id: uuid.UUID, sender_id: uuid.UUID, message: Message) -> None`](../../backend/src/reservations/api/chat.py#L365)**
 
 
   Push a just-committed message as a `"message"` WebSocket event to every participant except its sender (only those currently connected receive it).
 
 
-- **[`async def delete_message(conversation_id: uuid.UUID, message_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/chat.py#L405)**
+- **[`async def delete_message(conversation_id: uuid.UUID, message_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/chat.py#L388)**
 
 
   Soft-delete one of the caller's own messages.
@@ -1645,7 +1653,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   The row stays as a tombstone: body and image are cleared and `deleted_at` is set. Other participants get a `"message_deleted"` WebSocket event. Raises 404 if the message isn't in this conversation, 403 if the caller isn't its sender.
 
 
-- **[`async def react_to_message(conversation_id: uuid.UUID, message_id: uuid.UUID, payload: ReactionToggle, db: Session, current_user: User) -…`](../../backend/src/reservations/api/chat.py#L452)**
+- **[`async def react_to_message(conversation_id: uuid.UUID, message_id: uuid.UUID, payload: ReactionToggle, db: Session, current_user: User) -…`](../../backend/src/reservations/api/chat.py#L435)**
 
 
   Toggle the caller's emoji reaction on a message.
@@ -1655,7 +1663,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   **Raises:** 403: caller is not a participant.; 404: message not in this conversation.; 409: message was deleted, or a concurrent duplicate toggle hit the; unique constraint ("Try again").; 400: emoji is not in `ALLOWED_REACTION_EMOJI`.
 
 
-- **[`async def chat_websocket(websocket: WebSocket, db: Session) -> None`](../../backend/src/reservations/api/chat.py#L527)**
+- **[`async def chat_websocket(websocket: WebSocket, db: Session) -> None`](../../backend/src/reservations/api/chat.py#L510)**
 
 
   Real-time push channel for chat (receive-only for the client).
@@ -1674,25 +1682,25 @@ HTTP API for courts: `/courts/...`.
 Public browsing (list, trending, detail, day availability, OP-02 availability check, price quote and rate rules) and the venue-manager operations on courts of their own venues (create, edit, images, rate rules; ADR-008, ADR-009). Permanent deletion is admin-only. Ratings and gallery images are attached to the returned courts as transient attributes with one bulk query per list, never one per court.
 
 
-- **[`def _get_court(db: Session, court_id: uuid.UUID) -> Court`](../../backend/src/reservations/api/courts.py#L89)**
+- **[`def _get_court(db: Session, court_id: uuid.UUID) -> Court`](../../backend/src/reservations/api/courts.py#L82)**
 
 
   Load a court by id regardless of its `active` flag (manager endpoints work on inactive courts too); raises 404 if it doesn't exist.
 
 
-- **[`def _attach_ratings(db: Session, courts: list[Court]) -> list[Court]`](../../backend/src/reservations/api/courts.py#L99)**
+- **[`def _attach_ratings(db: Session, courts: list[Court]) -> list[Court]`](../../backend/src/reservations/api/courts.py#L92)**
 
 
   Sets .average_rating/.review_count as transient attributes so CourtOut (from_attributes) can read them — one aggregate query for the whole list.
 
 
-- **[`def _attach_images(db: Session, courts: list[Court]) -> list[Court]`](../../backend/src/reservations/api/courts.py#L118)**
+- **[`def _attach_images(db: Session, courts: list[Court]) -> list[Court]`](../../backend/src/reservations/api/courts.py#L111)**
 
 
   Same pattern as `_attach_ratings`: one bulk query for the whole list, transient `.images` attribute read by `CourtOut` (from_attributes).
 
 
-- **[`def list_courts(sport: SportType | None=None, include_inactive: bool=False, q: str | None=Query(default=None, description='Search court n…`](../../backend/src/reservations/api/courts.py#L138)**
+- **[`def list_courts(sport: SportType | None=None, include_inactive: bool=False, q: str | None=Query(default=None, description='Search court n…`](../../backend/src/reservations/api/courts.py#L131)**
 
 
   Search courts, ordered by name and paginated; public.
@@ -1700,7 +1708,7 @@ Public browsing (list, trending, detail, day availability, OP-02 availability ch
   Filters: `sport`, free-text `q` (case-insensitive match in name or description), `amenity`. Inactive courts are hidden unless `include_inactive=true`, which requires a venue manager or admin (403 otherwise, including anonymous callers). Each court carries its average rating, review count and gallery images.
 
 
-- **[`def list_trending_courts(days: int=Query(default=7, ge=1, le=30), limit: int=Query(default=5, ge=1, le=20), db: Session) -> list[Court]`](../../backend/src/reservations/api/courts.py#L180)**
+- **[`def list_trending_courts(days: int=Query(default=7, ge=1, le=30), limit: int=Query(default=5, ge=1, le=20), db: Session) -> list[Court]`](../../backend/src/reservations/api/courts.py#L177)**
 
 
   Most-booked active courts over the last `days` days (by reservations *created* in that window that actually became bookings — confirmed, checked in, completed or no-show), most bookings first; public. Gallery images are not attached.
@@ -1723,22 +1731,22 @@ Public browsing (list, trending, detail, day availability, OP-02 availability ch
 
   Busy timeline of one court for a venue-local calendar day; public.
 
-  Returns the venue's opening and closing instants for that weekday and every interval inside them that blocks a new booking: reservations in a blocking state (BR-02, `ACTIVE_RESERVATION_STATUSES`) and facility blocks (BR-08), sorted by start. A day without opening hours comes back with `closed=true` and no busy slots. 404 if the court doesn't exist.
+  Returns the venue's opening and closing instants for that weekday and every interval inside them that blocks a new booking: reservations in a blocking state (BR-02, `ACTIVE_RESERVATION_STATUSES`) and facility blocks (BR-08), sorted by start. A day without opening hours comes back with `closed=true` and no busy slots. 404 if the court doesn't exist or is inactive, like the court detail and the availability check.
 
 
-- **[`def check_court_availability(court_id: uuid.UUID, interval: Annotated[AvailabilityCheckQuery, Query()], db: Session) -> AvailabilityVerdict`](../../backend/src/reservations/api/courts.py#L352)**
+- **[`def check_court_availability(court_id: uuid.UUID, interval: Annotated[AvailabilityCheckQuery, Query()], db: Session) -> AvailabilityVerdict`](../../backend/src/reservations/api/courts.py#L355)**
 
 
   OP-02 — is this court free for exactly this interval? Public and read-only; a snapshot, so only Create actually guarantees the slot.
 
 
-- **[`def _only_venue_of(db: Session, manager: User) -> uuid.UUID`](../../backend/src/reservations/api/courts.py#L376)**
+- **[`def _only_venue_of(db: Session, manager: User) -> uuid.UUID`](../../backend/src/reservations/api/courts.py#L379)**
 
 
   The venue a court goes to when the request doesn't name one: the manager's single venue, or for an admin the only venue there is.
 
 
-- **[`def create_court(payload: CourtCreate, db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L390)**
+- **[`def create_court(payload: CourtCreate, db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L393)**
 
 
   Create a court in a venue the caller manages (ADR-008).
@@ -1746,31 +1754,31 @@ Public browsing (list, trending, detail, day availability, OP-02 availability ch
   Venue manager or admin. `venue_id` may be omitted only when the caller manages exactly one venue (an admin: when exactly one venue exists), otherwise 422. 404 if the venue doesn't exist, 403 if the caller doesn't manage it, 409 if a court with the same name already exists. Commits.
 
 
-- **[`def update_court(court_id: uuid.UUID, payload: CourtUpdate, db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L421)**
+- **[`def update_court(court_id: uuid.UUID, payload: CourtUpdate, db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L424)**
 
 
   Partially update a court (only the fields sent are changed), including `active` to retire or restore it. Manager of the court's venue or admin; 403 otherwise, 404 if the court doesn't exist.
 
 
-- **[`def upload_court_image(court_id: uuid.UUID, file: UploadFile=File(...), db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L441)**
+- **[`def upload_court_image(court_id: uuid.UUID, file: UploadFile=File(...), db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L444)**
 
 
   Replace the court's main (cover) image. The upload is validated and re-compressed by `images.compress_and_store_court_image` (400 if it isn't an acceptable image). Manager of the court's venue or admin; 403 otherwise, 404 if the court doesn't exist.
 
 
-- **[`def add_court_gallery_image(court_id: uuid.UUID, file: UploadFile=File(...), db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L464)**
+- **[`def add_court_gallery_image(court_id: uuid.UUID, file: UploadFile=File(...), db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L467)**
 
 
   Append a photo to the court's gallery (201), returning the court with its updated gallery. Manager of the court's venue or admin (403 otherwise), 404 if the court doesn't exist; 400 once the gallery already has `MAX_GALLERY_IMAGES` photos or if the upload isn't an acceptable image.
 
 
-- **[`def delete_court_gallery_image(court_id: uuid.UUID, image_id: uuid.UUID, db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L498)**
+- **[`def delete_court_gallery_image(court_id: uuid.UUID, image_id: uuid.UUID, db: Session, manager: User) -> Court`](../../backend/src/reservations/api/courts.py#L501)**
 
 
   Remove one gallery photo and return the court with its remaining gallery. Manager of the court's venue or admin (403 otherwise); 404 if the court or the image (on this court) isn't found. The stored file is not deleted.
 
 
-- **[`def delete_court(court_id: uuid.UUID, db: Session, _admin: User) -> None`](../../backend/src/reservations/api/courts.py#L521)**
+- **[`def delete_court(court_id: uuid.UUID, db: Session, _admin: User) -> None`](../../backend/src/reservations/api/courts.py#L524)**
 
 
   Permanently remove a court — distinct from deactivating one (`active=False`), which is what retires a court that has actually been used. Only ever allowed for a court with no reservation history, so this can't destroy real booking history; the deactivate flag is the tool for that case.
@@ -1778,25 +1786,25 @@ Public browsing (list, trending, detail, day availability, OP-02 availability ch
   Locks the court row for the duration of the check + delete: Postgres takes an implicit FOR KEY SHARE lock on the referenced court when a new Reservation is inserted, so this FOR UPDATE blocks a concurrent booking from slipping in between the "no reservations" check and the delete — without it, that race could leave the has_reservations check stale and turn the delete into an unhandled FK-violation 500 instead of a clean 409.
 
 
-- **[`def _price_rules_out(db: Session, court_id: uuid.UUID) -> list[PriceRuleIn]`](../../backend/src/reservations/api/courts.py#L578)**
+- **[`def _price_rules_out(db: Session, court_id: uuid.UUID) -> list[PriceRuleIn]`](../../backend/src/reservations/api/courts.py#L581)**
 
 
   The court's rate rules as API objects (`HH:MM` labels, float price), ordered by weekday then start time.
 
 
-- **[`def get_price_rules(court_id: uuid.UUID, db: Session) -> list[PriceRuleIn]`](../../backend/src/reservations/api/courts.py#L597)**
+- **[`def get_price_rules(court_id: uuid.UUID, db: Session) -> list[PriceRuleIn]`](../../backend/src/reservations/api/courts.py#L600)**
 
 
   The court's time-of-week rates (ADR-009); outside them its `price_per_hour` applies.
 
 
-- **[`def replace_price_rules(court_id: uuid.UUID, payload: PriceRulesUpdate, db: Session, manager: User) -> list[PriceRuleIn]`](../../backend/src/reservations/api/courts.py#L607)**
+- **[`def replace_price_rules(court_id: uuid.UUID, payload: PriceRulesUpdate, db: Session, manager: User) -> list[PriceRuleIn]`](../../backend/src/reservations/api/courts.py#L610)**
 
 
   Replaces every rule of the court. Prices already quoted to existing reservations don't change (`Reservation.price_total`).
 
 
-- **[`def quote_court_price(court_id: uuid.UUID, interval: Annotated[AvailabilityCheckQuery, Query()], db: Session) -> PriceQuote`](../../backend/src/reservations/api/courts.py#L660)**
+- **[`def quote_court_price(court_id: uuid.UUID, interval: Annotated[AvailabilityCheckQuery, Query()], db: Session) -> PriceQuote`](../../backend/src/reservations/api/courts.py#L663)**
 
 
   What a booking of exactly this slot would cost right now.
@@ -1813,7 +1821,7 @@ Facility blocks: a venue manager closing a court for an interval (BR-08).
 A block makes the court unavailable to new bookings and availability checks, and creating one cancels every overlapping reservation in a blocking state. Blocks can repeat weekly as a series sharing a `series_id`.
 
 
-- **[`def list_facility_blocks(court_id: uuid.UUID | None=Query(default=None), db: Session) -> list[FacilityBlock]`](../../backend/src/reservations/api/facility_blocks.py#L34)**
+- **[`def list_facility_blocks(court_id: uuid.UUID | None=Query(default=None), db: Session) -> list[FacilityBlock]`](../../backend/src/reservations/api/facility_blocks.py#L35)**
 
 
   List facility blocks in start-time order, optionally for one court.
@@ -1821,7 +1829,7 @@ A block makes the court unavailable to new bookings and availability checks, and
   Public (no authentication), like availability; includes past blocks and blocks on inactive courts.
 
 
-- **[`def _create_one_block(db: Session, court: Court, start_time: datetime, end_time: datetime, reason: str, manager: User, series_id: uuid.UU…`](../../backend/src/reservations/api/facility_blocks.py#L49)**
+- **[`def _create_one_block(db: Session, court: Court, start_time: datetime, end_time: datetime, reason: str, manager: User, series_id: uuid.UU…`](../../backend/src/reservations/api/facility_blocks.py#L50)**
 
 
   Add one facility block and cancel the reservations it overlaps.
@@ -1829,15 +1837,15 @@ A block makes the court unavailable to new bookings and availability checks, and
   Every reservation on the court in a blocking state (BR-02) that overlaps `[start_time, end_time)` (BR-01) is locked with `SELECT ... FOR UPDATE`, moved to CANCELLED through the lifecycle with the block's reason as the note, and its owner gets a FACILITY_UNAVAILABLE notification. Unlike a player's cancel, nobody on the waitlist is offered the slot — the court genuinely isn't available. Does not commit; the caller does.
 
 
-- **[`def create_facility_block(payload: FacilityBlockCreate, db: Session, manager: User) -> FacilityBlock`](../../backend/src/reservations/api/facility_blocks.py#L107)**
+- **[`def create_facility_block(payload: FacilityBlockCreate, db: Session, manager: User) -> FacilityBlock`](../../backend/src/reservations/api/facility_blocks.py#L108)**
 
 
   Close a court for an interval, optionally every week (BR-08).
 
-  Only a manager of the court's venue or an admin (403 otherwise; 404 for an unknown court). With `weeks` set, that many weekly occurrences are created, each `timedelta(weeks=n)` after the first, under one shared `series_id`. Every occurrence cancels the reservations it overlaps and notifies their owners. All occurrences commit together; the response is only the first one.
+  Only a manager of the court's venue or an admin (403 otherwise; 404 for an unknown court). With `weeks` set, that many weekly occurrences are created under one shared `series_id`, each at the same venue-local wall-clock time as the first (so a series keeps its local time across a DST change). Every occurrence cancels the reservations it overlaps and notifies their owners. All occurrences commit together; the response is only the first one.
 
 
-- **[`def delete_facility_block_series(series_id: uuid.UUID, db: Session, manager: User) -> None`](../../backend/src/reservations/api/facility_blocks.py#L149)**
+- **[`def delete_facility_block_series(series_id: uuid.UUID, db: Session, manager: User) -> None`](../../backend/src/reservations/api/facility_blocks.py#L154)**
 
 
   Delete every occurrence of a recurring facility block.
@@ -1845,7 +1853,7 @@ A block makes the court unavailable to new bookings and availability checks, and
   Only a manager of the venue of every court in the series, or an admin (403 otherwise); 404 if no block has that `series_id`. Reservations already cancelled by the blocks stay cancelled.
 
 
-- **[`def delete_facility_block(block_id: uuid.UUID, db: Session, manager: User) -> None`](../../backend/src/reservations/api/facility_blocks.py#L176)**
+- **[`def delete_facility_block(block_id: uuid.UUID, db: Session, manager: User) -> None`](../../backend/src/reservations/api/facility_blocks.py#L181)**
 
 
   Delete one facility block, reopening the court for that interval.
@@ -1875,10 +1883,10 @@ Favorite courts — a per-user bookmark list over `Court`, mounted under `/favor
 
   Mark a court as one of the caller's favorites.
 
-  Idempotent: favoriting an already-favorited court is a silent no-op (204 either way). Raises 404 if the court does not exist.
+  Idempotent: favoriting an already-favorited court is a silent no-op (204 either way). Raises 404 if the court does not exist or is inactive (same as every other court lookup).
 
 
-- **[`def remove_favorite(court_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/favorites.py#L59)**
+- **[`def remove_favorite(court_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/favorites.py#L60)**
 
 
   Remove a court from the caller's favorites.
@@ -2028,28 +2036,28 @@ The frontend's service worker subscribes with the server's VAPID public key and 
 Match results and skill ratings API — reporting the outcome of a completed 1-on-1 booking, which feeds the per-sport Elo rating in `reservations.ratings`, plus the caller's ratings and a per-sport leaderboard.
 
 
-- **[`def report_match_result(reservation_id: uuid.UUID, payload: MatchResultCreate, db: Session, current_user: User) -> MatchResult`](../../backend/src/reservations/api/ratings.py#L42)**
+- **[`def report_match_result(reservation_id: uuid.UUID, payload: MatchResultCreate, db: Session, current_user: User) -> MatchResult`](../../backend/src/reservations/api/ratings.py#L43)**
 
 
   Report the winner (or a draw) of a completed 1-on-1 reservation.
 
   Either participant — the booker or the single guest — may report, once per reservation; `winner_user_id = null` means a draw. Updates both players' Elo ratings for the court's sport, stores the `MatchResult`, notifies the other participant (MATCH_RESULT_REPORTED) and emits a MATCH_RESULT activity event for each player, all in one commit.
 
-  **Raises:** 404: the reservation does not exist.; 409: the reservation is not COMPLETED, does not have exactly two; participants, or already has a reported result.; 403: the caller is neither the booker nor a guest.; 400: `winner_user_id` is not one of the two participants.
+  **Raises:** 404: the reservation does not exist.; 409: the reservation is not COMPLETED, does not have exactly two; participants, or already has a reported result (including one; a concurrent request committed first — the unique constraint; on `reservation_id` turns that race into a 409 too).; 403: the caller is neither the booker nor a guest.; 400: `winner_user_id` is not one of the two participants.
 
 
-- **[`def my_ratings(db: Session, current_user: User) -> list[SkillRating]`](../../backend/src/reservations/api/ratings.py#L154)**
+- **[`def my_ratings(db: Session, current_user: User) -> list[SkillRating]`](../../backend/src/reservations/api/ratings.py#L167)**
 
 
   List the caller's skill ratings — one row per sport they have a rated match in (no row exists for a sport never played).
 
 
-- **[`def rating_leaderboard(sport: SportType, limit: int=20, db: Session, _current_user: User) -> list[RatingLeaderboardEntry]`](../../backend/src/reservations/api/ratings.py#L165)**
+- **[`def rating_leaderboard(sport: SportType, limit: int=Query(default=20, ge=1, le=100), db: Session, _current_user: User) -> list[RatingLead…`](../../backend/src/reservations/api/ratings.py#L178)**
 
 
   Top-rated players for one sport, highest rating first.
 
-  Any signed-in user. `rank` is 1-based position in this result (ties get distinct ranks in database order); `limit` defaults to 20.
+  Any signed-in user. `rank` is 1-based position in this result (ties get distinct ranks in database order); `limit` defaults to 20 and must be 1–100 (422 otherwise).
 
 
 
@@ -2063,25 +2071,25 @@ HTTP API for reservations: `/reservations/...`.
 Covers the reservation lifecycle operations of the specification (OP-01 Create, OP-03 Confirm, OP-04 Cancel, OP-05 Approve, OP-06 Reject) plus the product features built around a booking: recurring series, check-in, rescheduling, guests, "open game" join requests, calendar (.ics) export and the cost-split calculator. Business rules are enforced here through `booking_validation`, `lifecycle` and the database itself (the `no_overlapping_active_reservations` exclusion constraint, ADR-001); every state change goes through `lifecycle.transition` under a row lock (REQ-07).
 
 
-- **[`def _attach_payment_status(db: Session, reservations: list[Reservation]) -> list[Reservation]`](../../backend/src/reservations/api/reservations.py#L85)**
+- **[`def _attach_payment_status(db: Session, reservations: list[Reservation]) -> list[Reservation]`](../../backend/src/reservations/api/reservations.py#L86)**
 
 
   Same transient-attribute pattern as `_attach_guests`: one query for the whole list (ADR-010).
 
 
-- **[`def _attach_guests(db: Session, reservations: list[Reservation]) -> list[Reservation]`](../../backend/src/reservations/api/reservations.py#L98)**
+- **[`def _attach_guests(db: Session, reservations: list[Reservation]) -> list[Reservation]`](../../backend/src/reservations/api/reservations.py#L99)**
 
 
   Bulk-query-then-transient-attribute pattern (same as reviews.py's `_attach_images`) — one query for the whole admin list, not one per reservation.
 
 
-- **[`def _guest_count(db: Session, reservation_id: uuid.UUID) -> int`](../../backend/src/reservations/api/reservations.py#L118)**
+- **[`def _guest_count(db: Session, reservation_id: uuid.UUID) -> int`](../../backend/src/reservations/api/reservations.py#L119)**
 
 
   Number of guests currently on a reservation (one COUNT query); used for the `MAX_GUESTS_PER_RESERVATION` cap.
 
 
-- **[`def _get_court_or_404(db: Session, court_id: uuid.UUID) -> Court`](../../backend/src/reservations/api/reservations.py#L130)**
+- **[`def _get_court_or_404(db: Session, court_id: uuid.UUID) -> Court`](../../backend/src/reservations/api/reservations.py#L131)**
 
 
   Load a court that can be booked.
@@ -2089,7 +2097,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   **Raises:** HTTPException: 404 if the court doesn't exist or is inactive — an; inactive court is treated as absent for booking purposes.
 
 
-- **[`def create_reservation(payload: ReservationCreate, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L144)**
+- **[`def create_reservation(payload: ReservationCreate, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L145)**
 
 
   OP-01 Create — hold a court slot for the caller as a `PENDING` reservation.
@@ -2099,59 +2107,59 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Overlap with another blocking reservation (BR-02) is rejected by the PostgreSQL exclusion constraint at flush time and returned as 409 with a hint to join the waitlist (REQ-02). On success writes a `CREATED` audit event and a "Slot held" notification, then commits. Returns 404 if the court doesn't exist or is inactive.
 
 
-- **[`def list_my_reservations(limit: int=Query(default=200, ge=1, le=500), offset: int=Query(default=0, ge=0), db: Session, current_user: User…`](../../backend/src/reservations/api/reservations.py#L213)**
+- **[`def list_my_reservations(limit: int=Query(default=200, ge=1, le=500), offset: int=Query(default=0, ge=0), db: Session, current_user: User…`](../../backend/src/reservations/api/reservations.py#L214)**
 
 
   List the caller's own reservations, newest start first, paginated with `limit`/`offset`; each item carries the status of its latest payment.
 
 
-- **[`def list_all_reservations(status_filter: ReservationStatus | None=Query(default=None, alias='status'), limit: int=Query(default=100, ge=1…`](../../backend/src/reservations/api/reservations.py#L233)**
+- **[`def list_all_reservations(status_filter: ReservationStatus | None=Query(default=None, alias='status'), limit: int=Query(default=100, ge=1…`](../../backend/src/reservations/api/reservations.py#L234)**
 
 
   Manager view: reservations on the courts the caller manages (every court for an admin, ADR-008), newest start first, optionally filtered by `status`, paginated. Each item also carries its guests and latest payment status. 403 for a plain player.
 
 
-- **[`def list_shared_reservations(db: Session, current_user: User) -> list[Reservation]`](../../backend/src/reservations/api/reservations.py#L257)**
+- **[`def list_shared_reservations(db: Session, current_user: User) -> list[Reservation]`](../../backend/src/reservations/api/reservations.py#L258)**
 
 
   Reservations on which the caller is a guest (invited or accepted via a join request), newest start first.
 
 
-- **[`def list_open_games(db: Session, current_user: User) -> list[OpenGameOut]`](../../backend/src/reservations/api/reservations.py#L271)**
+- **[`def list_open_games(db: Session, current_user: User) -> list[OpenGameOut]`](../../backend/src/reservations/api/reservations.py#L272)**
 
 
   "Find a partner" browse — upcoming confirmed reservations the booker has opened up for other players to request a guest spot on.
 
 
-- **[`def list_frequent_teammates(limit: int=Query(default=5, ge=1, le=20), db: Session, current_user: User) -> list[TeammateOut]`](../../backend/src/reservations/api/reservations.py#L302)**
+- **[`def list_frequent_teammates(limit: int=Query(default=5, ge=1, le=20), db: Session, current_user: User) -> list[TeammateOut]`](../../backend/src/reservations/api/reservations.py#L303)**
 
 
   People who've shown up on the same reservation as you — either you invited them, or they invited you — ranked by how often, to power a quick-invite list.
 
 
-- **[`def list_my_join_requests(db: Session, current_user: User) -> list[JoinRequest]`](../../backend/src/reservations/api/reservations.py#L339)**
+- **[`def list_my_join_requests(db: Session, current_user: User) -> list[JoinRequest]`](../../backend/src/reservations/api/reservations.py#L340)**
 
 
   The caller's own join requests to other players' open games, with their status, newest first.
 
 
-- **[`def personal_calendar_feed(token: str, db: Session) -> Response`](../../backend/src/reservations/api/reservations.py#L352)**
+- **[`def personal_calendar_feed(token: str, db: Session) -> Response`](../../backend/src/reservations/api/reservations.py#L353)**
 
 
   A stable, subscribable .ics feed URL — calendar apps can't send a Bearer header, so a long opaque token in the query string stands in for one (see POST /auth/me/calendar-token).
 
 
-- **[`def create_reservation_series(payload: ReservationSeriesCreate, db: Session, current_user: User) -> ReservationSeriesOut`](../../backend/src/reservations/api/reservations.py#L381)**
+- **[`def create_reservation_series(payload: ReservationSeriesCreate, db: Session, current_user: User) -> ReservationSeriesOut`](../../backend/src/reservations/api/reservations.py#L382)**
 
 
   Book the same weekly slot for `weeks` consecutive weeks as `PENDING` holds.
 
-  Any authenticated user. The first occurrence is checked against the booking window (BR-05, 409) and opening hours (BR-04, 422) and stands for all of them; the no-show pause and active limit (BR-07) reject the request outright (409) only if the caller is already blocked or at the cap.
+  Any authenticated user. The first occurrence is checked against the booking window (BR-05, 409) and opening hours (BR-04, 422) up front; the no-show pause and active limit (BR-07) reject the request outright (409) only if the caller is already blocked or at the cap.
 
-  Each week is then created in its own savepoint, so a week that conflicts (facility block, overlap via the exclusion constraint) or that would push the caller past the BR-07 active limit is skipped and reported in `failed_weeks` instead of failing the whole series. If no week could be booked the request fails with 409 and nothing is stored. Otherwise writes a `CREATED` event per occurrence, one summary notification, and commits. Every occurrence is a normal PENDING hold that must be confirmed individually. 404 if the court doesn't exist or is inactive.
+  Every occurrence is at the same venue-local wall-clock time as the first (weeks are added in Europe/Prague, so a series keeps its local time across a DST change). Each week is then created in its own savepoint, so a week that falls outside opening hours, conflicts (facility block, overlap via the exclusion constraint) or would push the caller past the BR-07 active limit is skipped and reported in `failed_weeks` instead of failing the whole series. If no week could be booked the request fails with 409 and nothing is stored. Otherwise writes a `CREATED` event per occurrence, one summary notification, and commits. Every occurrence is a normal PENDING hold that must be confirmed individually. 404 if the court doesn't exist or is inactive.
 
 
-- **[`def _get_owned_reservation(db: Session, current_user: User, reservation_id: uuid.UUID, *, lock: bool=False) -> Reservation`](../../backend/src/reservations/api/reservations.py#L507)**
+- **[`def _get_owned_reservation(db: Session, current_user: User, reservation_id: uuid.UUID, *, lock: bool=False) -> Reservation`](../../backend/src/reservations/api/reservations.py#L515)**
 
 
   Load a reservation the caller may act on: its owner, or a manager of the court's venue (an admin manages every venue).
@@ -2161,13 +2169,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   **Raises:** HTTPException: 404 if the reservation doesn't exist, 403 if the caller; is neither its owner nor a manager of its venue.
 
 
-- **[`def get_reservation_history(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationEvent]`](../../backend/src/reservations/api/reservations.py#L541)**
+- **[`def get_reservation_history(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationEvent]`](../../backend/src/reservations/api/reservations.py#L549)**
 
 
   Audit trail of one reservation: every recorded event (created, state transitions, time changes) in chronological order. Owner or a manager of the court's venue; 403 otherwise, 404 if the reservation doesn't exist.
 
 
-- **[`def confirm_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L560)**
+- **[`def confirm_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L568)**
 
 
   OP-03 Confirm — the player's confirmation of a `PENDING` hold.
@@ -2177,7 +2185,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   The row is locked first (REQ-07). The lifecycle guards return 409 when the hold has expired (BR-06), the court is inactive, or the reservation isn't `PENDING` (REQ-04). Commits on success.
 
 
-- **[`def approve_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L611)**
+- **[`def approve_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L619)**
 
 
   OP-05 Approve — a venue manager accepts a `PENDING_APPROVAL` request.
@@ -2185,7 +2193,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Venue manager or admin only (403 for a player, and 403 for a manager of a different venue — BR-10); 404 if the reservation doesn't exist. The lifecycle returns 409 unless the reservation is `PENDING_APPROVAL`, its approval deadline hasn't passed (BR-12) and the court is active (REQ-08). The row is locked first (REQ-07). On success the reservation becomes `CONFIRMED` — the only way to get there on an approval-required court (BR-11) — the audit event is written and the player is notified.
 
 
-- **[`def reject_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L651)**
+- **[`def reject_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L659)**
 
 
   OP-06 Reject — a venue manager declines a `PENDING_APPROVAL` request; the slot is released.
@@ -2193,7 +2201,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Venue manager or admin only (403 for a player, and 403 for a manager of a different venue — BR-10); 404 if the reservation doesn't exist. The lifecycle returns 409 unless the reservation is `PENDING_APPROVAL` and its approval deadline hasn't passed (REQ-09). The row is locked first (REQ-07). On success the reservation becomes `REJECTED`, any payment is queued for refund (ADR-010), the player is notified and the freed slot is offered to the first waitlisted player.
 
 
-- **[`def check_in_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L697)**
+- **[`def check_in_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L705)**
 
 
   Mark a `CONFIRMED` reservation as `CHECKED_IN` (the player has arrived).
@@ -2201,7 +2209,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing). 409 from the lifecycle if the reservation isn't `CONFIRMED`. Locks the row first so a concurrent Cancel can't interleave (REQ-07); writes the audit event and commits.
 
 
-- **[`def cancel_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L719)**
+- **[`def cancel_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L727)**
 
 
   OP-04 Cancel — withdraw a `PENDING` hold, a `PENDING_APPROVAL` request or a `CONFIRMED` booking.
@@ -2209,7 +2217,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing). BR-03 applies: only those three states and strictly before the start (409 otherwise); a player — but not a manager of the venue or an admin — can cancel a `CONFIRMED` booking only before `start − CANCEL_CUTOFF` (409 after). The row is locked first (REQ-07). The transition writes an audit event and queues a refund of any payment (ADR-010); the owner is notified and the freed slot is offered to the first waitlisted player. Commits on success.
 
 
-- **[`def reschedule_reservation(reservation_id: uuid.UUID, payload: ReservationReschedule, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L774)**
+- **[`def reschedule_reservation(reservation_id: uuid.UUID, payload: ReservationReschedule, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L782)**
 
 
   Move a `PENDING` or `CONFIRMED` reservation to a different time on the same court.
@@ -2219,13 +2227,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   The price is re-quoted for the new slot, a `TIME_CHANGED` audit event and a notification are written, and the old slot is offered to the waitlist. The status (and a PENDING hold's deadline) is unchanged.
 
 
-- **[`def list_guests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationGuest]`](../../backend/src/reservations/api/reservations.py#L877)**
+- **[`def list_guests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationGuest]`](../../backend/src/reservations/api/reservations.py#L885)**
 
 
   Guests on a reservation in invitation order. Owner or a manager of the court's venue; 403 otherwise, 404 if missing.
 
 
-- **[`def invite_guest(reservation_id: uuid.UUID, payload: GuestInvite, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L897)**
+- **[`def invite_guest(reservation_id: uuid.UUID, payload: GuestInvite, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L905)**
 
 
   Add a registered user (by `user_id` or `email`) as a guest on a reservation.
@@ -2233,13 +2241,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing). 409 if the reservation is no longer `PENDING`, `CONFIRMED` or `CHECKED_IN`, if it already has `MAX_GUESTS_PER_RESERVATION` guests, if the invitee is the booker, or if they are already invited (unique constraint); 404 if no account matches. Notifies the invitee, re-evaluates the inviter's achievements, and commits.
 
 
-- **[`def remove_guest(reservation_id: uuid.UUID, user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/reservations.py#L973)**
+- **[`def remove_guest(reservation_id: uuid.UUID, user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/reservations.py#L982)**
 
 
   Remove a guest from a reservation (204). Owner or a manager of the court's venue (403 otherwise); 404 if the reservation or the guest isn't found.
 
 
-- **[`def set_open_to_join(reservation_id: uuid.UUID, payload: ReservationOpenUpdate, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L995)**
+- **[`def set_open_to_join(reservation_id: uuid.UUID, payload: ReservationOpenUpdate, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L1004)**
 
 
   Open or close a `CONFIRMED` reservation for "find a partner" join requests.
@@ -2247,13 +2255,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing); 409 unless the reservation is `CONFIRMED`. The note is kept only while the game is open. Opening it also records an `OPENED_GAME` activity-feed event. Commits.
 
 
-- **[`def list_join_requests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[JoinRequest]`](../../backend/src/reservations/api/reservations.py#L1033)**
+- **[`def list_join_requests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[JoinRequest]`](../../backend/src/reservations/api/reservations.py#L1042)**
 
 
   Join requests received for a reservation, oldest first. Owner or a manager of the court's venue; 403 otherwise, 404 if missing.
 
 
-- **[`def request_to_join(reservation_id: uuid.UUID, payload: JoinRequestCreate, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1053)**
+- **[`def request_to_join(reservation_id: uuid.UUID, payload: JoinRequestCreate, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1062)**
 
 
   Ask to join another player's open game as a guest.
@@ -2261,15 +2269,15 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Any authenticated user except the booker. 404 if the reservation doesn't exist; 409 if it isn't `CONFIRMED` and open to join, if the caller is the host or already a guest, if the game is full, or if the caller already sent a request (unique constraint). Creates a `PENDING` join request, notifies the booker, and commits.
 
 
-- **[`def accept_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L1122)**
+- **[`def accept_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L1131)**
 
 
   Accept a pending join request: the requester becomes a guest.
 
-  Owner or a manager of the court's venue (403 otherwise). 404 if the reservation or the request (on this reservation) isn't found; 409 if the request was already answered, the reservation already has `MAX_GUESTS_PER_RESERVATION` guests, or the requester is already a guest. Marks the request `ACCEPTED`, notifies the requester, re-evaluates their achievements, and commits.
+  Owner or a manager of the court's venue (403 otherwise). 404 if the reservation or the request (on this reservation) isn't found; 409 if the request was already answered, the reservation is no longer `CONFIRMED` and open to join (the same condition as sending a request), it already has `MAX_GUESTS_PER_RESERVATION` guests, or the requester is already a guest. Marks the request `ACCEPTED`, notifies the requester, re-evaluates their achievements, and commits.
 
 
-- **[`def decline_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1183)**
+- **[`def decline_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1200)**
 
 
   Decline a pending join request and notify the requester.
@@ -2277,13 +2285,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise). 404 if the reservation or the request (on this reservation) isn't found; 409 if the request was already answered.
 
 
-- **[`def download_reservation_ics(reservation_id: uuid.UUID, db: Session, current_user: User) -> Response`](../../backend/src/reservations/api/reservations.py#L1218)**
+- **[`def download_reservation_ics(reservation_id: uuid.UUID, db: Session, current_user: User) -> Response`](../../backend/src/reservations/api/reservations.py#L1235)**
 
 
   Download one reservation as an .ics calendar file (attachment). Owner or a manager of the court's venue; 403 otherwise, 404 if missing.
 
 
-- **[`def split_reservation_cost(reservation_id: uuid.UUID, db: Session, current_user: User) -> ReservationSplit`](../../backend/src/reservations/api/reservations.py#L1235)**
+- **[`def split_reservation_cost(reservation_id: uuid.UUID, db: Session, current_user: User) -> ReservationSplit`](../../backend/src/reservations/api/reservations.py#L1252)**
 
 
   A calculator only — nothing is charged. Splits the reservation's `price_total` (the price frozen when it was booked, ADR-009) evenly across the booker and their guests.
@@ -2418,28 +2426,28 @@ Privacy rule used throughout: a profile's bio, stats and follower lists are visi
 
   Search players by name, or browse the public-player directory.
 
-  With fewer than 2 characters in `q`, returns public profiles (excluding the caller) alphabetically, paged by `limit`/`offset`. Otherwise matches public profiles whose name contains `q` (case-insensitive), plus any user — public or private — whose email equals `q` exactly, so the invite-by-email flow keeps working. The caller is never included.
+  With fewer than 2 characters in `q`, returns public profiles (excluding the caller) alphabetically, paged by `limit`/`offset`. Otherwise matches public profiles whose name contains `q` (case-insensitive; `%` and `_` match literally), plus any user — public or private — whose email equals `q` exactly, so the invite-by-email flow keeps working, paged the same way. The caller is never included.
 
 
-- **[`def _follow_count(db: Session, column, user_id: uuid.UUID) -> int`](../../backend/src/reservations/api/social.py#L102)**
+- **[`def _follow_count(db: Session, column, user_id: uuid.UUID) -> int`](../../backend/src/reservations/api/social.py#L107)**
 
 
   Count `PlayerFollow` rows where `column` equals `user_id` — pass `PlayerFollow.followee_id` for followers, `follower_id` for following.
 
 
-- **[`def _recent_matches(db: Session, user_id: uuid.UUID) -> list[RecentMatchOut]`](../../backend/src/reservations/api/social.py#L113)**
+- **[`def _recent_matches(db: Session, user_id: uuid.UUID) -> list[RecentMatchOut]`](../../backend/src/reservations/api/social.py#L118)**
 
 
-  Last few COMPLETED reservations this player was part of, as booker or accepted guest. Opponent/result are only filled in for a 1-on-1 reservation with a reported MatchResult — same scope as ratings.py.
+  Last few COMPLETED reservations this player was part of, as booker or guest (a `ReservationGuest` row). Opponent/result are only filled in for a 1-on-1 reservation with a reported MatchResult — same scope as ratings.py.
 
 
-- **[`def _profile_stats(db: Session, user_id: uuid.UUID) -> PlayerProfileStats`](../../backend/src/reservations/api/social.py#L169)**
+- **[`def _profile_stats(db: Session, user_id: uuid.UUID) -> PlayerProfileStats`](../../backend/src/reservations/api/social.py#L175)**
 
 
   Build the stats block of a player profile: activity counters from `achievements.player_stats`, earned achievements (in catalog order, with when each was earned), per-sport skill ratings and recent matches.
 
 
-- **[`def get_player_profile(user_id: uuid.UUID, db: Session, current_user: User) -> PlayerProfileOut`](../../backend/src/reservations/api/social.py#L208)**
+- **[`def get_player_profile(user_id: uuid.UUID, db: Session, current_user: User) -> PlayerProfileOut`](../../backend/src/reservations/api/social.py#L214)**
 
 
   Return a player's profile as seen by the caller.
@@ -2447,7 +2455,7 @@ Privacy rule used throughout: a profile's bio, stats and follower lists are visi
   Always includes the user summary, follower/following counts and whether the caller follows them. `bio` and `stats` are `null` unless the profile is visible (own profile, public profile, or caller is an admin). Raises 404 if the user does not exist.
 
 
-- **[`def update_my_profile(payload: ProfileUpdate, db: Session, current_user: User) -> PlayerProfileOut`](../../backend/src/reservations/api/social.py#L250)**
+- **[`def update_my_profile(payload: ProfileUpdate, db: Session, current_user: User) -> PlayerProfileOut`](../../backend/src/reservations/api/social.py#L256)**
 
 
   Update the caller's own bio and/or profile visibility.
@@ -2455,7 +2463,7 @@ Privacy rule used throughout: a profile's bio, stats and follower lists are visi
   Fields left out (or `null`) are unchanged; an empty bio string clears the bio. Commits and returns the refreshed own profile.
 
 
-- **[`def follow_player(user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/social.py#L268)**
+- **[`def follow_player(user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/social.py#L274)**
 
 
   Follow another player.
@@ -2463,19 +2471,19 @@ Privacy rule used throughout: a profile's bio, stats and follower lists are visi
   Idempotent: following someone already followed is a silent 204. On a new follow, notifies the followee (NEW_FOLLOWER) and emits a FOLLOWED_PLAYER activity event for the caller. Raises 400 when following yourself, 404 when the player does not exist.
 
 
-- **[`def unfollow_player(user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/social.py#L310)**
+- **[`def unfollow_player(user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/social.py#L316)**
 
 
   Stop following a player. Idempotent — 204 even if not following.
 
 
-- **[`def _require_visible_profile(db: Session, user_id: uuid.UUID, current_user: User) -> User`](../../backend/src/reservations/api/social.py#L326)**
+- **[`def _require_visible_profile(db: Session, user_id: uuid.UUID, current_user: User) -> User`](../../backend/src/reservations/api/social.py#L332)**
 
 
   Same visibility rule get_player_profile applies to bio/stats — a private profile's follower/following *list* is at least as sensitive as those, so it needs the same gate rather than being open to anyone signed in.
 
 
-- **[`def list_followers(user_id: uuid.UUID, db: Session, current_user: User) -> list[FollowerOut]`](../../backend/src/reservations/api/social.py#L343)**
+- **[`def list_followers(user_id: uuid.UUID, db: Session, current_user: User) -> list[FollowerOut]`](../../backend/src/reservations/api/social.py#L349)**
 
 
   List who follows the given player, most recent follow first.
@@ -2483,7 +2491,7 @@ Privacy rule used throughout: a profile's bio, stats and follower lists are visi
   Subject to the profile-visibility rule: 404 if the player does not exist, 403 if their profile is private and the caller is neither them nor an admin.
 
 
-- **[`def list_following(user_id: uuid.UUID, db: Session, current_user: User) -> list[FollowerOut]`](../../backend/src/reservations/api/social.py#L367)**
+- **[`def list_following(user_id: uuid.UUID, db: Session, current_user: User) -> list[FollowerOut]`](../../backend/src/reservations/api/social.py#L373)**
 
 
   List whom the given player follows, most recent follow first.
@@ -2525,7 +2533,7 @@ The achievement definitions and the stats computation live in `achievements.py`;
 - **[`def get_leaderboard(limit: int=20, db: Session, _current_user: User) -> list[LeaderboardEntry]`](../../backend/src/reservations/api/stats.py#L104)**
 
 
-  Players ranked by number of `COMPLETED` reservations (top `limit`, default 20), with their total hours played. Any authenticated user. Ranks are assigned before missing users are skipped, so a gap in rank numbers is possible.
+  Players ranked by number of `COMPLETED` reservations (top `limit`, default 20), with their total hours played. Any authenticated user. Ranks are numbered 1..n over the returned rows, without gaps.
 
 
 
@@ -2539,43 +2547,43 @@ Teams API under `/teams` — creating teams, managing the roster and roles, publ
 Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/remove plain members, handle join requests, edit details/avatar), MEMBER (read the team and its chat). Every roster change re-syncs the team conversation's participants via `chat.get_or_create_team_conversation`.
 
 
-- **[`def _to_out(db: Session, team: Team, viewer_id: uuid.UUID) -> TeamOut`](../../backend/src/reservations/api/teams.py#L50)**
+- **[`def _to_out(db: Session, team: Team, viewer_id: uuid.UUID) -> TeamOut`](../../backend/src/reservations/api/teams.py#L51)**
 
 
   Build the full `TeamOut` for a team: members (with user summaries, in join order) and `my_role` — the viewer's role, defaulting to MEMBER when the viewer isn't on the roster.
 
 
-- **[`def _get_membership(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember | None`](../../backend/src/reservations/api/teams.py#L85)**
+- **[`def _get_membership(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember | None`](../../backend/src/reservations/api/teams.py#L86)**
 
 
   Return the user's `TeamMember` row in the team, or None.
 
 
-- **[`def _require_member(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember`](../../backend/src/reservations/api/teams.py#L96)**
+- **[`def _require_member(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember`](../../backend/src/reservations/api/teams.py#L97)**
 
 
   Return the user's membership in the team, raising 403 if they aren't a member.
 
 
-- **[`def _can_manage(role: TeamRole) -> bool`](../../backend/src/reservations/api/teams.py#L105)**
+- **[`def _can_manage(role: TeamRole) -> bool`](../../backend/src/reservations/api/teams.py#L106)**
 
 
   Owner or captain — can add/remove non-owner members and handle join requests. Deleting the team, changing public/private, and promoting/ demoting a captain stay owner-only (checked separately, not here).
 
 
-- **[`def _require_manager(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember`](../../backend/src/reservations/api/teams.py#L112)**
+- **[`def _require_manager(db: Session, team_id: uuid.UUID, user_id: uuid.UUID) -> TeamMember`](../../backend/src/reservations/api/teams.py#L113)**
 
 
   Return the user's membership, raising 403 unless they are a member with OWNER or CAPTAIN role (see `_can_manage`).
 
 
-- **[`def _get_team_or_404(db: Session, team_id: uuid.UUID) -> Team`](../../backend/src/reservations/api/teams.py#L123)**
+- **[`def _get_team_or_404(db: Session, team_id: uuid.UUID) -> Team`](../../backend/src/reservations/api/teams.py#L124)**
 
 
   Load a team by id, raising 404 if it doesn't exist.
 
 
-- **[`def create_team(payload: TeamCreate, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L132)**
+- **[`def create_team(payload: TeamCreate, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L133)**
 
 
   Create a team with the caller as its OWNER and set up its chat.
@@ -2583,31 +2591,31 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Team names are unique (409 if taken). Creates the team, the owner's membership and the team conversation in one commit.
 
 
-- **[`def list_my_teams(db: Session, current_user: User) -> list[TeamOut]`](../../backend/src/reservations/api/teams.py#L163)**
+- **[`def list_my_teams(db: Session, current_user: User) -> list[TeamOut]`](../../backend/src/reservations/api/teams.py#L164)**
 
 
   List every team the caller belongs to (any role), newest team first, each with its full roster.
 
 
-- **[`def discover_teams(q: str='', sport: SportType | None=None, limit: int=Query(default=20, ge=1, le=50), offset: int=Query(default=0, ge=0)…`](../../backend/src/reservations/api/teams.py#L184)**
+- **[`def discover_teams(q: str='', sport: SportType | None=None, limit: int=Query(default=20, ge=1, le=50), offset: int=Query(default=0, ge=0)…`](../../backend/src/reservations/api/teams.py#L185)**
 
 
-  Public teams the caller isn't already in — the browsable counterpart to /teams/mine, same "public unless opted out" shape as GET /users/search browsing public player profiles.
+  Public teams the caller isn't already in — the browsable counterpart to /teams/mine, same "public unless opted out" shape as GET /users/search browsing public player profiles. `q` is a case-insensitive substring of the team name (LIKE wildcards in it are matched literally).
 
 
-- **[`def list_my_join_requests(db: Session, current_user: User) -> list[TeamJoinRequest]`](../../backend/src/reservations/api/teams.py#L233)**
+- **[`def list_my_join_requests(db: Session, current_user: User) -> list[TeamJoinRequest]`](../../backend/src/reservations/api/teams.py#L237)**
 
 
   Every pending request the caller has out, across all teams — lets the discover grid show "Requested" instead of letting them queue up a second request for the same team after a page reload.
 
 
-- **[`def get_team(team_id: uuid.UUID, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L249)**
+- **[`def get_team(team_id: uuid.UUID, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L253)**
 
 
   Return a team with its roster. Members only: 404 if the team doesn't exist, 403 if the caller isn't on it.
 
 
-- **[`def update_team(team_id: uuid.UUID, payload: TeamUpdate, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L262)**
+- **[`def update_team(team_id: uuid.UUID, payload: TeamUpdate, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L266)**
 
 
   Partially update a team's details (only fields sent are changed).
@@ -2615,7 +2623,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Owner or captain (403 otherwise); changing `is_public` is owner-only (403). A new name must not belong to another team (409). Raises 404 if the team doesn't exist.
 
 
-- **[`def upload_team_avatar(team_id: uuid.UUID, file: UploadFile=File(...), db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L294)**
+- **[`def upload_team_avatar(team_id: uuid.UUID, file: UploadFile=File(...), db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L298)**
 
 
   Upload a new team avatar (multipart `file`) — owner or captain only.
@@ -2623,13 +2631,13 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   The image is validated, compressed and stored by `images.compress_and_store_team_avatar` (400 for a bad image); the previous file is not deleted. Raises 404 / 403.
 
 
-- **[`def get_team_chat(team_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/teams.py#L315)**
+- **[`def get_team_chat(team_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/teams.py#L319)**
 
 
   Open (get or create) the team's group conversation, re-syncing its participants to the current roster. Members only (404 / 403).
 
 
-- **[`def add_team_member(team_id: uuid.UUID, payload: TeamMemberAdd, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L336)**
+- **[`def add_team_member(team_id: uuid.UUID, payload: TeamMemberAdd, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L340)**
 
 
   Add a player to the team directly, by `user_id` or by exact `email`.
@@ -2637,7 +2645,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Owner or captain only (403). Raises 404 if the team or the player doesn't exist. Adding an existing member is a no-op; a new member gets the MEMBER role, joins the team chat, is notified (TEAM_MEMBER_ADDED) and gets a JOINED_TEAM activity event.
 
 
-- **[`def set_member_role(team_id: uuid.UUID, user_id: uuid.UUID, payload: TeamMemberRoleUpdate, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L377)**
+- **[`def set_member_role(team_id: uuid.UUID, user_id: uuid.UUID, payload: TeamMemberRoleUpdate, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L381)**
 
 
   Promote a member to CAPTAIN or demote a captain back to MEMBER.
@@ -2645,7 +2653,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Owner only (403). Raises 400 for any other target role (ownership can't be granted here), 404 if the target isn't a member, 409 if the target is the owner.
 
 
-- **[`def remove_team_member(team_id: uuid.UUID, user_id: uuid.UUID, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L415)**
+- **[`def remove_team_member(team_id: uuid.UUID, user_id: uuid.UUID, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L419)**
 
 
   Remove a member from the team, or leave it yourself.
@@ -2653,21 +2661,21 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Anyone may remove themselves; otherwise the owner may remove anyone and a captain only plain members (403). The last remaining owner can never be removed (409 — delete the team instead). Raises 404 if the team or the target membership doesn't exist. The team chat is re-synced, so the removed player loses access to it immediately.
 
 
-- **[`def request_to_join(team_id: uuid.UUID, db: Session, current_user: User) -> TeamJoinRequest`](../../backend/src/reservations/api/teams.py#L476)**
+- **[`def request_to_join(team_id: uuid.UUID, db: Session, current_user: User) -> TeamJoinRequest`](../../backend/src/reservations/api/teams.py#L480)**
 
 
   Ask to join a public team; notifies its owner and captains.
 
-  Raises 404 if the team doesn't exist, 403 if it isn't public, 409 if the caller is already a member or already has a request row for this team (unique per team and user — including a previously decided one).
+  Raises 404 if the team doesn't exist, 403 if it isn't public, 409 if the caller is already a member or already has a PENDING request for this team. Requests are unique per team and user, so a previously decided (DECLINED, or ACCEPTED and since removed from the team) request row is reset to PENDING and reused rather than blocking the player forever.
 
 
-- **[`def list_join_requests(team_id: uuid.UUID, db: Session, current_user: User) -> list[TeamJoinRequest]`](../../backend/src/reservations/api/teams.py#L523)**
+- **[`def list_join_requests(team_id: uuid.UUID, db: Session, current_user: User) -> list[TeamJoinRequest]`](../../backend/src/reservations/api/teams.py#L543)**
 
 
   List the team's pending join requests, oldest first — owner or captain only (404 / 403).
 
 
-- **[`def _get_pending_join_request(db: Session, team_id: uuid.UUID, request_id: uuid.UUID) -> TeamJoinRequest`](../../backend/src/reservations/api/teams.py#L543)**
+- **[`def _get_pending_join_request(db: Session, team_id: uuid.UUID, request_id: uuid.UUID) -> TeamJoinRequest`](../../backend/src/reservations/api/teams.py#L563)**
 
 
   Load a join request of this team that is still PENDING.
@@ -2675,7 +2683,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Raises 404 if it doesn't exist or belongs to another team, 409 if it has already been accepted or declined.
 
 
-- **[`def accept_join_request(team_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L561)**
+- **[`def accept_join_request(team_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> TeamOut`](../../backend/src/reservations/api/teams.py#L581)**
 
 
   Accept a pending join request — owner or captain only.
@@ -2683,7 +2691,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Marks the request ACCEPTED, adds the requester as MEMBER (if not already on the team) and to the team chat, notifies them (TEAM_JOIN_REQUEST_ACCEPTED) and emits a JOINED_TEAM activity event. Raises 404 / 403 / 409 (request already decided).
 
 
-- **[`def decline_join_request(team_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> TeamJoinRequest`](../../backend/src/reservations/api/teams.py#L608)**
+- **[`def decline_join_request(team_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> TeamJoinRequest`](../../backend/src/reservations/api/teams.py#L628)**
 
 
   Decline a pending join request — owner or captain only.
@@ -2691,7 +2699,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   The request row is kept with status DECLINED and the requester is notified (TEAM_JOIN_REQUEST_DECLINED). Raises 404 / 403 / 409 (already decided).
 
 
-- **[`def cancel_join_request(team_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/teams.py#L639)**
+- **[`def cancel_join_request(team_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/teams.py#L659)**
 
 
   Withdraw the caller's own pending join request (hard delete).
@@ -2699,12 +2707,12 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
   Raises 404 if the request doesn't exist in this team, 409 if it was already decided, 403 if it belongs to someone else.
 
 
-- **[`def delete_team(team_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/teams.py#L661)**
+- **[`def delete_team(team_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/teams.py#L681)**
 
 
   Permanently delete a team — owner only (403 otherwise, 404 if missing).
 
-  Deletes, in dependency order, the team chat's messages and participants and the conversation itself, all join requests, all memberships, then the team, in one commit.
+  Deletes, in dependency order, the reactions on the team chat's messages, the messages and participants and the conversation itself, all join requests, all memberships, then the team, in one commit.
 
 
 
@@ -2841,13 +2849,13 @@ Waitlist for a taken slot: join, list, accept an offer, cancel.
 A player waits for one exact court + start + end. When that slot frees up (cancel, rejection, expiry) `waitlist_service.offer_next` offers it to the earliest WAITING entry for a limited time; accepting books it through the same lifecycle as a normal booking (BR-07 limits, BR-09 transitions, BR-11 approval).
 
 
-- **[`def _get_active_court(db: Session, court_id: uuid.UUID) -> Court`](../../backend/src/reservations/api/waitlist.py#L46)**
+- **[`def _get_active_court(db: Session, court_id: uuid.UUID) -> Court`](../../backend/src/reservations/api/waitlist.py#L49)**
 
 
   Load a bookable court; 404 if it doesn't exist or is inactive.
 
 
-- **[`def _get_owned_entry(db: Session, current_user: User, entry_id: uuid.UUID) -> WaitlistEntry`](../../backend/src/reservations/api/waitlist.py#L54)**
+- **[`def _get_owned_entry(db: Session, current_user: User, entry_id: uuid.UUID) -> WaitlistEntry`](../../backend/src/reservations/api/waitlist.py#L57)**
 
 
   Load a waitlist entry belonging to the caller.
@@ -2855,7 +2863,7 @@ A player waits for one exact court + start + end. When that slot frees up (cance
   Raises 404 if it doesn't exist, 403 if it belongs to someone else.
 
 
-- **[`def join_waitlist(payload: WaitlistJoin, db: Session, current_user: User) -> WaitlistEntry`](../../backend/src/reservations/api/waitlist.py#L70)**
+- **[`def join_waitlist(payload: WaitlistJoin, db: Session, current_user: User) -> WaitlistEntry`](../../backend/src/reservations/api/waitlist.py#L73)**
 
 
   Join the waitlist for a slot that is currently taken.
@@ -2863,23 +2871,23 @@ A player waits for one exact court + start + end. When that slot frees up (cance
   Requires authentication. The slot is matched exactly: a reservation in a blocking state (BR-02) must exist with this court, start and end, otherwise the slot is free and the request is 400 ("book it directly"). 404 for an unknown or inactive court; 409 if the caller already has a WAITING or OFFERED entry for the same slot. Creates a WAITING entry and sends the caller a WAITLIST_JOINED notification.
 
 
-- **[`def list_my_waitlist(db: Session, current_user: User) -> list[WaitlistEntry]`](../../backend/src/reservations/api/waitlist.py#L134)**
+- **[`def list_my_waitlist(db: Session, current_user: User) -> list[WaitlistEntry]`](../../backend/src/reservations/api/waitlist.py#L137)**
 
 
   List the caller's waitlist entries in every status, newest first.
 
 
-- **[`def accept_waitlist_offer(entry_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/waitlist.py#L147)**
+- **[`def accept_waitlist_offer(entry_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/waitlist.py#L150)**
 
 
   Accept a waitlist offer, booking the offered slot for the caller.
 
-  Only the entry's owner (403 otherwise; 404 if unknown). The entry must be OFFERED and its offer not yet expired (409 otherwise). Accepting is booking, so the BR-07 active-reservation limit and no-show pause apply; a refusal leaves the offer OFFERED.
+  Only the entry's owner (403 otherwise; 404 if unknown). The entry must be OFFERED and its offer not yet expired (409 otherwise). Accepting is booking, so the same checks as Create apply in the same order: the booking window (BR-05, 409 — e.g. the slot has started or is inside the lead time), the venue's opening hours (BR-04, 422), facility blocks added since the offer (BR-08, 409), the active-reservation limit and the no-show pause (BR-07, 409). A refusal leaves the offer OFFERED.
 
   The new reservation is created as a PENDING hold priced at today's rates (ADR-009) and then moved through the lifecycle like a Confirm: to PENDING_APPROVAL on an approval-required court (BR-11 — managers are asked to decide), otherwise to CONFIRMED with a confirmation notification. If someone booked the slot directly in the meantime, the exclusion constraint (ADR-001) rejects the insert and the answer is 409 with nothing changed. On success the entry becomes ACCEPTED and a CREATED event is recorded.
 
 
-- **[`def cancel_waitlist_entry(entry_id: uuid.UUID, db: Session, current_user: User) -> WaitlistEntry`](../../backend/src/reservations/api/waitlist.py#L232)**
+- **[`def cancel_waitlist_entry(entry_id: uuid.UUID, db: Session, current_user: User) -> WaitlistEntry`](../../backend/src/reservations/api/waitlist.py#L242)**
 
 
   Leave the waitlist for a slot.
@@ -3302,18 +3310,18 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 [Zdrojový soubor](../../backend/src/reservations/models/reservation.py)
 
 
-`Reservation`, `ReservationStatus` and `ACTIVE_RESERVATION_STATUSES`.
+`Reservation`, `ReservationStatus`, `ACTIVE_RESERVATION_STATUSES` and `REAL_BOOKING_STATUSES`.
 
 The core aggregate of the system. Its table carries the PostgreSQL exclusion constraint `no_overlapping_active_reservations` that enforces BR-02 (no two blocking reservations of one court overlap) under concurrency (ADR-001, REQ-02). Status changes go only through `lifecycle.transition()` (BR-09).
 
 
-- **[`class ReservationStatus(enum.StrEnum)`](../../backend/src/reservations/models/reservation.py#L32)**
+- **[`class ReservationStatus(enum.StrEnum)`](../../backend/src/reservations/models/reservation.py#L33)**
 
 
   The reservation lifecycle states (BR-09). PENDING, PENDING_APPROVAL, CONFIRMED and CHECKED_IN block the court (`ACTIVE_RESERVATION_STATUSES`); CANCELLED, EXPIRED, REJECTED, COMPLETED and NO_SHOW are absorbing.
 
 
-- **[`class Reservation(Base)`](../../backend/src/reservations/models/reservation.py#L60)**
+- **[`class Reservation(Base)`](../../backend/src/reservations/models/reservation.py#L71)**
 
 
   One player's booking of one court for a half-open interval [start_time, end_time) (BR-01). `user_id` is the owner.
@@ -3690,21 +3698,27 @@ Request/response schemas for the back-office endpoints in `api/admin.py`.
 Request/response schemas for registration, login and the caller's own account.
 
 
-- **[`class RegisterRequest(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L10)**
+- **[`class RegisterRequest(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L11)**
 
 
   Body of `POST /auth/register`.
 
-  The 72-character password cap mirrors bcrypt's 72-byte input limit (ADR-003); the email must be well-formed.
+  The password cap mirrors bcrypt's 72-byte input limit (ADR-003): at most 72 characters *and* 72 UTF-8 bytes, so non-ASCII passwords get a 422 instead of a bcrypt error; the email must be well-formed.
 
 
-- **[`class LoginRequest(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L22)**
+  - [`def _password_fits_bcrypt(cls, value: str) -> str`](../../backend/src/reservations/schemas/auth.py#L25)
+
+
+    Reject a password longer than BCRYPT_MAX_BYTES once UTF-8 encoded.
+
+
+- **[`class LoginRequest(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L34)**
 
 
   Body of `POST /auth/login` — email and password, checked against the stored bcrypt hash.
 
 
-- **[`class UserOut(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L30)**
+- **[`class UserOut(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L42)**
 
 
   Public representation of a user account — never includes the password hash.
@@ -3712,13 +3726,13 @@ Request/response schemas for registration, login and the caller's own account.
   Nested in most responses that name a person (booker, sender, reviewer…).
 
 
-- **[`class UserUpdate(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L45)**
+- **[`class UserUpdate(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L57)**
 
 
   Body of `PATCH /auth/me` — the caller's new display name.
 
 
-- **[`class TokenResponse(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L51)**
+- **[`class TokenResponse(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L63)**
 
 
   Successful login/registration: a JWT bearer token (ADR-003) and the user.
@@ -3726,7 +3740,7 @@ Request/response schemas for registration, login and the caller's own account.
   The client sends `access_token` as `Authorization: Bearer <token>`.
 
 
-- **[`class CalendarTokenOut(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L62)**
+- **[`class CalendarTokenOut(BaseModel)`](../../backend/src/reservations/schemas/auth.py#L74)**
 
 
   A freshly issued personal calendar-feed token.
@@ -3954,12 +3968,12 @@ Request/response schemas for facility blocks (BR-08).
   - [`def end_time_after_start(cls, end_time: datetime, info) -> datetime`](../../backend/src/reservations/schemas/facility_block.py#L37)
 
 
-    Reject an `end_time` that isn't after `start_time` (BR-01), answered as 422.
+    Reject an `end_time` without a UTC offset or not after `start_time` (BR-01), answered as 422.
 
-    Skipped when `start_time` itself failed validation.
+    The ordering check is skipped when `start_time` itself failed validation.
 
 
-- **[`class FacilityBlockOut(BaseModel)`](../../backend/src/reservations/schemas/facility_block.py#L48)**
+- **[`class FacilityBlockOut(BaseModel)`](../../backend/src/reservations/schemas/facility_block.py#L51)**
 
 
   A facility block as listed to everyone.
@@ -4142,17 +4156,17 @@ Request/response schemas for match results and per-sport Elo skill ratings (`rat
 Request/response schemas for reservations, plus the slot-shape check shared by every endpoint that accepts an interval (BR-01, BR-04).
 
 
-- **[`def validate_slot_shape(start_time: datetime, end_time: datetime) -> None`](../../backend/src/reservations/schemas/reservation.py#L24)**
+- **[`def validate_slot_shape(start_time: datetime, end_time: datetime) -> None`](../../backend/src/reservations/schemas/reservation.py#L32)**
 
 
   Check that `[start_time, end_time)` is a bookable slot shape (BR-01, BR-04).
 
-  Both ends must carry a UTC offset, the interval must be non-empty and last 60, 90 or 120 minutes, and it must start on :00 or :30 in venue-local time (Europe/Prague — known pitfall #1). Shared by new bookings, reschedules, recurring-series occurrences and the availability check. Opening hours need the court's venue, so they're checked against the database in `booking_validation.check_within_opening_hours`.
+  Both ends must carry a UTC offset, the interval must be non-empty and last one of `ALLOWED_DURATIONS_MINUTES` (60, 90 or 120 minutes), and it must start on :00 or :30 in venue-local time (Europe/Prague — known pitfall #1). Shared by new bookings, reschedules, recurring-series occurrences and the availability check. Opening hours need the court's venue, so they're checked against the database in `booking_validation.check_within_opening_hours`.
 
   **Raises:** ValueError: on the first violated rule; inside a schema validator; Pydantic turns it into a 422.
 
 
-- **[`class ReservationCreate(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L53)**
+- **[`class ReservationCreate(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L61)**
 
 
   Body of `POST /reservations` (OP-01 Create) — court and interval.
@@ -4160,13 +4174,13 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
   Only the slot shape is validated here (BR-01, BR-04); the booking window, opening hours, per-user limits and overlap are checked by the service.
 
 
-  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L66)
+  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L74)
 
 
     Reject a `start_time` without a UTC offset (BR-01), answered as 422.
 
 
-  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L74)
+  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L82)
 
 
     Validate the whole interval's shape once `end_time` is known (BR-01, BR-04).
@@ -4174,13 +4188,13 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
     Skipped when `start_time` itself failed validation.
 
 
-- **[`class ReservationOpenUpdate(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L86)**
+- **[`class ReservationOpenUpdate(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L94)**
 
 
   Body of `PATCH /reservations/{id}/open` — whether other players may ask to join this game, and an optional note shown to them.
 
 
-- **[`class ReservationReschedule(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L95)**
+- **[`class ReservationReschedule(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L103)**
 
 
   Body of `PATCH /reservations/{id}/reschedule` — the new interval.
@@ -4188,13 +4202,13 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
   Validated for slot shape like a new booking (BR-01, BR-04).
 
 
-  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L106)
+  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L114)
 
 
     Reject a `start_time` without a UTC offset (BR-01), answered as 422.
 
 
-  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L114)
+  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L122)
 
 
     Validate the whole interval's shape once `end_time` is known (BR-01, BR-04).
@@ -4202,19 +4216,19 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
     Skipped when `start_time` itself failed validation.
 
 
-- **[`class ReservationSeriesCreate(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L126)**
+- **[`class ReservationSeriesCreate(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L134)**
 
 
   Body of `POST /reservations/series` — the same slot every week for `weeks` (2–26) weeks, starting with the given interval.
 
 
-  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L138)
+  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L146)
 
 
     Reject a `start_time` without a UTC offset (BR-01), answered as 422.
 
 
-  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L146)
+  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/reservation.py#L154)
 
 
     Validate the first occurrence's shape once `end_time` is known.
@@ -4224,7 +4238,7 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
     Skipped when `start_time` itself failed validation.
 
 
-- **[`class ReservationOut(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L161)**
+- **[`class ReservationOut(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L169)**
 
 
   A reservation as its owner sees it.
@@ -4232,25 +4246,25 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
   `hold_expires_at` is set while it is a PENDING hold (BR-06), `approval_expires_at` while it is PENDING_APPROVAL (BR-12); `series_id` links the occurrences of a weekly series.
 
 
-- **[`class ReservationAdminOut(ReservationOut)`](../../backend/src/reservations/schemas/reservation.py#L189)**
+- **[`class ReservationAdminOut(ReservationOut)`](../../backend/src/reservations/schemas/reservation.py#L197)**
 
 
   Same as ReservationOut, plus who booked it — for venue-manager views only.
 
 
-- **[`class OpenGameOut(ReservationOut)`](../../backend/src/reservations/schemas/reservation.py#L196)**
+- **[`class OpenGameOut(ReservationOut)`](../../backend/src/reservations/schemas/reservation.py#L204)**
 
 
   A reservation browsed via GET /reservations/open — includes the booker (so you know who you'd be playing with) and remaining capacity.
 
 
-- **[`class ReservationSplitParticipant(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L204)**
+- **[`class ReservationSplitParticipant(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L212)**
 
 
   One participant's even share of a reservation's quoted price.
 
 
-- **[`class ReservationSplit(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L211)**
+- **[`class ReservationSplit(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L219)**
 
 
   A cost-split calculation for a reservation — nothing is charged.
@@ -4258,7 +4272,7 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
   Divides the price quoted at booking time (`price_total`, ADR-009) evenly between the booker and their guests; `total_cost` and `per_person` are None when the court published no price.
 
 
-- **[`class ReservationEventOut(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L227)**
+- **[`class ReservationEventOut(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L235)**
 
 
   One entry of a reservation's history (`GET /reservations/{id}/history`).
@@ -4266,7 +4280,7 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
   `actor` is the user who caused it, None for the system (e.g. hold or approval expiry).
 
 
-- **[`class ReservationSeriesOut(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L244)**
+- **[`class ReservationSeriesOut(BaseModel)`](../../backend/src/reservations/schemas/reservation.py#L252)**
 
 
   Result of booking a weekly series.
@@ -4610,21 +4624,29 @@ Request/response schemas for venues, their managers and opening hours (ADR-008, 
 Request/response schemas for the slot waitlist.
 
 
-- **[`class WaitlistJoin(BaseModel)`](../../backend/src/reservations/schemas/waitlist.py#L12)**
+- **[`class WaitlistJoin(BaseModel)`](../../backend/src/reservations/schemas/waitlist.py#L13)**
 
 
   Body of `POST /waitlist` — the exact taken slot to wait for.
 
-  Matched exactly against court, start and end; `start_time` must carry a UTC offset.
+  Matched exactly against court, start and end, so the interval must be a bookable slot shape like any reservation's (BR-01, BR-04; 422 otherwise).
 
 
-  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/waitlist.py#L25)
+  - [`def start_time_must_be_aware(cls, value: datetime) -> datetime`](../../backend/src/reservations/schemas/waitlist.py#L26)
 
 
     Reject a `start_time` without a UTC offset (BR-01), answered as 422.
 
 
-- **[`class WaitlistEntryOut(BaseModel)`](../../backend/src/reservations/schemas/waitlist.py#L32)**
+  - [`def validate_slot(cls, end_time: datetime, info: ValidationInfo) -> datetime`](../../backend/src/reservations/schemas/waitlist.py#L34)
+
+
+    Validate the whole interval's shape once `end_time` is known (BR-01, BR-04).
+
+    Skipped when `start_time` itself failed validation.
+
+
+- **[`class WaitlistEntryOut(BaseModel)`](../../backend/src/reservations/schemas/waitlist.py#L46)**
 
 
   A waitlist entry as its owner sees it.

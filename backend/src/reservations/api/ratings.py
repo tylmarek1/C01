@@ -5,8 +5,9 @@ leaderboard."""
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from reservations import ratings
@@ -56,7 +57,9 @@ def report_match_result(
     Raises:
         404: the reservation does not exist.
         409: the reservation is not COMPLETED, does not have exactly two
-            participants, or already has a reported result.
+            participants, or already has a reported result (including one
+            a concurrent request committed first — the unique constraint
+            on `reservation_id` turns that race into a 409 too).
         403: the caller is neither the booker nor a guest.
         400: `winner_user_id` is not one of the two participants."""
     reservation = db.get(Reservation, reservation_id)
@@ -113,6 +116,16 @@ def report_match_result(
         winner_user_id=payload.winner_user_id,
     )
     db.add(result)
+    try:
+        # Flush now so the unique constraint fires here, not at some later
+        # autoflush, if a concurrent report committed after the check above.
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "A result was already reported for this reservation",
+        ) from exc
 
     other_user_id = next(uid for uid in participant_ids if uid != current_user.id)
     other_user = db.get(User, other_user_id)
@@ -164,14 +177,15 @@ def my_ratings(
 @router.get("/ratings/leaderboard", response_model=list[RatingLeaderboardEntry])
 def rating_leaderboard(
     sport: SportType,
-    limit: int = 20,
+    limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> list[RatingLeaderboardEntry]:
     """Top-rated players for one sport, highest rating first.
 
     Any signed-in user. `rank` is 1-based position in this result (ties get
-    distinct ranks in database order); `limit` defaults to 20."""
+    distinct ranks in database order); `limit` defaults to 20 and must be
+    1–100 (422 otherwise)."""
     rows = db.execute(
         select(SkillRating, User)
         .join(User, User.id == SkillRating.user_id)

@@ -56,9 +56,10 @@ def search_players(
 
     With fewer than 2 characters in `q`, returns public profiles (excluding
     the caller) alphabetically, paged by `limit`/`offset`. Otherwise matches
-    public profiles whose name contains `q` (case-insensitive), plus any
-    user — public or private — whose email equals `q` exactly, so the
-    invite-by-email flow keeps working. The caller is never included."""
+    public profiles whose name contains `q` (case-insensitive; `%` and `_`
+    match literally), plus any user — public or private — whose email
+    equals `q` exactly, so the invite-by-email flow keeps working, paged
+    the same way. The caller is never included."""
     query = q.strip()
 
     if len(query) < 2:
@@ -87,10 +88,14 @@ def search_players(
         select(User)
         .where(User.id != current_user.id)
         .where(
-            (User.profile_public.is_(True) & User.name.ilike(f"%{query}%"))
+            (
+                User.profile_public.is_(True)
+                & User.name.icontains(query, autoescape=True)
+            )
             | (func.lower(User.email) == query.lower())
         )
         .order_by(User.name)
+        .offset(offset)
         .limit(limit)
     ).all()
     return [
@@ -112,8 +117,9 @@ def _follow_count(db: Session, column, user_id: uuid.UUID) -> int:
 
 def _recent_matches(db: Session, user_id: uuid.UUID) -> list[RecentMatchOut]:
     """Last few COMPLETED reservations this player was part of, as booker or
-    accepted guest. Opponent/result are only filled in for a 1-on-1
-    reservation with a reported MatchResult — same scope as ratings.py."""
+    guest (a `ReservationGuest` row). Opponent/result are only filled in for
+    a 1-on-1 reservation with a reported MatchResult — same scope as
+    ratings.py."""
     reservations = db.scalars(
         select(Reservation)
         .outerjoin(ReservationGuest, ReservationGuest.reservation_id == Reservation.id)

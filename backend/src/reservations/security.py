@@ -10,6 +10,10 @@ from reservations.config import settings
 
 ALGORITHM = "HS256"
 
+#: bcrypt only reads the first 72 *bytes* of a password and bcrypt>=5 raises
+#: instead of truncating; RegisterRequest enforces the same limit (422).
+BCRYPT_MAX_BYTES = 72
+
 
 def hash_password(password: str) -> str:
     """Hash `password` with bcrypt and a fresh salt; returns the hash as a UTF-8
@@ -18,7 +22,13 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    """Return True iff `password` matches the stored bcrypt `password_hash`."""
+    """Return True iff `password` matches the stored bcrypt `password_hash`.
+
+    A password over BCRYPT_MAX_BYTES can never match (none can be stored), so
+    it is simply False rather than bcrypt's ValueError (a 500 at login).
+    """
+    if len(password.encode("utf-8")) > BCRYPT_MAX_BYTES:
+        return False
     return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
 
 

@@ -1,4 +1,5 @@
-"""`Reservation`, `ReservationStatus` and `ACTIVE_RESERVATION_STATUSES`.
+"""`Reservation`, `ReservationStatus`, `ACTIVE_RESERVATION_STATUSES` and
+`REAL_BOOKING_STATUSES`.
 
 The core aggregate of the system. Its table carries the PostgreSQL exclusion
 constraint `no_overlapping_active_reservations` that enforces BR-02 (no two
@@ -54,6 +55,16 @@ ACTIVE_RESERVATION_STATUSES = (
     ReservationStatus.PENDING_APPROVAL,
     ReservationStatus.CONFIRMED,
     ReservationStatus.CHECKED_IN,
+)
+
+# Statuses of a booking that really took the court in reporting (popularity,
+# busiest hours, utilization): confirmed, then played or no-showed. A still-
+# pending hold/request or a released reservation never held the slot for real.
+REAL_BOOKING_STATUSES = (
+    ReservationStatus.CONFIRMED,
+    ReservationStatus.CHECKED_IN,
+    ReservationStatus.COMPLETED,
+    ReservationStatus.NO_SHOW,
 )
 
 

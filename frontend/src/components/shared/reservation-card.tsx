@@ -50,6 +50,7 @@ import { useAuth } from "@/lib/auth-context"
 import { formatCurrency, toDateString, useFormatters } from "@/lib/format"
 import { useTranslation } from "@/lib/i18n"
 import { ONLINE_PAYABLE, SETTLED } from "@/lib/payment-status"
+import { CANCELLABLE_STATUSES, ENDED_STATUSES, GUEST_STATUSES, VOIDED_STATUSES } from "@/lib/reservation-status"
 import { CANCEL_CUTOFF_HOURS } from "@/lib/slots"
 import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
@@ -577,7 +578,7 @@ function ReservationCard({
   const start = new Date(reservation.start_time)
   const now = useNow(30_000)
   const isPast = new Date(reservation.end_time).getTime() < now
-  const ended = ["COMPLETED", "CANCELLED", "EXPIRED", "REJECTED", "NO_SHOW"].includes(status)
+  const ended = ENDED_STATUSES.includes(status)
 
   const icsMutation = useMutation({
     mutationFn: () => api.downloadReservationIcs(token!, reservation.id, `${court.name}.ics`),
@@ -597,19 +598,21 @@ function ReservationCard({
     !insideCancelCutoff &&
     Boolean(onReschedule)
   const canCancel =
-    (status === "PENDING" || status === "PENDING_APPROVAL" || status === "CONFIRMED") &&
+    CANCELLABLE_STATUSES.includes(status) &&
     start.getTime() > now &&
     !insideCancelCutoff &&
     Boolean(onCancel)
   const showCancelCutoff = insideCancelCutoff && Boolean(onCancel)
-  const canInviteGuest = (status === "PENDING" || status === "CONFIRMED" || status === "CHECKED_IN") && Boolean(onInviteGuest)
+  const canInviteGuest = GUEST_STATUSES.includes(status) && Boolean(onInviteGuest)
   const canReview = status === "COMPLETED" && !hasReview && Boolean(onSubmitReview)
   const canBookAgain = ended && court.active
   const canOpenToJoin = status === "CONFIRMED" && Boolean(onSetOpen)
-  const canSplit = status !== "CANCELLED" && status !== "EXPIRED" && status !== "REJECTED"
+  const canSplit = !VOIDED_STATUSES.includes(status)
   const canReportResult = status === "COMPLETED"
   const canExportCalendar = status === "CONFIRMED" || status === "CHECKED_IN" || status === "COMPLETED"
-  const isToday = new Date().toDateString() === start.toDateString()
+  const isToday = new Date(now).toDateString() === start.toDateString()
+  // Check-in is the primary button on the day itself, a menu item otherwise.
+  const canCheckIn = status === "CONFIRMED" && Boolean(onCheckIn)
   const isPayable =
     canPay &&
     reservation.price_total !== null &&
@@ -623,9 +626,9 @@ function ReservationCard({
           {court.requires_approval ? t("reservationCard.requestApproval") : t("reservationCard.confirm")}
         </Button>
       )
-    if (status === "CONFIRMED" && onCheckIn && isToday)
+    if (canCheckIn && isToday)
       return (
-        <Button size="sm" disabled={isBusy} onClick={() => onCheckIn(reservation)}>
+        <Button size="sm" disabled={isBusy} onClick={() => onCheckIn?.(reservation)}>
           <LogIn /> {t("reservationCard.checkIn")}
         </Button>
       )
@@ -646,8 +649,20 @@ function ReservationCard({
     return null
   })()
 
+  // Every condition that renders a menu item below — keep in step with the menu.
   const hasMenu =
-    isPayable || canExportCalendar || canSplit || canOpenToJoin || canInviteGuest || canReschedule || canReportResult || canCancel || showCancelCutoff || Boolean(onOpenDetail)
+    Boolean(onOpenDetail) ||
+    isPayable ||
+    (canCheckIn && !isToday) ||
+    canInviteGuest ||
+    canOpenToJoin ||
+    canReschedule ||
+    canExportCalendar ||
+    canSplit ||
+    canReportResult ||
+    (canBookAgain && primary === null) ||
+    canCancel ||
+    showCancelCutoff
 
   return (
     <article
@@ -745,8 +760,8 @@ function ReservationCard({
                   <CreditCard /> {t("reservationCard.pay", { amount: formatCurrency(reservation.price_total!) })}
                 </DropdownMenuItem>
               )}
-              {status === "CONFIRMED" && onCheckIn && !isToday && (
-                <DropdownMenuItem onSelect={() => onCheckIn(reservation)}>
+              {canCheckIn && !isToday && (
+                <DropdownMenuItem onSelect={() => onCheckIn?.(reservation)}>
                   <LogIn /> {t("reservationCard.checkIn")}
                 </DropdownMenuItem>
               )}

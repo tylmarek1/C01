@@ -118,7 +118,7 @@ def test_manager_can_promote_and_view_user(session_factory: sessionmaker) -> Non
     client = TestClient(app)
     manager_token = register_and_login(client, "wade-manager@example.com")
     promote_to_manager(session_factory, "wade-manager@example.com")
-    player_token = register_and_login(client, "xena-player@example.com")
+    register_and_login(client, "xena-player@example.com")
 
     listing = client.get(
         "/admin/users", headers={"Authorization": f"Bearer {manager_token}"}
@@ -161,7 +161,7 @@ def test_manager_cannot_grant_admin_role(session_factory: sessionmaker) -> None:
     client = TestClient(app)
     manager_token = register_and_login(client, "zed-manager@example.com")
     promote_to_manager(session_factory, "zed-manager@example.com")
-    player_token = register_and_login(client, "aaron-player@example.com")
+    register_and_login(client, "aaron-player@example.com")
 
     listing = client.get(
         "/admin/users", headers={"Authorization": f"Bearer {manager_token}"}
@@ -200,7 +200,7 @@ def test_admin_can_grant_and_revoke_admin_role(session_factory: sessionmaker) ->
     client = TestClient(app)
     admin_token = register_and_login(client, "dana-admin@example.com")
     promote_to_admin(session_factory, "dana-admin@example.com")
-    player_token = register_and_login(client, "evan-player@example.com")
+    register_and_login(client, "evan-player@example.com")
 
     listing = client.get(
         "/admin/users", headers={"Authorization": f"Bearer {admin_token}"}

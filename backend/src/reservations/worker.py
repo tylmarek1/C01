@@ -31,6 +31,7 @@ from reservations.models import (
     WaitlistStatus,
 )
 from reservations.notifications import notify
+from reservations.schemas.reservation import VENUE_TZ
 
 logger = logging.getLogger("reservations.worker")
 
@@ -109,7 +110,8 @@ def _expire_stale_approvals(db) -> None:
 def _send_reminders(db) -> None:
     """Send the one-time "Upcoming reservation" notification for CONFIRMED or
     CHECKED_IN reservations starting within REMINDER_LEAD from now, stamping
-    `reminder_sent_at` so it never repeats.
+    `reminder_sent_at` so it never repeats. The start time in the text is the
+    venue's wall clock (VENUE_TZ), not UTC — known pitfall #1.
     """
     now = datetime.now(timezone.utc)
     window_end = now + rules.REMINDER_LEAD
@@ -132,7 +134,7 @@ def _send_reminders(db) -> None:
             reservation.user_id,
             NotificationType.RESERVATION_REMINDER,
             "Upcoming reservation",
-            f"Your {reservation.court.name} reservation starts at {reservation.start_time.strftime('%H:%M')}.",
+            f"Your {reservation.court.name} reservation starts at {reservation.start_time.astimezone(VENUE_TZ).strftime('%H:%M')}.",
         )
 
 

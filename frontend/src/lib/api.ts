@@ -150,6 +150,9 @@ async function downloadAuthedFile(path: string, token: string, filename: string)
   URL.revokeObjectURL(url)
 }
 
+/** Largest `limit` `GET /reservations` accepts (`le=500` in backend api/reservations.py). */
+const RESERVATIONS_PAGE_SIZE = 500
+
 /** `?a=1&b=x` from the defined entries of `params` (undefined ones are
  * dropped, so optional filters can be passed straight through); `""` when none are left. */
 function buildQuery(params: Record<string, string | number | boolean | undefined>): string {
@@ -261,8 +264,17 @@ export const api = {
   /** Admin only: deletes a court. */
   deleteCourt: (token: string, id: string) => request<void>(`/courts/${id}`, { method: "DELETE" }, token),
 
-  /** The current user's own reservations, all statuses, newest start first, each with its latest payment status. */
-  listReservations: (token: string) => request<Reservation[]>("/reservations", {}, token),
+  /** The current user's own reservations, all statuses, newest start first, each with its latest payment status.
+   * Pages through `GET /reservations` at its maximum `limit` (500) until a short page, so the
+   * list is never silently cut off at the endpoint's default of 200. */
+  listReservations: async (token: string) => {
+    const all: Reservation[] = []
+    for (let offset = 0; ; offset += RESERVATIONS_PAGE_SIZE) {
+      const page = await request<Reservation[]>(`/reservations${buildQuery({ limit: RESERVATIONS_PAGE_SIZE, offset })}`, {}, token)
+      all.push(...page)
+      if (page.length < RESERVATIONS_PAGE_SIZE) return all
+    }
+  },
 
   /** Venue staff: reservations across the courts they manage (with owner and guests), optionally filtered by status and paginated. */
   listAllReservations: (token: string, status?: ReservationStatus, options: { limit?: number; offset?: number } = {}) =>
@@ -478,9 +490,6 @@ export const api = {
     request<CourtUtilization>(`/admin/courts/${courtId}/utilization${buildQuery({ days })}`, {}, token),
 
   // Achievements + player stats
-  /** The achievement catalogue (public). */
-  listAchievements: () => request<Achievement[]>("/achievements"),
-
   /** Every achievement with the current user's unlocked state. */
   listMyAchievements: (token: string) => request<Achievement[]>("/achievements/mine", {}, token),
 
@@ -543,7 +552,8 @@ export const api = {
   issueCalendarToken: (token: string) => request<CalendarToken>("/auth/me/calendar-token", { method: "POST" }, token),
 
   /** Builds the subscribable `.ics` feed URL for a calendar token — synchronous, makes no request. */
-  getCalendarFeedUrl: (calendarToken: string) => `${API_URL}/reservations/calendar.ics?token=${calendarToken}`,
+  getCalendarFeedUrl: (calendarToken: string) =>
+    `${API_URL}/reservations/calendar.ics?token=${encodeURIComponent(calendarToken)}`,
 
   // Cost split
   /** How the reservation's price splits between the owner and guests. */

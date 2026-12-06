@@ -38,6 +38,10 @@ const STATUS_ORDER: ReservationStatus[] = [
 ]
 /** Selectable look-back windows (days) for the "reservations in window" figure. */
 const STATS_WINDOW_OPTIONS = [7, 30, 90] as const
+/** First and last start hour the busiest-hours chart always shows (the default 07:00–22:00 day);
+ * the chart widens past them when the data has bookings outside. */
+const DEFAULT_FIRST_HOUR = 7
+const DEFAULT_LAST_HOUR = 21
 
 /**
  * The approval queue: up to 50 `PENDING_APPROVAL` reservations in the caller's scope
@@ -154,12 +158,20 @@ function OverviewTab() {
   if (isError || !stats) return <ErrorState onRetry={() => refetch()} />
 
   const pending = stats.status_breakdown["PENDING_APPROVAL"] ?? 0
-  const hourly = Array.from({ length: 15 }, (_, i) => 7 + i).map((hour) => ({
-    key: String(hour),
-    label: String(hour),
-    value: stats.busiest_hours.find((h) => h.hour === hour)?.count ?? 0,
-    tooltip: t("admin.overview.hourTooltip", { hour: `${String(hour).padStart(2, "0")}:00`, count: stats.busiest_hours.find((h) => h.hour === hour)?.count ?? 0 }),
-  }))
+  // Venue-local start hours: the default 07–21 columns, widened to any hour the data
+  // actually has (opening hours are per venue, ADR-009, so bookings can fall outside it).
+  const dataHours = stats.busiest_hours.map((h) => h.hour)
+  const firstHour = Math.min(DEFAULT_FIRST_HOUR, ...dataHours)
+  const lastHour = Math.max(DEFAULT_LAST_HOUR, ...dataHours)
+  const hourly = Array.from({ length: lastHour - firstHour + 1 }, (_, i) => firstHour + i).map((hour) => {
+    const count = stats.busiest_hours.find((h) => h.hour === hour)?.count ?? 0
+    return {
+      key: String(hour),
+      label: String(hour),
+      value: count,
+      tooltip: t("admin.overview.hourTooltip", { hour: `${String(hour).padStart(2, "0")}:00`, count }),
+    }
+  })
   const peak = [...hourly].sort((a, b) => b.value - a.value)[0]
 
   return (

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { Crown, Medal, Newspaper, Search, Trophy, UserRoundSearch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
@@ -21,7 +21,8 @@ import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { SportType, User } from "@/types"
 
-/** Players loaded per "load more" step of the directory (the limit grows; offset stays 0). */
+/** Players per page of the directory; "load more" fetches the next page by offset
+ * (`/users/search` caps `limit`, so growing one page would eventually 422). */
 const PAGE_SIZE = 24
 /** Activity-feed events loaded per "load more" step. */
 const FEED_PAGE = 20
@@ -201,30 +202,30 @@ function Feed() {
 }
 
 /**
- * Searchable grid of players (`GET /users/search?q=&limit=`); the query is debounced by
- * 250 ms and resets the page size. Each card links to the player's profile.
+ * Searchable grid of players (`GET /users/search?q=&limit=&offset=`), paged by offset; the
+ * query is debounced by 250 ms and a new query starts again from the first page. Each card
+ * links to the player's profile.
  */
 function Directory() {
   const { token, user } = useAuth()
   const { t } = useTranslation()
   const [query, setQuery] = useState("")
   const [debounced, setDebounced] = useState("")
-  const [limit, setLimit] = useState(PAGE_SIZE)
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setDebounced(query.trim())
-      setLimit(PAGE_SIZE)
-    }, 250)
+    const timeout = setTimeout(() => setDebounced(query.trim()), 250)
     return () => clearTimeout(timeout)
   }, [query])
 
-  const { data: players, isLoading, isError, refetch, isFetching } = useQuery({
-    queryKey: ["players-directory", debounced, limit],
-    queryFn: () => api.searchPlayers(token!, debounced, { limit }),
+  const { data, isLoading, isError, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: ["players-directory", debounced],
+    queryFn: ({ pageParam }) => api.searchPlayers(token!, debounced, { limit: PAGE_SIZE, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) => (lastPage.length === PAGE_SIZE ? pages.length * PAGE_SIZE : undefined),
     enabled: Boolean(token),
     placeholderData: (previous) => previous,
   })
+  const players = data?.pages.flat()
 
   return (
     <div className="flex flex-col gap-5">
@@ -256,8 +257,8 @@ function Directory() {
           ))}
         </div>
       )}
-      {players && players.length >= limit && (
-        <Button variant="outline" size="sm" className="w-fit self-center" isLoading={isFetching} onClick={() => setLimit((current) => current + PAGE_SIZE)}>
+      {hasNextPage && (
+        <Button variant="outline" size="sm" className="w-fit self-center" isLoading={isFetchingNextPage} onClick={() => fetchNextPage()}>
           {t("common.loadMore")}
         </Button>
       )}

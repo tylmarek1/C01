@@ -69,6 +69,7 @@ from reservations.schemas.reservation import (
     ReservationSeriesOut,
     ReservationSplit,
     ReservationSplitParticipant,
+    VENUE_TZ,
 )
 from reservations.schemas.reservation_guest import GuestInvite, ReservationGuestOut
 from reservations.schemas.stats import TeammateOut
@@ -201,7 +202,7 @@ def create_reservation(
         current_user.id,
         NotificationType.RESERVATION_CREATED,
         "Slot held",
-        f"{court.name} is held for you until {hold_expires_at.astimezone().strftime('%H:%M')} "
+        f"{court.name} is held for you until {hold_expires_at.astimezone(VENUE_TZ).strftime('%H:%M')} "
         f"({rules.HOLD_MINUTES} min) — confirm it from your dashboard.",
     )
     db.commit()
@@ -386,14 +387,17 @@ def create_reservation_series(
     """Book the same weekly slot for `weeks` consecutive weeks as `PENDING` holds.
 
     Any authenticated user. The first occurrence is checked against the booking
-    window (BR-05, 409) and opening hours (BR-04, 422) and stands for all of
-    them; the no-show pause and active limit (BR-07) reject the request
-    outright (409) only if the caller is already blocked or at the cap.
+    window (BR-05, 409) and opening hours (BR-04, 422) up front; the no-show
+    pause and active limit (BR-07) reject the request outright (409) only if
+    the caller is already blocked or at the cap.
 
-    Each week is then created in its own savepoint, so a week that conflicts
-    (facility block, overlap via the exclusion constraint) or that would push
-    the caller past the BR-07 active limit is skipped and reported in
-    `failed_weeks` instead of failing the whole series. If no week could be
+    Every occurrence is at the same venue-local wall-clock time as the first
+    (weeks are added in Europe/Prague, so a series keeps its local time across
+    a DST change). Each week is then created in its own savepoint, so a week
+    that falls outside opening hours, conflicts (facility block, overlap via
+    the exclusion constraint) or would push the caller past the BR-07 active
+    limit is skipped and reported in `failed_weeks` instead of failing the
+    whole series. If no week could be
     booked the request fails with 409 and nothing is stored. Otherwise writes
     a `CREATED` event per occurrence, one summary notification, and commits.
     Every occurrence is a normal PENDING hold that must be confirmed
@@ -401,8 +405,8 @@ def create_reservation_series(
     """
     court = _get_court_or_404(db, payload.court_id)
     check_within_booking_window(payload.start_time)
-    # Every occurrence falls on the same weekday at the same local time, so
-    # the first one stands for all of them.
+    # A first occurrence outside opening hours fails the whole request; later
+    # occurrences are checked one by one in the loop below.
     check_within_opening_hours(db, court, payload.start_time, payload.end_time)
     check_no_show_penalty(db, current_user)
     check_active_reservation_limit(db, current_user)
@@ -436,11 +440,14 @@ def create_reservation_series(
 
     booked: list[Reservation] = []
     failed_weeks: list[int] = []
-    duration = payload.end_time - payload.start_time
+    # Weeks are added on the venue's wall clock, not to the UTC instant, or
+    # occurrences after a DST change would drift by an hour (pitfall #1).
+    local_start = payload.start_time.astimezone(VENUE_TZ)
+    local_end = payload.end_time.astimezone(VENUE_TZ)
 
     for week in range(payload.weeks):
-        start_time = payload.start_time + timedelta(weeks=week)
-        end_time = start_time + duration
+        start_time = (local_start + timedelta(weeks=week)).astimezone(timezone.utc)
+        end_time = (local_end + timedelta(weeks=week)).astimezone(timezone.utc)
 
         if existing_active_count + len(booked) >= active_limit:
             failed_weeks.append(week + 1)
@@ -450,6 +457,7 @@ def create_reservation_series(
         # doesn't roll back the ones that already succeeded.
         savepoint = db.begin_nested()
         try:
+            check_within_opening_hours(db, court, start_time, end_time)
             check_facility_available(db, court.id, start_time, end_time)
             reservation = Reservation(
                 court_id=court.id,
@@ -858,7 +866,7 @@ def reschedule_reservation(
         reservation.user_id,
         NotificationType.RESERVATION_CHANGED,
         "Reservation moved",
-        f"{reservation.court.name} moved to {payload.start_time.astimezone().strftime('%d %b %H:%M')}.",
+        f"{reservation.court.name} moved to {payload.start_time.astimezone(VENUE_TZ).strftime('%d %b %H:%M')}.",
     )
     offer_next(db, reservation.court_id, old_start, old_end)
 
@@ -916,7 +924,8 @@ def invite_guest(
         ReservationStatus.CHECKED_IN,
     ):
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "Can't invite guests to a reservation that's over"
+            status.HTTP_409_CONFLICT,
+            "Guests can only be invited to a pending, confirmed or checked-in reservation",
         )
 
     guest_count = db.scalar(
@@ -959,7 +968,7 @@ def invite_guest(
         NotificationType.RESERVATION_CHANGED,
         "You've been added to a reservation",
         f"{current_user.name} invited you to {reservation.court.name} on "
-        f"{reservation.start_time.astimezone().strftime('%d %b %H:%M')}.",
+        f"{reservation.start_time.astimezone(VENUE_TZ).strftime('%d %b %H:%M')}.",
     )
     achievements.evaluate_and_award(db, current_user.id)
     db.commit()
@@ -1129,7 +1138,8 @@ def accept_join_request(
 
     Owner or a manager of the court's venue (403 otherwise). 404 if the
     reservation or the request (on this reservation) isn't found; 409 if the
-    request was already answered, the reservation already has
+    request was already answered, the reservation is no longer `CONFIRMED` and
+    open to join (the same condition as sending a request), it already has
     `MAX_GUESTS_PER_RESERVATION` guests, or the requester is already a guest.
     Marks the request `ACCEPTED`, notifies the requester, re-evaluates their
     achievements, and commits.
@@ -1141,6 +1151,13 @@ def accept_join_request(
     if join_request.status != JoinRequestStatus.PENDING:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "This request was already answered"
+        )
+    if (
+        not reservation.open_to_join
+        or reservation.status != ReservationStatus.CONFIRMED
+    ):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "This reservation isn't open for join requests"
         )
     if _guest_count(db, reservation.id) >= rules.MAX_GUESTS_PER_RESERVATION:
         raise HTTPException(

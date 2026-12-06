@@ -149,6 +149,3 @@ export function useFormatters() {
     }
   }, [lang, t])
 }
-
-/** The object `useFormatters()` returns, for passing formatters to non-hook helpers. */
-export type Formatters = ReturnType<typeof useFormatters>

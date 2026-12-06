@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth-context"
 import { formatCurrency, useFormatters } from "@/lib/format"
 import { useTranslation, type TranslationKey } from "@/lib/i18n"
 import { usePaymentMethodLabels } from "@/lib/payment-status"
+import { GUEST_STATUSES, VOIDED_STATUSES } from "@/lib/reservation-status"
 import { cn } from "@/lib/utils"
 import type { Reservation, ReservationEventType, ReservationGuest } from "@/types"
 
@@ -160,10 +161,8 @@ function ReservationDetailDialog({ reservation, onClose }: ReservationDetailDial
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("reservationDetail.error.joinDecline")),
   })
 
-  const canManageGuests =
-    reservation && (reservation.status === "PENDING" || reservation.status === "CONFIRMED" || reservation.status === "CHECKED_IN")
-  const canChat =
-    reservation && reservation.status !== "CANCELLED" && reservation.status !== "EXPIRED" && reservation.status !== "REJECTED"
+  const canManageGuests = reservation && GUEST_STATUSES.includes(reservation.status)
+  const canChat = reservation && !VOIDED_STATUSES.includes(reservation.status)
 
   const openChatMutation = useMutation({
     mutationFn: () => api.openReservationChat(token!, reservation!.id),

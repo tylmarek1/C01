@@ -5,6 +5,7 @@ docs/specification.md; the 07:00–22:00 examples of v0.1 (VE-01.x in
 test_spec_baseline.py) still hold because every venue starts with those hours."""
 
 import uuid
+from datetime import datetime, time, timedelta
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
@@ -13,9 +14,6 @@ from test_spec_baseline import at, bearer, check, create, make_court, make_user
 
 from reservations.main import app
 from reservations.models import UserRole
-
-WEEKDAY = at(9).weekday()  # the day the at() helper books on
-
 
 def week_with(day_hours: dict[int, tuple[str, str]]) -> dict:
     return {
@@ -67,13 +65,16 @@ def test_ve_01_12_a_closed_weekday_takes_no_bookings(
     client = TestClient(app)
     _, token = make_user(session_factory, "player@example.com")
     court_id = make_court(session_factory)
+    # The closed weekday comes from the very instant that is booked, so a
+    # run crossing midnight can't close one day and book the next.
+    start, end = at(10), at(11)
     set_hours(
         session_factory,
         client,
-        week_with({d: ("07:00", "22:00") for d in range(7) if d != WEEKDAY}),
+        week_with({d: ("07:00", "22:00") for d in range(7) if d != start.weekday()}),
     )
 
-    response = create(client, token, court_id, at(10), at(11))
+    response = create(client, token, court_id, start, end)
 
     assert response.status_code == 422
     assert response.json()["detail"] == "The venue is closed on that day"
@@ -97,11 +98,11 @@ def test_the_day_view_reports_the_days_hours_or_that_it_is_closed(
 ) -> None:
     client = TestClient(app)
     court_id = make_court(session_factory)
-    other_day = (WEEKDAY + 1) % 7
-    set_hours(session_factory, client, week_with({WEEKDAY: ("09:00", "24:00")}))
-    day = at(9).date()
-    closed_day = at(9, days=4).date()
-    assert closed_day.weekday() == other_day
+    opens = at(9)  # every date below derives from this one instant
+    set_hours(session_factory, client, week_with({opens.weekday(): ("09:00", "24:00")}))
+    day = opens.date()
+    closed_day = day + timedelta(days=1)
+    next_midnight = datetime.combine(closed_day, time(0), tzinfo=opens.tzinfo)
 
     open_view = client.get(
         f"/courts/{court_id}/availability", params={"date": day.isoformat()}
@@ -111,8 +112,8 @@ def test_the_day_view_reports_the_days_hours_or_that_it_is_closed(
     ).json()
 
     assert open_view["closed"] is False
-    assert open_view["opens_at"] == at(9).isoformat()
-    assert open_view["closes_at"] == at(0, days=4).isoformat()  # 24:00 = next midnight
+    assert open_view["opens_at"] == opens.isoformat()
+    assert open_view["closes_at"] == next_midnight.isoformat()  # 24:00 = next midnight
     assert closed_view["closed"] is True
     assert closed_view["opens_at"] == closed_view["closes_at"]
 

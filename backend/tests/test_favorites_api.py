@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from support import default_venue_id
@@ -52,3 +54,19 @@ def test_add_favorite_twice_is_idempotent(session_factory: sessionmaker) -> None
 
     listing = client.get("/favorites/mine", headers=headers)
     assert len(listing.json()) == 1
+
+
+def test_cannot_favorite_an_inactive_court(session_factory: sessionmaker) -> None:
+    """Every other court lookup treats an inactive court as gone (404)."""
+    client = TestClient(app)
+    court_id = seed_court(session_factory, name="Closed Court")
+    with session_factory() as session:
+        court = session.get(Court, uuid.UUID(court_id))
+        court.active = False
+        session.commit()
+    token = register_and_login(client, "inactive-fav@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.post(f"/favorites/{court_id}", headers=headers)
+    assert response.status_code == 404
+    assert client.get("/favorites/mine", headers=headers).json() == []

@@ -35,10 +35,13 @@ class FacilityBlockCreate(BaseModel):
     @field_validator("end_time")
     @classmethod
     def end_time_after_start(cls, end_time: datetime, info) -> datetime:
-        """Reject an `end_time` that isn't after `start_time` (BR-01), answered as 422.
+        """Reject an `end_time` without a UTC offset or not after `start_time`
+        (BR-01), answered as 422.
 
-        Skipped when `start_time` itself failed validation.
+        The ordering check is skipped when `start_time` itself failed validation.
         """
+        if end_time.tzinfo is None:
+            raise ValueError("end_time must include a timezone offset")
         start_time = info.data.get("start_time")
         if start_time is not None and end_time <= start_time:
             raise ValueError("end_time must be after start_time")

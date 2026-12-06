@@ -20,7 +20,7 @@ import { ApiError, api } from "@/lib/api"
 import { ALL_AMENITIES, AMENITY_ICON, useAmenityLabels } from "@/lib/amenities"
 import { useAuth } from "@/lib/auth-context"
 import { useTranslation } from "@/lib/i18n"
-import { useCourts } from "@/lib/queries"
+import { useCourts, useFavorites } from "@/lib/queries"
 import type { Amenity, Court, SportType } from "@/types"
 
 /** Sports accepted from the `?sport=` URL parameter and offered as filter chips. */
@@ -123,11 +123,7 @@ function CourtsPage() {
     queryFn: () => api.listRecommendedCourts(token!),
     enabled: !hasFilters && Boolean(token),
   })
-  const { data: favorites } = useQuery({
-    queryKey: ["favorites-mine"],
-    queryFn: () => api.listMyFavorites(token!),
-    enabled: Boolean(token),
-  })
+  const { data: favorites } = useFavorites()
   const favoriteIds = new Set(favorites?.map((c) => c.id) ?? [])
 
   const visible = useMemo(() => {

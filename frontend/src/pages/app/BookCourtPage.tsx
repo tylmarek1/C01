@@ -26,7 +26,7 @@ import { ApiError, api } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { addDays, formatCurrency, todayDateString, useFormatters } from "@/lib/format"
 import { useTranslation } from "@/lib/i18n"
-import { useCourts } from "@/lib/queries"
+import { useCourts, useFavorites } from "@/lib/queries"
 import { firstBookableDate } from "@/lib/slots"
 import { cn } from "@/lib/utils"
 import type { Court, Reservation, SportType } from "@/types"
@@ -109,11 +109,7 @@ function BookCourtPage() {
     queryFn: () => api.listRecommendedCourts(token!),
     enabled: Boolean(token),
   })
-  const { data: favorites } = useQuery({
-    queryKey: ["favorites-mine"],
-    queryFn: () => api.listMyFavorites(token!),
-    enabled: Boolean(token),
-  })
+  const { data: favorites } = useFavorites()
 
   const [courtQuery, setCourtQuery] = useState("")
   const [sportFilter, setSportFilter] = useState<SportType | null>(null)

@@ -9,6 +9,54 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.4] - 2026-12-07
+
+Backend 0.5.3 -> 0.5.4, frontend 4.2.1 -> 4.2.2; schema head stays `0007`
+(no model or migration change). Defects found by a code audit while every
+function was being documented; each backend fix has a regression test that
+failed before it.
+
+### Fixed
+
+- **Booking paths.** Accepting a waitlist offer now runs the same booking
+  window, opening-hours and facility-block checks as Create (an offer could
+  book a slot a block had since covered, or one already started). A join
+  request can no longer be accepted after the game was cancelled or closed.
+  Weekly reservation series and weekly facility blocks keep their local time
+  across a DST change, and every occurrence of a series is checked against
+  opening hours, not only the first. The day-view availability of an
+  inactive court is 404 like the court itself. Waitlist joins and facility
+  blocks reject an end time that is naive or not after the start (422, was
+  500).
+- **Times in messages** use venue-local time (known pitfall #1): booking
+  reminders, the reschedule and hold notifications, guest invitations.
+- **Admin reports.** Court utilization counts every hour a booking touches
+  (90-minute and half-hour bookings were undercounted) and uses the same
+  "real booking" statuses as the other statistics; the CSV export
+  neutralises cells that a spreadsheet would run as formulas.
+- **Community.** A concurrent duplicate match result is 409, not 500;
+  deleting a team whose chat has reactions works; a declined player or a
+  removed member can ask to join a team again; player search honours
+  `offset`; `%` and `_` in player, team and court searches match literally;
+  unread counts ignore deleted messages; an inactive court cannot be
+  favourited; out-of-range `limit`/`offset` values are 422, not 500.
+- **Accounts.** A password over bcrypt's 72-byte limit is 422 on register
+  and a plain 401 on login (was 500).
+- **Achievements.** The weekly streak no longer drops to 0 every Monday.
+- **Calendar feed** lines are folded at 75 octets without splitting a
+  character (RFC 5545).
+- **Frontend.** The players directory pages by offset (the third "load
+  more" hit the API's limit); the reservation list fetches every page; the
+  week calendar and the busiest-hours chart widen to bookings outside
+  07:00-22:00; a venue manager sees only their own courts in the facility
+  block form and can (de)activate their venue as the API allows; the
+  reservation card's menu and "today" follow the shared clock; footer and
+  help no longer claim fixed 07:00-22:00 hours; the no-show column says it
+  is a total. Duplicated status lists and queries now come from one place;
+  unused code removed.
+- **Tests.** Two tests computed the weekday at import time and failed when a
+  run crossed midnight.
+
 ### Documentation
 
 - **Reader's wiki** `docs/wiki/` (Czech): grading criteria, exercises and ID

@@ -117,6 +117,8 @@ function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
       {
         id: "lang",
         group: "actions",
+        // Deliberately not t(): the label is written in the *target* language, so someone who
+        // can't read the current UI language can still find the way to switch.
         label: lang === "en" ? "Přepnout do češtiny" : "Switch to English",
         icon: Languages,
         run: () => setLang(lang === "en" ? "cs" : "en"),

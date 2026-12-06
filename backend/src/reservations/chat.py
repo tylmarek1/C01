@@ -6,7 +6,7 @@ chat_hub.py's in-process WebSocket registry."""
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from reservations.models import (
@@ -56,7 +56,7 @@ def get_or_create_reservation_conversation(
     db: Session, reservation: Reservation
 ) -> Conversation:
     """Get-or-create, and re-sync participants to the reservation's current
-    booker + accepted guests every call — cheaper and less bug-prone than
+    booker + guests (its `ReservationGuest` rows) every call — cheaper and less bug-prone than
     keeping a separate membership-change hook in every place a guest is
     added/removed. A guest who's later removed keeps their read history
     (harmless) rather than being pruned."""
@@ -153,6 +153,28 @@ def participant_ids(db: Session, conversation_id: uuid.UUID) -> list[uuid.UUID]:
     )
 
 
+def count_unread(
+    db: Session,
+    conversation_id: uuid.UUID,
+    user_id: uuid.UUID,
+    last_read_at: datetime | None,
+) -> int:
+    """Count the messages in a conversation that `user_id` hasn't read: sent
+    by someone else after `last_read_at` (all of them when the user has
+    never read it). Tombstoned (deleted) messages are excluded — there is
+    nothing left in them to read. One `COUNT(*)` query."""
+    stmt = (
+        select(func.count())
+        .select_from(Message)
+        .where(Message.conversation_id == conversation_id)
+        .where(Message.sender_id != user_id)
+        .where(Message.deleted_at.is_(None))
+    )
+    if last_read_at is not None:
+        stmt = stmt.where(Message.created_at > last_read_at)
+    return db.scalar(stmt) or 0
+
+
 def get_conversation_context(
     db: Session, conversation_id: uuid.UUID, viewer_id: uuid.UUID
 ) -> tuple[list[User], Message | None, datetime | None, int]:
@@ -182,14 +204,7 @@ def get_conversation_context(
     )
     last_read_at = my_row.last_read_at if my_row else None
 
-    unread_stmt = (
-        select(Message.id)
-        .where(Message.conversation_id == conversation_id)
-        .where(Message.sender_id != viewer_id)
-    )
-    if last_read_at is not None:
-        unread_stmt = unread_stmt.where(Message.created_at > last_read_at)
-    unread_count = len(list(db.scalars(unread_stmt)))
+    unread_count = count_unread(db, conversation_id, viewer_id, last_read_at)
 
     return participants, last_message, last_read_at, unread_count
 

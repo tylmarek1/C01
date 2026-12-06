@@ -32,6 +32,7 @@ from reservations.deps import (
     get_optional_user,
 )
 from reservations.images import compress_and_store_court_image
+from reservations.models.reservation import REAL_BOOKING_STATUSES
 from reservations.models import (
     ACTIVE_RESERVATION_STATUSES,
     Amenity,
@@ -41,7 +42,6 @@ from reservations.models import (
     FacilityBlock,
     Favorite,
     Reservation,
-    ReservationStatus,
     Review,
     SportType,
     User,
@@ -77,13 +77,6 @@ router = APIRouter(prefix="/courts", tags=["courts"])
 # A gallery beyond this size stops being useful and starts being an abuse
 # vector for unbounded upload storage.
 MAX_GALLERY_IMAGES = 8
-
-_REAL_BOOKING_STATUSES = (
-    ReservationStatus.CONFIRMED,
-    ReservationStatus.CHECKED_IN,
-    ReservationStatus.COMPLETED,
-    ReservationStatus.NO_SHOW,
-)
 
 
 def _get_court(db: Session, court_id: uuid.UUID) -> Court:
@@ -165,8 +158,12 @@ def list_courts(
     if sport is not None:
         stmt = stmt.where(Court.sport_type == sport)
     if q:
-        like = f"%{q}%"
-        stmt = stmt.where(or_(Court.name.ilike(like), Court.description.ilike(like)))
+        stmt = stmt.where(
+            or_(
+                Court.name.icontains(q, autoescape=True),
+                Court.description.icontains(q, autoescape=True),
+            )
+        )
     if amenity is not None:
         stmt = stmt.where(Court.amenities.any(amenity.value))
     stmt = stmt.order_by(Court.name).offset(offset).limit(limit)
@@ -188,16 +185,19 @@ def list_trending_courts(
     images are not attached.
     """
     since = datetime.now(timezone.utc) - timedelta(days=days)
+    # Filter inactive courts before LIMIT (so they don't use up a slot) and
+    # load the courts in the same query rather than one db.get per row.
     rows = db.execute(
-        select(Reservation.court_id, func.count())
-        .where(Reservation.status.in_(_REAL_BOOKING_STATUSES))
+        select(Court, func.count(Reservation.id))
+        .join(Reservation, Reservation.court_id == Court.id)
+        .where(Court.active.is_(True))
+        .where(Reservation.status.in_(REAL_BOOKING_STATUSES))
         .where(Reservation.created_at >= since)
-        .group_by(Reservation.court_id)
-        .order_by(func.count().desc())
+        .group_by(Court.id)
+        .order_by(func.count(Reservation.id).desc())
         .limit(limit)
     ).all()
-    courts = [db.get(Court, court_id) for court_id, _ in rows]
-    return _attach_ratings(db, [c for c in courts if c is not None and c.active])
+    return _attach_ratings(db, [court for court, _ in rows])
 
 
 @router.get("/recommended", response_model=list[CourtOut])
@@ -214,7 +214,7 @@ def list_recommended_courts(
         db.scalars(
             select(Reservation.court_id)
             .where(Reservation.user_id == current_user.id)
-            .where(Reservation.status.in_(_REAL_BOOKING_STATUSES))
+            .where(Reservation.status.in_(REAL_BOOKING_STATUSES))
             .distinct()
         )
     )
@@ -223,7 +223,7 @@ def list_recommended_courts(
         select(Court.sport_type, func.count())
         .join(Reservation, Reservation.court_id == Court.id)
         .where(Reservation.user_id == current_user.id)
-        .where(Reservation.status.in_(_REAL_BOOKING_STATUSES))
+        .where(Reservation.status.in_(REAL_BOOKING_STATUSES))
         .group_by(Court.sport_type)
         .order_by(func.count().desc())
         .limit(1)
@@ -280,9 +280,12 @@ def get_court_availability(
     interval inside them that blocks a new booking: reservations in a blocking
     state (BR-02, `ACTIVE_RESERVATION_STATUSES`) and facility blocks (BR-08),
     sorted by start. A day without opening hours comes back with
-    `closed=true` and no busy slots. 404 if the court doesn't exist.
+    `closed=true` and no busy slots. 404 if the court doesn't exist or is
+    inactive, like the court detail and the availability check.
     """
     court = _get_court(db, court_id)
+    if not court.active:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")
 
     hours = opening_hours.hours_on(db, court.venue_id, date)
     if hours is None:

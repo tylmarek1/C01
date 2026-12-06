@@ -657,3 +657,80 @@ def test_reservation_series_rejected_when_already_at_active_limit(
         headers=headers,
     )
     assert response.status_code == 409
+
+
+def test_reschedule_notification_shows_venue_local_time(
+    session_factory: sessionmaker, monkeypatch
+) -> None:
+    """Pitfall #1: the "moved to" time is the venue's (Europe/Prague) wall
+    clock, not whatever zone the server happens to run in."""
+    import time
+
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    token = register_and_login(client, "rita@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    created = client.post(
+        "/reservations",
+        json={"court_id": court_id, "start_time": at(18), "end_time": at(19)},
+        headers=headers,
+    ).json()
+
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    try:
+        response = client.patch(
+            f"/reservations/{created['id']}/reschedule",
+            json={"start_time": at(20), "end_time": at(21)},
+            headers=headers,
+        )
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    assert response.status_code == 200
+
+    notifications = client.get("/notifications", headers=headers).json()
+    moved = next(n for n in notifications if n["title"] == "Reservation moved")
+    assert "20:00" in moved["message"]
+
+
+def test_reservation_series_keeps_its_local_time_across_the_end_of_dst(
+    session_factory: sessionmaker, monkeypatch
+) -> None:
+    """Weeks are added on the venue's wall clock: a 07:00 series that crosses
+    the end of DST (2027-10-31, last Sunday of October) stays at 07:00 — a
+    plain +7 days on the UTC instant would land on 06:00, before opening.
+    The booking window is relative to "now", so it's switched off here; the
+    date is fixed so the test always crosses the DST change."""
+    import reservations.api.reservations as reservations_api
+
+    monkeypatch.setattr(
+        reservations_api, "check_within_booking_window", lambda *a, **k: None
+    )
+    client = TestClient(app)
+    court_id = seed_court(session_factory)
+    token = register_and_login(client, "sven@example.com")
+    first_start = datetime(2027, 10, 24, 7, tzinfo=PRAGUE)
+
+    response = client.post(
+        "/reservations/series",
+        json={
+            "court_id": court_id,
+            "start_time": first_start.isoformat(),
+            "end_time": (first_start + timedelta(hours=1)).isoformat(),
+            "weeks": 2,
+        },
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["failed_weeks"] == []
+    local_starts = sorted(
+        datetime.fromisoformat(r["start_time"]).astimezone(PRAGUE)
+        for r in body["booked"]
+    )
+    assert [(s.date().isoformat(), s.hour) for s in local_starts] == [
+        ("2027-10-24", 7),
+        ("2027-10-31", 7),
+    ]

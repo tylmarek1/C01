@@ -8,9 +8,10 @@ import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
 import type { Reservation } from "@/types"
 
-/** First hour drawn on the calendar grid (local time); earlier parts of a reservation are clipped. */
+/** Default first hour drawn on the calendar grid (local time); the grid starts earlier when the
+ * shown week has a reservation before it (see {@link visibleHours}). */
 const OPEN_HOUR = 7
-/** Hour where the calendar grid ends (exclusive); later parts of a reservation are clipped. */
+/** Default hour where the calendar grid ends (exclusive); extended likewise for a later reservation. */
 const CLOSE_HOUR = 22
 /** Pixel height of one hour row. */
 const HOUR_HEIGHT = 44 // px
@@ -23,6 +24,30 @@ function startOfWeek(date: Date): Date {
   d.setDate(d.getDate() + diff)
   d.setHours(0, 0, 0, 0)
   return d
+}
+
+/** A reservation's start and end as local minutes since its start day's midnight; an end on a later
+ * day counts as 24:00, so a booking running to midnight still has a positive length. */
+function minutesOfDay(reservation: Reservation): { startMin: number; endMin: number } {
+  const start = new Date(reservation.start_time)
+  const end = new Date(reservation.end_time)
+  return {
+    startMin: start.getHours() * 60 + start.getMinutes(),
+    endMin: isSameDay(start, end) ? end.getHours() * 60 + end.getMinutes() : 24 * 60,
+  }
+}
+
+/** The hour range to draw: the default {@link OPEN_HOUR}–{@link CLOSE_HOUR}, widened to whole hours
+ * so that every one of `reservations` fits (opening hours are per venue, ADR-009). */
+function visibleHours(reservations: Reservation[]): { openHour: number; closeHour: number } {
+  let openHour = OPEN_HOUR
+  let closeHour = CLOSE_HOUR
+  for (const reservation of reservations) {
+    const { startMin, endMin } = minutesOfDay(reservation)
+    openHour = Math.min(openHour, Math.floor(startMin / 60))
+    closeHour = Math.max(closeHour, Math.ceil(endMin / 60))
+  }
+  return { openHour, closeHour }
 }
 
 /** Colour classes of a reservation block by status; cancelled/expired/other statuses are muted and struck through. */
@@ -51,20 +76,17 @@ interface PositionedReservation {
   lanes: number
 }
 
-/** Lays out one day's reservations: clips them to the drawn hours, drops those fully outside, and assigns each
- * the first free lane (greedy, by start time) so overlapping reservations sit side by side. Every block of the day
- * shares the same lane count; blocks are at least 3 % tall. */
-function layoutDay(reservations: Reservation[]): PositionedReservation[] {
-  const dayStart = OPEN_HOUR * 60
-  const dayEnd = CLOSE_HOUR * 60
+/** Lays out one day's reservations on the `openHour`–`closeHour` grid: clips them to the drawn hours, drops
+ * those fully outside, and assigns each the first free lane (greedy, by start time) so overlapping reservations
+ * sit side by side. Every block of the day shares the same lane count; blocks are at least 3 % tall. */
+function layoutDay(reservations: Reservation[], openHour: number, closeHour: number): PositionedReservation[] {
+  const dayStart = openHour * 60
+  const dayEnd = closeHour * 60
 
   const items = reservations
     .map((reservation) => {
-      const start = new Date(reservation.start_time)
-      const end = new Date(reservation.end_time)
-      const startMin = Math.max(dayStart, start.getHours() * 60 + start.getMinutes())
-      const endMin = Math.min(dayEnd, end.getHours() * 60 + end.getMinutes())
-      return { reservation, startMin, endMin }
+      const { startMin, endMin } = minutesOfDay(reservation)
+      return { reservation, startMin: Math.max(dayStart, startMin), endMin: Math.min(dayEnd, endMin) }
     })
     .filter((item) => item.endMin > item.startMin)
     .sort((a, b) => a.startMin - b.startMin)
@@ -99,7 +121,8 @@ interface WeekCalendarProps {
   onSelectReservation?: (reservation: Reservation) => void
 }
 
-/** Monday–Sunday calendar of the user's reservations (07:00–22:00 grid) with previous/this/next-week navigation,
+/** Monday–Sunday calendar of the user's reservations (07:00–22:00 grid by default, widened to fit the shown
+ * week's reservations) with previous/this/next-week navigation,
  * a live "now" line and per-status colouring. Below `sm` it shows one day at a time with a day switcher. */
 function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps) {
   const { t } = useTranslation()
@@ -109,12 +132,13 @@ function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps) 
   const today = new Date(now)
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart])
-  const hours = useMemo(() => Array.from({ length: CLOSE_HOUR - OPEN_HOUR }, (_, i) => OPEN_HOUR + i), [])
-
-  const byDay = useMemo(
-    () => days.map((day) => layoutDay(reservations.filter((r) => isSameDay(new Date(r.start_time), day)))),
+  const perDay = useMemo(
+    () => days.map((day) => reservations.filter((r) => isSameDay(new Date(r.start_time), day))),
     [days, reservations],
   )
+  const { openHour, closeHour } = useMemo(() => visibleHours(perDay.flat()), [perDay])
+  const hours = useMemo(() => Array.from({ length: closeHour - openHour }, (_, i) => openHour + i), [openHour, closeHour])
+  const byDay = useMemo(() => perDay.map((dayReservations) => layoutDay(dayReservations, openHour, closeHour)), [perDay, openHour, closeHour])
 
   // Below `sm`, a 7-column grid needs horizontal scroll to be usable at
   // all — this shows one day at a time instead. Defaults to today if it
@@ -123,9 +147,9 @@ function WeekCalendar({ reservations, onSelectReservation }: WeekCalendarProps) 
   const [mobileDayIndex, setMobileDayIndex] = useState(Math.max(0, todayIndex))
 
   const weekCount = byDay.reduce((sum, d) => sum + d.length, 0)
-  const gridHeight = (CLOSE_HOUR - OPEN_HOUR) * HOUR_HEIGHT
+  const gridHeight = (closeHour - openHour) * HOUR_HEIGHT
   const nowMinutes = today.getHours() * 60 + today.getMinutes()
-  const nowTop = ((nowMinutes - OPEN_HOUR * 60) / ((CLOSE_HOUR - OPEN_HOUR) * 60)) * 100
+  const nowTop = ((nowMinutes - openHour * 60) / ((closeHour - openHour) * 60)) * 100
   const showNow = nowTop >= 0 && nowTop <= 100
 
   /** Renders one day column: date header, hour lines, the now-line on today and the positioned reservation blocks. */

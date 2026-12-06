@@ -1,5 +1,6 @@
 /** Booking-grid logic: which start times a court offers on a day and what state each is in. */
-import { DEFAULT_CLOSING_HOUR } from "@/lib/venue"
+import { addDays, parseDateString, toDateString } from "@/lib/format"
+import { DEFAULT_CLOSING_HOUR, venueClock } from "@/lib/venue"
 import type { BusySlot, CourtAvailability } from "@/types"
 
 // Mirror backend/src/reservations/rules.py — the UI disables what the API
@@ -16,16 +17,15 @@ const SLOT_STEP_MINUTES = 30
 // left; availability is the real source.
 const SHORTEST_SLOT_MINUTES = 60
 
-/** Today, or tomorrow once no slot can still start today (YYYY-MM-DD, local).
- * A heuristic: it assumes the default 22:00 closing and a 60-minute slot,
- * measured on the browser's clock — the availability endpoint is the real source. */
-export function firstBookableDate(now = new Date()): string {
-  const lastStart = new Date(now)
-  lastStart.setHours(DEFAULT_CLOSING_HOUR, 0, 0, 0)
-  lastStart.setMinutes(-SHORTEST_SLOT_MINUTES)
-  const day = new Date(now)
-  if (now.getTime() + MIN_LEAD_MINUTES * 60_000 > lastStart.getTime()) day.setDate(day.getDate() + 1)
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`
+/** The venue's today, or its tomorrow once no slot can still start today
+ * (YYYY-MM-DD, venue-local — Europe/Prague via {@link venueClock}, known pitfall #1).
+ * A heuristic: it assumes the default 22:00 closing and a 60-minute slot —
+ * the availability endpoint is the real source. */
+export function firstBookableDate(now = Date.now()): string {
+  const { date, minutes } = venueClock(now)
+  const lastStartMinutes = DEFAULT_CLOSING_HOUR * 60 - SHORTEST_SLOT_MINUTES
+  if (minutes + MIN_LEAD_MINUTES > lastStartMinutes) return toDateString(addDays(parseDateString(date), 1))
+  return date
 }
 
 /** `past` = starts inside the lead time (BR-05); `blocked` = facility block;

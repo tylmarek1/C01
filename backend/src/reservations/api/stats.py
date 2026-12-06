@@ -108,34 +108,30 @@ def get_leaderboard(
 ) -> list[LeaderboardEntry]:
     """Players ranked by number of `COMPLETED` reservations (top `limit`, default
     20), with their total hours played. Any authenticated user. Ranks are
-    assigned before missing users are skipped, so a gap in rank numbers is
-    possible.
+    numbered 1..n over the returned rows, without gaps.
     """
+    completed_count = func.count(Reservation.id)
     rows = db.execute(
         select(
-            Reservation.user_id,
-            func.count(),
+            User,
+            completed_count,
             func.sum(
                 func.extract("epoch", Reservation.end_time - Reservation.start_time)
             ),
         )
+        .join(Reservation, Reservation.user_id == User.id)
         .where(Reservation.status == ReservationStatus.COMPLETED)
-        .group_by(Reservation.user_id)
-        .order_by(func.count().desc())
+        .group_by(User.id)
+        .order_by(completed_count.desc())
         .limit(limit)
     ).all()
 
-    entries: list[LeaderboardEntry] = []
-    for rank, (user_id, count, total_seconds) in enumerate(rows, start=1):
-        user = db.get(User, user_id)
-        if user is None:
-            continue
-        entries.append(
-            LeaderboardEntry(
-                user=UserOut.model_validate(user),
-                completed_reservations=count,
-                hours_played=round((total_seconds or 0) / 3600, 1),
-                rank=rank,
-            )
+    return [
+        LeaderboardEntry(
+            user=UserOut.model_validate(user),
+            completed_reservations=count,
+            hours_played=round((total_seconds or 0) / 3600, 1),
+            rank=rank,
         )
-    return entries
+        for rank, (user, count, total_seconds) in enumerate(rows, start=1)
+    ]

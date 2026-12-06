@@ -20,13 +20,21 @@ ALLOWED_DURATIONS_MINUTES = {60, 90, 120}
 # booking_validation.check_within_opening_hours), not here.
 VENUE_TZ = ZoneInfo("Europe/Prague")
 
+_durations = sorted(ALLOWED_DURATIONS_MINUTES)
+# "60, 90 or 120" — built from the set so the message can't drift from it.
+_ALLOWED_DURATIONS_TEXT = (
+    f"{', '.join(map(str, _durations[:-1]))} or {_durations[-1]}"
+    if len(_durations) > 1
+    else str(_durations[0])
+)
+
 
 def validate_slot_shape(start_time: datetime, end_time: datetime) -> None:
     """Check that `[start_time, end_time)` is a bookable slot shape (BR-01, BR-04).
 
     Both ends must carry a UTC offset, the interval must be non-empty and last
-    60, 90 or 120 minutes, and it must start on :00 or :30 in venue-local time
-    (Europe/Prague — known pitfall #1). Shared by new bookings, reschedules,
+    one of `ALLOWED_DURATIONS_MINUTES` (60, 90 or 120 minutes), and it must
+    start on :00 or :30 in venue-local time (Europe/Prague — known pitfall #1). Shared by new bookings, reschedules,
     recurring-series occurrences and the availability check. Opening hours need
     the court's venue, so they're checked against the database in
     `booking_validation.check_within_opening_hours`.
@@ -42,7 +50,7 @@ def validate_slot_shape(start_time: datetime, end_time: datetime) -> None:
 
     duration_minutes = (end_time - start_time).total_seconds() / 60
     if duration_minutes not in ALLOWED_DURATIONS_MINUTES:
-        raise ValueError("reservation must be 60, 90 or 120 minutes long")
+        raise ValueError(f"reservation must be {_ALLOWED_DURATIONS_TEXT} minutes long")
 
     local_start = start_time.astimezone(VENUE_TZ)
 

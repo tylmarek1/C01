@@ -21,15 +21,21 @@ _STATUS_MAP = {
 
 
 def _fold(line: str) -> str:
-    """RFC 5545 line folding: no physical line longer than 75 octets, with
-    continuations starting with a single space."""
+    """RFC 5545 §3.1 line folding: no physical line longer than 75 octets
+    (UTF-8 bytes, not characters), with continuations starting with a single
+    space. A multi-byte character is never split across two lines."""
     if len(line.encode("utf-8")) <= 75:
         return line
     parts = []
-    while len(line.encode("utf-8")) > 75:
-        parts.append(line[:74])
-        line = " " + line[74:]
-    parts.append(line)
+    current, size = "", 0
+    for char in line:
+        width = len(char.encode("utf-8"))
+        if size + width > 75:
+            parts.append(current)
+            current, size = " ", 1  # the continuation's leading space counts
+        current += char
+        size += width
+    parts.append(current)
     return "\r\n".join(parts)
 
 
