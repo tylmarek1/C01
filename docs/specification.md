@@ -25,6 +25,7 @@ What v0.4 changed on top of v0.3 is marked **(v0.4)** and listed here (C08 CR-01
 | A player may cancel their `CONFIRMED` reservation only strictly before `start − 2 h`; a venue manager of the court's venue (or an admin) still may until start; withdrawing a `PENDING` hold or a `PENDING_APPROVAL` request is unchanged | BR-03 item 4, OP-04/REQ-06, §5.2 guard, D-22, A-07 | Late cancels left prime-time courts empty and fully refunded (C08 TC-C08-02) |
 | New verification examples VE-04.9…VE-04.12; VE-04.4's `now < start` boundary is now the manager's | OP-04 | Executable form of the change |
 | No new state, no new transition, no schema change | BR-09 unchanged | The cutoff is a time condition on an existing edge |
+| *Errata 2026-12-07 (wording only, behaviour unchanged):* the race outcomes "Confirm‖Cancel / Approve‖Cancel → always `CANCELLED`" now hold only for a cancel before `start − 2 h` (item 4 of BR-03 can refuse a player's cancel of a just-confirmed booking inside the cutoff); new VE-03.6b; BR-03 item 3 says venue-scoped as BR-10 already did; BR-09 names the facility-block cancel; §6 "Verified by" lists every VE that exists | OP-03, OP-05, BR-03, BR-09, §6 | Found by an independent review of the submission; the code and tests already behaved this way |
 
 ## 1. Scope, conventions, vocabulary — *Changed (two terms added)*
 
@@ -82,7 +83,7 @@ A request awaiting approval blocks because otherwise two players could wait on o
 A reservation may be cancelled iff **all** hold:
 1. its state is `PENDING`, **`PENDING_APPROVAL`** or `CONFIRMED`;
 2. `now < start` — strictly before the start instant;
-3. the caller is its owner or a Venue Manager;
+3. the caller is its owner, a Venue Manager of the court's venue, or an Admin (BR-10, v0.3);
 4. **(v0.4)** for a `CONFIRMED` reservation cancelled by anyone other than a Venue Manager of the court's venue (or an Admin): `now < start − CANCEL_CUTOFF`, with `CANCEL_CUTOFF` = **2 h** (A-07). Strict, like item 2: exactly at `start − 2 h` the player can no longer cancel.
 
 Cancelling a reservation in any other state is an explicit rejection (`CONFLICT`), not an idempotent success (D-03). Cancelling a `PENDING_APPROVAL` request withdraws it and releases the slot (D-16). A refusal under item 4 is `CONFLICT` and changes nothing (state, payment, audit); the venue's manager is the way to cancel later (D-22).
@@ -117,7 +118,7 @@ The only legal transitions are those below and in the diagram of §5.2; any othe
 | **`PENDING_APPROVAL`** | `REJECTED` | **OP-06 Reject** | Venue Manager; `approval_deadline ≥ now` |
 | **`PENDING_APPROVAL`** | `CANCELLED` | OP-04 Cancel | BR-03 |
 | **`PENDING_APPROVAL`** | `EXPIRED` | system, BR-12 | `approval_deadline < now` |
-| `CONFIRMED` | `CANCELLED` | OP-04 Cancel | BR-03 |
+| `CONFIRMED` | `CANCELLED` | OP-04 Cancel; or a facility block over the slot (§9) | BR-03 for OP-04; none for a facility block (a manager/admin action, §9) |
 | `CONFIRMED` | `CHECKED_IN` / `NO_SHOW` | outside baseline (§9) | — |
 | `CHECKED_IN` | `COMPLETED` / `CANCELLED` | outside baseline (§9; `CANCELLED` only by a facility block) | — |
 
@@ -192,11 +193,12 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 
 **Main success scenario:** 1. Player asks to confirm X. 2. System loads X and serialises against other changes to X. 3. System checks ownership, that X is `PENDING`, hold valid, court active. 4. System reads the court's `requires_approval`. 5a. *(normal)* System sets `CONFIRMED`. 5b. *(approval-required)* System sets `PENDING_APPROVAL`, computes the approval deadline, notifies the managers. 6. System records event and notifications and returns the reservation with its new state.
 
-**Alternative / failure outcomes** (state unchanged): as v0.1 — unknown reservation `NOT_FOUND`, not owner/manager `FORBIDDEN`, no token `UNAUTHENTICATED`, not `PENDING` `CONFLICT` (repeat is not idempotent, D-06), hold expired `CONFLICT`, court deactivated `CONFLICT`; Confirm cannot fail on overlap (D-08). Races as v0.1 (Confirm‖Cancel → always `CANCELLED`; Confirm vs hold expiry → the deadline decides).
+**Alternative / failure outcomes** (state unchanged): as v0.1 — unknown reservation `NOT_FOUND`, not owner/manager `FORBIDDEN`, no token `UNAUTHENTICATED`, not `PENDING` `CONFLICT` (repeat is not idempotent, D-06), hold expired `CONFLICT`, court deactivated `CONFLICT`; Confirm cannot fail on overlap (D-08). Races as v0.1 (Confirm‖Cancel → always `CANCELLED` when the slot starts later than `start − 2 h` from now; inside that cutoff the first writer wins: Cancel first → `CANCELLED`, Confirm first → `CONFIRMED` and the player's Cancel is refused by BR-03 item 4, VE-03.6b; Confirm vs hold expiry → the deadline decides).
 
 **Verification examples:** VE-03.1 – VE-03.7 as in v0.1 (normal court: unchanged results). **New:**
 | ID | Setup → action | Expected |
 |---|---|---|
+| VE-03.6b *(errata 2026-12-07)* | as VE-03.6, but the slot starts in 60 min (inside the 2 h cutoff), repeated 20× | exactly one consistent outcome: Cancel 200 and `CANCELLED`, or Confirm 200, Cancel `CONFLICT` and `CONFIRMED` |
 | VE-03.8 | approval-required court; `PENDING` hold; owner confirms | `PENDING_APPROVAL` (**not** `CONFIRMED`); hold cleared; deadline ≈ now + 24 h; slot still unavailable; every manager has a notification; owner has one |
 | VE-03.8b | the same on a court that does **not** require approval | `CONFIRMED` immediately, exactly as in v0.1 |
 | VE-03.8c *(v0.3)* | as VE-03.8, with a manager of the court's venue, a manager of another venue, and an admin | the venue's manager and the admin are notified; the other venue's manager is not |
@@ -244,7 +246,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 
 **Main success scenario:** 1. Manager opens the pending requests and asks to approve X. 2. System checks the caller manages the court's venue or is an Admin (v0.3). 3. System loads X and serialises against other changes to X. 4. System checks state, deadline, court active. 5. System sets `CONFIRMED`, clears the deadline, records event and notification. 6. System returns `CONFIRMED`.
 
-**Alternative / failure outcomes** (state unchanged): no token `UNAUTHENTICATED`; caller not a Venue Manager of the court's venue — including the reservation's owner, and a manager of another venue (v0.3) — `FORBIDDEN`; unknown `NOT_FOUND`; not `PENDING_APPROVAL` (already decided, cancelled, a mere `PENDING` hold, …) `CONFLICT`; approval deadline passed `CONFLICT` (the reservation stays `PENDING_APPROVAL` until the system expires it, then `EXPIRED`); court deactivated `CONFLICT`. **Approve races Cancel/Reject/expiry:** one order wins, the other is `CONFLICT` (Approve‖Reject: exactly one succeeds; Approve‖Cancel: final state `CANCELLED`, as for Confirm‖Cancel).
+**Alternative / failure outcomes** (state unchanged): no token `UNAUTHENTICATED`; caller not a Venue Manager of the court's venue — including the reservation's owner, and a manager of another venue (v0.3) — `FORBIDDEN`; unknown `NOT_FOUND`; not `PENDING_APPROVAL` (already decided, cancelled, a mere `PENDING` hold, …) `CONFLICT`; approval deadline passed `CONFLICT` (the reservation stays `PENDING_APPROVAL` until the system expires it, then `EXPIRED`); court deactivated `CONFLICT`. **Approve races Cancel/Reject/expiry:** one order wins, the other is `CONFLICT` (Approve‖Reject: exactly one succeeds; Approve‖Cancel: final state `CANCELLED`, as for Confirm‖Cancel — for a slot starting later than the 2 h cutoff; inside it the first writer wins, VE-03.6b).
 
 **Verification examples**
 | ID | Setup → action | Expected |
@@ -258,7 +260,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 | VE-05.6 | manager approves and manager rejects concurrently, repeated 20× | exactly one succeeds; final state is `CONFIRMED` or `REJECTED` accordingly; never both |
 | VE-05.7 | approval-required court's `CONFIRMED` reservation cannot be rescheduled; a normal court's can; a `PENDING` hold on it can | `CONFLICT` / success / success (REQ-11) |
 | VE-05.7b | a reschedule sent while a Confirm/Approve of the same reservation is in flight | it waits for that decision and is evaluated against its result (a request submitted meanwhile can no longer be moved) |
-| VE-05.8 | approve and the owner's cancel concurrently, repeated 20× | the cancel always succeeds and the final state is always `CANCELLED` (same rule as Confirm‖Cancel) |
+| VE-05.8 | approve and the owner's cancel concurrently, repeated 20× | the cancel always succeeds and the final state is always `CANCELLED` (same rule as Confirm‖Cancel; the slot starts later than the 2 h cutoff — inside it the first writer wins, as VE-03.6b) |
 | VE-05.9 *(v0.3)* | a manager of another venue approves | `FORBIDDEN`; still `PENDING_APPROVAL` |
 | VE-05.10 *(v0.3)* | a manager of another venue approves **their own** request at this venue | `FORBIDDEN` — owning the request doesn't make them an approver here |
 
@@ -508,15 +510,15 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 
 | REQ | Meaning made precise | Need — why | Observable? | Verified by | State / time | Concurrency | Uncertainty |
 |---|---|---|---|---|---|---|---|
-| **REQ-01** Create | "Valid" = BR-01/04/05; "blocking" = BR-02 | Book without phoning the venue | Outcome as reservations existing/not; hold length is the only number | VE-01.1 – 01.10 | `now` (BR-05), existing reservations | → REQ-02 | A-01 |
+| **REQ-01** Create | "Valid" = BR-01/04/05; "blocking" = BR-02 | Book without phoning the venue | Outcome as reservations existing/not; hold length is the only number | VE-01.1 – 01.12 | `now` (BR-05), existing reservations | → REQ-02 | A-01 |
 | **REQ-02** Create races | "At most one" among overlapping intervals of one court | Friday-18:00 rush (Project Frame Q) | Count of successes only; the mechanism is ADR-001 | VE-01.9 | arrival order irrelevant | *is* the requirement | — |
-| **REQ-03** Availability | Overlap with a blocking reservation or facility block; user rules excluded | See what is free before booking | Verdict + cause, no state change | VE-02.1 – 02.7 | snapshot; touching = free | may be stale by Create — stated | — |
+| **REQ-03** Availability | Overlap with a blocking reservation or facility block; user rules excluded | See what is free before booking | Verdict + cause, no state change | VE-02.1 – 02.8 | snapshot; touching = free | may be stale by Create — stated | — |
 | **REQ-04** Confirm *(changed)* | Preconditions enumerated; result depends on the court | Player commitment; the change: some courts need a decision | Result state per court type | VE-03.1 – 03.10 | hold deadline (strict `<`) | serialised, REQ-07 | A-01 |
 | **REQ-05** Hold expiry | `created_at + 5 min`; release within one cycle | Abandoned holds must not block | Court available again; `EXPIRED` | VE-03.3, 03.7 | asynchronous by ≤ 1 cycle | → REQ-07 | A-01, A-02 |
 | **REQ-06** Cancel *(changed; v0.4)* | BR-03 incl. `PENDING_APPROVAL`; item 4 for a player's `CONFIRMED` | Free a slot early; withdraw a request; the venue keeps late slots | Result state + slot free; a refusal changes nothing | VE-04.1 – 04.12 | strict `now < start`; player on `CONFIRMED` strict `now < start − 2 h` | → REQ-07 | A-03, A-07 |
-| **REQ-07** Serialisation *(extended)* | One-after-the-other; terminal states absorbing | Race outcomes defined, not accidental | Final state well-defined | VE-03.6, 05.6 | — | *is* the requirement | — |
-| **REQ-08** Approve *(new)* | Manager-only; `PENDING_APPROVAL`; deadline; court active | The change itself | Result state + who may | VE-05.1 – 05.7 | approval deadline `≥ now` | Approve‖Reject/Cancel → REQ-07 | A-05, A-06 |
-| **REQ-09** Reject *(new)* | Manager-only; `PENDING_APPROVAL`; releases the slot | "Approval may be rejected" | Result state, slot free, owner told | VE-06.1 – 06.5 | approval deadline `≥ now` | → REQ-07 | reason text: future |
+| **REQ-07** Serialisation *(extended)* | One-after-the-other; terminal states absorbing | Race outcomes defined, not accidental | Final state well-defined | VE-03.6, 03.6b, 05.6, 05.7b, 05.8 | — | *is* the requirement | — |
+| **REQ-08** Approve *(new)* | Manager-only; `PENDING_APPROVAL`; deadline; court active | The change itself | Result state + who may | VE-05.1 – 05.6, 05.8 – 05.10 | approval deadline `≥ now` | Approve‖Reject/Cancel → REQ-07 | A-05, A-06 |
+| **REQ-09** Reject *(new)* | Manager-only; `PENDING_APPROVAL`; releases the slot | "Approval may be rejected" | Result state, slot free, owner told | VE-06.1 – 06.6 | approval deadline `≥ now` | → REQ-07 | reason text: future |
 | **REQ-10** Approval expiry *(new)* | `min(submission + 24 h, start)`; released within one cycle | "Approval may expire"; a request must not block a slot forever | Court available again; `EXPIRED`; owner told | VE-07.1 – 07.3 | time-driven; the "delay" case VE-07.2 | → REQ-07 | 24 h: A-05; ≤ 30 s: A-02 |
 | **REQ-11** No bypass *(new)* | On an approval-required court, `CONFIRMED` only via Approve | The change is worthless if any path skips it | Outcome per path | VE-05.7, 08.1 – 08.4 | grandfathering rule | — | — |
 

@@ -124,7 +124,7 @@ the code reference in `docs/wiki/`) on every pull request, push to `main` and `v
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (installs Python 3.12 automatically)
-- Node.js 20+ and npm (for the frontend)
+- Node.js 20.19+ or 22.12+ and npm (for the frontend; Vite 8 requires it, CI uses Node 22)
 - Docker with Compose (for PostgreSQL)
 
 ## Run
@@ -140,7 +140,7 @@ uv run fastapi dev src/reservations/main.py &   # API at http://localhost:8000 (
 curl localhost:8000/health       # -> {"status":"ok"}
 
 cd ../frontend
-npm install
+npm ci                           # installs exactly package-lock.json, as CI does
 npm run dev                      # app at http://localhost:5173
 ```
 

@@ -1,0 +1,13 @@
+commit: d23d625 (code v4.2.4) — output of `python docs/c12/c12_kit.py prepare N`, unchanged; before each run: docker compose down -v, up, seed
+=================== P5 (kit account ucastnik1), ~22:20 ===================
+D = 2026-12-09 (Europe/Prague)
+A1 start state: Tennis Court 1 availability on D -> HTTP 200
+{"court_id": "402e9e18-5a37-4d7c-a20f-804e000cc1f9", "date": "2026-12-09", "opens_at": "2026-12-09T07:00:00+01:00", "closes_at": "2026-12-09T22:00:00+01:00", "closed": false, "busy": []}
+A2 seed reservation: 75af02fb-5878-4371-8bb3-6343755b625d Volleyball Court 2026-12-09T19:00:00Z CONFIRMED
+Participant login: ucastnik1@courtly.app / (password from the card)
+=================== P4 (kit account ucastnik2), ~22:36 ===================
+D = 2026-12-09 (Europe/Prague)
+A1 start state: Tennis Court 1 availability on D -> HTTP 200
+{"court_id": "9a56cccc-2789-4e5b-a944-652fa2b7058c", "date": "2026-12-09", "opens_at": "2026-12-09T07:00:00+01:00", "closes_at": "2026-12-09T22:00:00+01:00", "closed": false, "busy": []}
+A2 seed reservation: f8a4f21a-1f8d-496c-93e0-ecaa148fe398 Volleyball Court 2026-12-09T19:00:00Z CONFIRMED
+Participant login: ucastnik2@courtly.app / (password from the card)

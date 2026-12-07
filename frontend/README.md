@@ -14,7 +14,7 @@ tokens) · React Router · TanStack Query · Sonner
 
 ```bash
 cp .env.example .env      # optional — VITE_API_URL defaults to http://localhost:8000
-npm install
+npm ci                     # exactly package-lock.json (Node 20.19+ or 22.12+)
 npm run dev                # http://localhost:5173
 ```
 

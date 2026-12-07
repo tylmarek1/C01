@@ -11,7 +11,7 @@ CP1 defence actually showed".
 | Part | File | Note |
 |---|---|---|
 | A Technical Design Review | `A-technical-design-review.md` | The five steps of `docs/course/C07-C08.md` § A as one written line (Confirm Reservation + BR-02), each with its evidence locator; the step 4 run on `v4.2.3` is in `docs/logs/cp1-confirm-thread-v4.2.3.txt` |
-| B Risk Assessment | `docs/evidence-and-evolution.md` § "Risk register at `v4.2.3` (2026-12-05) — the one current register" | R-01…R-09 + open issues. Not copied here, so that only one register exists |
+| B Risk Assessment | `docs/evidence-and-evolution.md` § "Risk register at `v4.2.3` (2026-12-05)" | R-01…R-09 + open issues, the register A and C were written against. Not copied here, so that only one register exists per date; the register current at submission is § "Risk register at `v4.2.4`" with § "Follow-up 2026-12-08" |
 | C Six-slide Status Report | `C-status-report.pptx` | The team's filled course template (`SWI_C08_Project_Status_NEW_CLEAN.pptx`) with the same layout; every text updated to `v4.2.3`, report date 2026-12-05 |
 
 The owners of actions P1–P4 on slide 05 are the team's proposal on 2026-12-05. On 2026-12-05
@@ -21,3 +21,24 @@ the LMS assignment "Odevzdání projektu" (group of S. Štolfa: due Wednesday 20
 the report was re-dated 6.12.2026 with concrete dates (actions due 8.12.2026). The same
 revision removed leftover template markers ("EDITABLE TEMPLATE", bracketed placeholders); no
 status, owner or evidence changed (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-06").
+
+**Revision 2026-12-08 (after an independent review of the submission):** on slide 05 the due date
+of P4 is a date (8.12.2026), and on slide 06 the requested decision is a decision for the team
+as management (accept the submission as CONDITIONAL for the scope of `SUBMISSION.md` §2 and
+decide A-07), not the team confirming its own owners. Nothing else on the slides changed; they
+still report the state at `v4.2.3` on 6.12.2026, consistently with part A and with part B as the
+register at `v4.2.3`.
+
+## Stav po 2026-12-07 (what changed after the report date)
+
+A and C stay at baseline `v4.2.3`, so they still show the actions P1–P3 as open. They were carried
+out afterwards; the current state is in `SUBMISSION.md` §5 and the register at `v4.2.4` with its
+changes in § "Follow-up 2026-12-08" of `docs/evidence-and-evolution.md`.
+
+| Report (6.12.2026) | Now | Evidence |
+|---|---|---|
+| P1 C12 NOT RUN, R-09 HIGH (6) | **Done** 2026-12-07: method A with three participants outside the team and readback; R-09 closed | `docs/validation-plan.md` § "C12"; evidence § "Follow-up 2026-12-07 (5)", "(6)" |
+| P2 clean checkout by another member NOT RUN, R-01 NOT VERIFIED | **Done** 2026-12-07 (Josef Glogar, macOS, 558 passed, reported); R-01 MEDIUM (3) | § "Follow-up 2026-12-07 (3)", "Follow-up 2026-12-08" |
+| P3 peer review CR-01 PENDING (I-1) | **Done** 2026-12-07, after implementation; A-07 challenged | `docs/intent-and-change.md` § "Peer review (2026-12-07)" |
+| P4 tag `final-submission` + ZIP | done with the submission | `SUBMISSION.md` §1 |
+| Release `v4.2.3` | `v4.2.6` (code-audit fixes, concurrent-session fixes, one booking-page fix) | evidence § "Release `v4.2.4`" … "Release `v4.2.6`" |

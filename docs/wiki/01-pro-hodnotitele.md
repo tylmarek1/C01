@@ -63,7 +63,7 @@ Shrnutí na jedné stránce: [Architektura](03-architektura.md).
 | Co ukazujeme | Kde |
 |---|---|
 | CP1 A — Technical Design Review, pět kroků, linie Confirm + BR-02, na `v4.2.3` | [`cp1-final-2026-12/A-technical-design-review.md`](../cp1-final-2026-12/A-technical-design-review.md) |
-| CP1 B — jediný aktuální registr rizik R-01…R-09 + otevřené body I-1…I-7 | [Risk register at `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) |
+| CP1 B — registr rizik: k datu A a C [na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register); aktuální [na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) (R-01…R-10, I-1…I-9) |
 | CP1 C — status report, šest slidů šablony kurzu, na `v4.2.3` | [`cp1-final-2026-12/C-status-report.pptx`](../cp1-final-2026-12/C-status-report.pptx) |
 | Originály prezentované 2026-11-01 (beze změny, jak žádá §4 zadání) | [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/) |
 | Co v prezentaci 2026-11-01 nesedělo a jak jsme to opravili | [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) |
@@ -109,7 +109,7 @@ proto vycházejí jen z repozitáře, mají jeden registr a u každého tvrzení
 | C12: výběr metody a protokol zapsané předem, sada pro data a readback, pilot | [`validation-plan.md` § C12](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30), [`docs/c12/`](../c12/) |
 | C12: sezení metodou A 2026-12-07 s readbackem (A1, A2 úspěšné), zjištění, rozhodnutí, omezení | [`validation-plan.md` § C12, tabulka „Záznam“](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30), [`docs/logs/c12-readback-2026-12-07.txt`](../logs/c12-readback-2026-12-07.txt), další účastníci P4 a P5: [`c12-readback-2026-12-07-p4-p5.txt`](../logs/c12-readback-2026-12-07-p4-p5.txt) |
 | C12: provedené průzkumné sezení 2026-12-06 se zjištěními, rozhodnutím a omezeními | [`validation-plan.md` § Provedené sezení](../validation-plan.md#provedené-sezení-2026-12-06--průzkumné-odchylka-od-protokolu-zapsáno-2026-12-07) |
-| Registr rizik se skutečným zbytkovým rizikem (NOT VERIFIED tam, kde ošetření nebylo ověřeno) | [Risk register at `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) |
+| Registr rizik se skutečným zbytkovým rizikem (NOT VERIFIED tam, kde ošetření nebylo ověřeno) | [Risk register at `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) |
 
 **Stav C12** je v [`project-state.md`](../project-state.md#current-phase) a v
 [`SUBMISSION.md` §4](../../SUBMISSION.md#4-index-of-existing-deliverables--index-existujících-výstupů).
@@ -133,7 +133,7 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Přesný postup spuštění a testů | [Rychlý start](02-rychly-start.md), [`README.md` § Run](../../README.md#run) |
 | CI: backend na PostgreSQL 16, frontend build + lint, kontrola dokumentace kódu (job `docs`) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
 | Čistý klon na druhém stroji (Windows), dvě nalezené a opravené chyby přenositelnosti | [Follow-up 2026-11-29 — clean checkout](../evidence-and-evolution.md#follow-up-2026-11-29--clean-checkout-on-a-second-machine-c09-step-5) |
-| Identita release včetně sha256 buildů | [Release `v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
+| Identita release včetně sha256 buildů | [Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (odevzdaná), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
 | Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
 
 **Mezera:** čistý checkout zatím provedl jen autor změny, ne jiný člen týmu (R-01, I-3).

@@ -1,0 +1,20 @@
+commit: 9709694 (code v4.2.5)
+D = 2026-12-09 (Europe/Prague)
+A1 start state: Tennis Court 1 availability on D -> HTTP 200
+{"court_id": "301570f4-e675-4406-98a6-d90d31c65bdb", "date": "2026-12-09", "opens_at": "2026-12-09T07:00:00+01:00", "closes_at": "2026-12-09T22:00:00+01:00", "closed": false, "busy": []}
+A2 seed reservation: d19ea32a-185c-4fa3-8951-7b4844576cb8 Volleyball Court 2026-12-09T19:00:00Z CONFIRMED
+Participant login: ucastnik3@courtly.app / (password from the card)
+
+-- psql readback for ucastnik3@courtly.app at 2026-12-07 23:57:43
+                  id                  |      court       |   start_local    | end_local |  status   |        hold_expires_at        | approval_expires_at 
+--------------------------------------+------------------+------------------+-----------+-----------+-------------------------------+---------------------
+ 1486a302-46e8-4a3d-aa88-95386c207aa7 | Tennis Court 1   | 2026-12-08 12:00 | 13:00     | CONFIRMED |                               | 
+ 427acae9-a0ce-47eb-a88c-21ae0e9ab4ad | Tennis Court 1   | 2026-12-08 13:00 | 14:00     | PENDING   | 2026-12-07 23:02:27.536543+00 | 
+ 45557074-4819-4ed8-848d-b610cc4229aa | Tennis Court 1   | 2026-12-09 18:00 | 19:00     | CONFIRMED |                               | 
+ d19ea32a-185c-4fa3-8951-7b4844576cb8 | Volleyball Court | 2026-12-09 20:00 | 21:00     | CANCELLED |                               | 
+(4 rows)
+
+history d19ea32a-185c-4fa3-8951-7b4844576cb8 Volleyball Court: CREATED -> CONFIRMED -> CANCELLED
+history 45557074-4819-4ed8-848d-b610cc4229aa Tennis Court 1: CREATED -> CONFIRMED
+history 427acae9-a0ce-47eb-a88c-21ae0e9ab4ad Tennis Court 1: CREATED
+history 1486a302-46e8-4a3d-aa88-95386c207aa7 Tennis Court 1: CREATED -> CONFIRMED

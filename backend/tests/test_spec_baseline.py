@@ -690,6 +690,54 @@ def test_ve_03_6_confirm_racing_cancel_always_ends_cancelled(
         )
 
 
+def test_ve_03_6b_confirm_racing_cancel_inside_the_cutoff_has_one_consistent_outcome(
+    session_factory: sessionmaker,
+) -> None:
+    """VE-03.6b (v0.4): the race of VE-03.6 for a slot starting within
+    CANCEL_CUTOFF. Whichever request takes the row lock first decides: Cancel
+    first frees a ``PENDING`` hold (the cutoff only guards ``CONFIRMED``),
+    Confirm first makes the booking ``CONFIRMED`` and the player's Cancel is
+    then refused by BR-03 item 4. Never both, never neither."""
+    user_id, token = make_user(session_factory, "u@example.com")
+    start = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(minutes=60)
+
+    for round_number in range(20):
+        court_id = make_court(session_factory, f"Late Race Court {round_number}")
+        reservation_id = add_reservation(
+            session_factory,
+            court_id,
+            user_id,
+            start,
+            start + timedelta(hours=1),
+            ReservationStatus.PENDING,
+            hold_in_future(),
+        )
+        barrier = threading.Barrier(2)
+        codes: dict[str, int] = {}
+
+        def call(name: str, action) -> None:
+            client = TestClient(app, raise_server_exceptions=False)
+            barrier.wait()
+            codes[name] = action(client, token, reservation_id).status_code
+
+        threads = [
+            threading.Thread(target=call, args=("confirm", confirm)),
+            threading.Thread(target=call, args=("cancel", cancel)),
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        final = status_of(session_factory, reservation_id)
+        if codes["cancel"] == 200:
+            assert final == ReservationStatus.CANCELLED, (round_number, codes)
+            assert codes["confirm"] in (200, 409), (round_number, codes)
+        else:
+            assert codes == {"confirm": 200, "cancel": 409}, (round_number, codes)
+            assert final == ReservationStatus.CONFIRMED, (round_number, codes)
+
+
 def test_ve_03_7_sweep_expires_only_expired_holds(
     session_factory: sessionmaker,
 ) -> None:

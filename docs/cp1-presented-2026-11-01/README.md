@@ -15,4 +15,5 @@ wrong or what changed since, and the merged register R-01…R-08, are in
 `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29 — what the CP1 defence actually showed".
 
 The versions for grading, rebuilt on `v4.2.3` (2026-12-05), are in `docs/cp1-final-2026-12/`; the
-current register R-01…R-09 is in § "Risk register at `v4.2.3`" of the same evidence file.
+register they were written against is § "Risk register at `v4.2.3`" of the same evidence file
+(the register current at submission: § "Risk register at `v4.2.4`" with § "Follow-up 2026-12-08").

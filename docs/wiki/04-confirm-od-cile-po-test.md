@@ -100,7 +100,7 @@ Spuštění jen této linie: [Rychlý start § 2](02-rychly-start.md#2-jen-testy
 - **Po změně architektury (C03):** [L1](../architecture-and-decisions.md#l1-behaviour-verification-after-the-change-2026-10-05-postgresql-16),
   [C03 evidence](../evidence-and-evolution.md#c03--architecture-evidence).
 - **DD testy (C05):** [C05 DD Verification Evidence](../evidence-and-evolution.md#c05-dd-verification-evidence).
-- **Na odevzdávané verzi:** [`docs/logs/cp1-confirm-thread-v4.2.3.txt`](../logs/cp1-confirm-thread-v4.2.3.txt) a CI.
+- **Na novějších verzích:** běh linie na `v4.2.3` [`docs/logs/cp1-confirm-thread-v4.2.3.txt`](../logs/cp1-confirm-thread-v4.2.3.txt); cesta Confirm se v backendu do `v4.2.6` nezměnila a celá sada běží v CI na každém tagu ([`ci-runs-summary.md`](../logs/ci-runs-summary.md)).
 
 ## 9. Související nálezy a změny
 

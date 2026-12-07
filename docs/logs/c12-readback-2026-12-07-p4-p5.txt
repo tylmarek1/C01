@@ -1,3 +1,4 @@
+commit: d23d625 (code v4.2.4); prepare output: docs/logs/c12-prepare-2026-12-07-p4-p5.txt
 =================== participant P5 (kit account ucastnik1; same person as P1 of 2026-12-06) ===================
 -- psql readback for ucastnik1@courtly.app at 2026-12-07 22:34:02
                   id                  |      court       |   start_local    | end_local |  status   | hold_expires_at | approval_expires_at 

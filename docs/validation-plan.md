@@ -232,8 +232,12 @@ Dva další účastníci mimo tým po sobě, osobně u notebooku Adama Vrány (L
 nenačetla a testována **nebyla**). Před každým účastníkem čistá DB (`docker compose down -v`), seed
 a `c12_kit.py prepare` (P5 účet `ucastnik1`, P4 `ucastnik2`), D = 2026-12-09. Facilitátor Adam
 Vrána průběžně psal průběh do Claude Code, který ho zapisoval; výroky jsou doslova tak, jak je
-facilitátor předal. Readback beze změn (jen záhlaví s označením účastníka):
-`docs/logs/c12-readback-2026-12-07-p4-p5.txt`.
+facilitátor předal. Readback beze změn (jen záhlaví s commitem a označením účastníka):
+`docs/logs/c12-readback-2026-12-07-p4-p5.txt`; výstup `prepare`: `docs/logs/c12-prepare-2026-12-07-p4-p5.txt`;
+surový zápis: `docs/logs/c12-session-notes-2026-12-07-p4-p5.md`.
+
+*Označení účastníků:* P1–P3 sezení 2026-12-06 a P1 sezení metodou A 2026-12-07 jsou různí lidé
+(sada čísluje účty v každém sezení znovu); P5 je P1 z 2026-12-06.
 
 *Odchylky* (známé před sezením, zapsané po něm): (1) **P5 aplikaci znal**: je to P1 ze sezení
 2026-12-06, takže nesplňuje „dosud nezná vaši aplikaci“; proto přibyl P4. (2) Úlohu A2 dostal P5
@@ -250,7 +254,7 @@ facilitátor předal. Readback beze změn (jen záhlaví s označením účastn�
 | A2: co si myslí (doslova) | „je to zrušené, už to v přehledu nevidím“ | „určitě je rezervace zrušená a mám jen rezervaci na tenisový kurt, který jde krásně vidět jak v přehledu, tak i v samotném kalendáři“ |
 | A2: readback | `f8a4f21a…` **`CANCELLED`**, CREATED → CONFIRMED → CANCELLED, `busy: []` → **úspěch**, shoda | `75af02fb…` **`CANCELLED`**, CREATED → CONFIRMED → CANCELLED, `busy: []` → **úspěch**, shoda |
 | B2 (doslova) | „musím vidět potvrzenou rezervaci v přehledu“ | „Rezervaci se zeleným štítkem CONFIRMED u správného kurtu, dne a času, třeba v přehledu nebo v detailu, kde je v historii ‚Confirmed‘. Žlutý HELD s odpočtem nestačí, to je jen pětiminutová blokace a sama propadne. Platba není podmínkou: CONFIRMED platí i bez zaplacení.“ |
-| B3 (doslova) | „čekal bych, že to bude čekat na schválení“ | „Po potvrzení by rezervace neměla být CONFIRMED, ale ve stavu čeká na schválení (AWAITING APPROVAL), s termínem, do kdy správce rozhodne. Pak bych čekal notifikaci, jestli to schválil, nebo zamítl. Hrát můžu až po schválení, kdy se stav změní na CONFIRMED.“ (slovník odpovídá znalosti aplikace, odchylka 1) |
+| B3 (doslova) | „čekal bych, že to bude čekat na schválení“ | „Po potvrzení by rezervace neměla být CONFIRMED, ale ve stavu čeká na schválení (AWAITING APPROVAL), s termínem, do kdy správce rozhodne. Pak bych čekal notifikaci, jestli to schválil, nebo zamítl. Hrát můžu až po schválení, kdy se stav změní na CONFIRMED.“ (slovník odpovídá znalosti aplikace, odchylka 1; jako důkaz objevitelnosti se nepočítá) |
 
 Poznámka k záznamu: při prvním předání výroku P4 po A1 přišel text téměř shodný s B2 od P5; nebyl
 zapsán, otázka byla položena znovu a výše je odpověď P4.
@@ -263,7 +267,16 @@ stav „čeká na schválení“ = `PENDING_APPROVAL`). Formulace karty A2 při 
 dotaz, kterou zrušit. P4 označil formulaci otázek B2/B3 za strojovou (připomínka k protokolu).
 Oba aplikaci chválili (názor, ne důkaz). **Rozhodnutí:** beze změny; I-7 zůstává UX nálezem.
 **Omezení:** oba studenti stejného předmětu a známí facilitátora; P5 aplikaci znal; časy na minuty
-od facilitátora; `v4.2.5` neověřena.
+od facilitátora.
+
+**Po sezení se aplikace změnila** (C12 „Hotovo“: identifikovat testovanou verzi a co zůstává
+neověřeno). Testováno bylo `d23d625` (kód `v4.2.4`); odevzdává se `v4.2.6`. `v4.2.5` změnila
+`BookCourtPage.tsx` (kontrola `?start=`), `confirm-dialog.tsx` (dialog zrušení), `auth-context.tsx`,
+`protected-route.tsx` a stránky přihlášení, tedy obrazovky úloh A1/A2. Tým úlohy A1/A2 na `v4.2.5`
+prošel sám (kontrola, ne validace): obě prošly, ale po potvrzení se objevila zavádějící hláška
+„That time is no longer available“, opravená ve `v4.2.6` a znovu prošlá v prohlížeči (evidence
+§ „Follow-up 2026-12-08“, `docs/logs/teamcheck-a1a2-v4.2.5-2026-12-07.txt`). **Neověřeno
+uživatelem:** A1/A2 na `v4.2.5`/`v4.2.6`.
 
 ### Provedené sezení 2026-12-06 — průzkumné, **odchylka od protokolu** (zapsáno 2026-12-07)
 

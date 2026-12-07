@@ -519,17 +519,14 @@ def _get_owned_reservation(
     *,
     lock: bool = False,
 ) -> Reservation:
-    # lock=True takes a row lock (SELECT ... FOR UPDATE) so concurrent
-    # state changes of the same reservation run one after the other and the
-    # later one sees the earlier one's result (REQ-07) — without it, a late
-    # Confirm could overwrite a just-committed Cancel.
     """Load a reservation the caller may act on: its owner, or a manager of the
     court's venue (an admin manages every venue).
 
     Args:
         lock: take a row lock (`SELECT ... FOR UPDATE`) — required before any
             state change so concurrent transitions on the same reservation are
-            serialised (REQ-07, `lifecycle.transition`'s contract).
+            serialised (REQ-07, `lifecycle.transition`'s contract); without
+            it a late Confirm could overwrite a just-committed Cancel.
 
     Raises:
         HTTPException: 404 if the reservation doesn't exist, 403 if the caller
@@ -707,8 +704,6 @@ def check_in_reservation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Reservation:
-    # Locked like every other transition: a Cancel racing this check-in must
-    # see its result, not overwrite it (REQ-07, lifecycle.transition's contract).
     """Mark a `CONFIRMED` reservation as `CHECKED_IN` (the player has arrived).
 
     Owner or a manager of the court's venue (403 otherwise, 404 if missing).
