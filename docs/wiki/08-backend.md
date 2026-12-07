@@ -8,7 +8,7 @@ Celý balíček `backend/src/reservations/`: u každého modulu jeho docstring, 
 
 Kudy začít: stavový automat rezervace je [`lifecycle.py`](#lifecyclepy), obchodní pravidla [`rules.py`](#rulespy) a [`booking_validation.py`](#booking_validationpy), tabulka rezervací s exclusion constraintem [`models/reservation.py`](#modelsreservationpy).
 
-Zdokumentováno **638 z 638** (100 %). Počítá se modul, každá třída, funkce i metoda.
+Zdokumentováno **644 z 644** (100 %). Počítá se modul, každá třída, funkce i metoda.
 
 
 ## Doména a služby
@@ -689,10 +689,10 @@ Detailed design: docs/architecture-and-decisions.md § "C05 Detailed Design". Th
 [Zdrojový soubor](../../backend/src/reservations/main.py)
 
 
-The FastAPI application: lifespan (background worker + push dispatcher), CORS and request-context middleware, the cached `/static` upload mount, every router, and the two app-wide exception handlers (503 for a database outage, logged 500 for an unhandled bug).
+The FastAPI application: lifespan (background worker + push dispatcher), CORS and request-context middleware, the cached `/static` upload mount, every router, and the app-wide error handling (503 for a database outage or an exhausted connection pool, logged 500 for an unhandled bug — produced inside CORSMiddleware so the browser can read it).
 
 
-- **[`async def lifespan(_app: FastAPI) -> AsyncIterator[None]`](../../backend/src/reservations/main.py#L49)**
+- **[`async def lifespan(_app: FastAPI) -> AsyncIterator[None]`](../../backend/src/reservations/main.py#L52)**
 
 
   Start the background worker loop and the Web Push dispatcher (ADR-005) as asyncio tasks for the server's lifetime, and cancel them on shutdown.
@@ -700,31 +700,57 @@ The FastAPI application: lifespan (background worker + push dispatcher), CORS an
   Also configures structured logging. All of it is skipped when `PYTEST_CURRENT_TEST` is set, so tests never run a second worker.
 
 
-- **[`class _CachedStaticFiles(StaticFiles)`](../../backend/src/reservations/main.py#L94)**
+- **[`class UnhandledErrorMiddleware`](../../backend/src/reservations/main.py#L82)**
+
+
+  Turn an unhandled exception into the generic logged 500 *inside* CORSMiddleware.
+
+  FastAPI runs an `exception_handler(Exception)` in ServerErrorMiddleware, the outermost layer, so its 500 never passed through CORSMiddleware and had no `Access-Control-Allow-Origin`: the browser reported a CORS error, the frontend never saw the response, and a form silently reset (multi-agent browser simulation, 2026-12-07). Added before CORSMiddleware, so it sits inside it. If the response has already started the exception is re-raised — nothing valid can be sent any more.
+
+
+  - [`def __init__(self, app: ASGIApp) -> None`](../../backend/src/reservations/main.py#L94)
+
+
+    Wrap the downstream ASGI `app`.
+
+
+  - [`async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None`](../../backend/src/reservations/main.py#L98)
+
+
+    Pass the connection through; on an exception before the response started, log it and send `500 {"detail": "Internal server error"}`.
+
+
+- **[`class _CachedStaticFiles(StaticFiles)`](../../backend/src/reservations/main.py#L145)**
 
 
   images.py always writes a fresh UUID filename (never overwrites an existing one), so a URL under /static never changes its content — safe to tell the browser to cache it indefinitely instead of revalidating with the server on every page view.
 
 
-  - [`def file_response(self, *args, **kwargs) -> Response`](../../backend/src/reservations/main.py#L100)
+  - [`def file_response(self, *args, **kwargs) -> Response`](../../backend/src/reservations/main.py#L151)
 
 
     Serve the file as StaticFiles does, adding a one-year `immutable` Cache-Control header.
 
 
-- **[`async def database_unavailable(request: Request, exc: OperationalError) -> JSONResponse`](../../backend/src/reservations/main.py#L133)**
+- **[`async def database_unavailable(request: Request, exc: OperationalError) -> JSONResponse`](../../backend/src/reservations/main.py#L184)**
 
 
   The database could not be reached or dropped the connection: an outage of a dependency, not a bug, so a 503 and one ERROR line naming the operation and the driver's error (its text has host and port, never the password), without a traceback. Found missing in C10 situation 3.
 
 
-- **[`async def log_unhandled_exception(request: Request, exc: Exception) -> JSONResponse`](../../backend/src/reservations/main.py#L152)**
+- **[`async def connection_pool_exhausted(request: Request, exc: PoolTimeoutError) -> JSONResponse`](../../backend/src/reservations/main.py#L203)**
+
+
+  No pooled database connection became free in time: the database side is overloaded, a dependency outage like `database_unavailable`, so the same 503 the frontend can show, and one ERROR line without a traceback.
+
+
+- **[`async def log_unhandled_exception(request: Request, exc: Exception) -> JSONResponse`](../../backend/src/reservations/main.py#L220)**
 
 
   Routers raise HTTPException deliberately (handled by FastAPI's own default handler, untouched by this); this only catches genuine bugs — previously an unhandled exception produced no application-level log line anywhere. Not a logging platform, just the minimum that makes an unexpected 500 visible instead of silent.
 
 
-- **[`def health() -> dict[str, str]`](../../backend/src/reservations/main.py#L163)**
+- **[`def health() -> dict[str, str]`](../../backend/src/reservations/main.py#L231)**
 
 
   Liveness probe. Public, no authentication; always returns `{"status": "ok"}` while the process is serving requests. Does not touch the database.
@@ -1573,25 +1599,25 @@ Seasonal challenges API — managers publish time-boxed goals, players read thei
 Chat API — direct messages, per-reservation chats and team chats share one `Conversation`/`Message` model (team chats are opened via `api/teams.py`). Messages are created only through REST; the `/ws/chat` WebSocket just pushes new messages, deletions and reactions to connected participants via the in-process `chat_hub` (ADR-004).
 
 
-- **[`def _last_messages(db: Session, conversation_ids: list[uuid.UUID]) -> dict[uuid.UUID, Message]`](../../backend/src/reservations/api/chat.py#L52)**
+- **[`def _last_messages(db: Session, conversation_ids: list[uuid.UUID]) -> dict[uuid.UUID, Message]`](../../backend/src/reservations/api/chat.py#L53)**
 
 
   Return the newest message of each given conversation, keyed by conversation id (conversations with no messages are absent). One query for all conversations; the first row per conversation wins.
 
 
-- **[`def _participants(db: Session, conversation_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[User]]`](../../backend/src/reservations/api/chat.py#L71)**
+- **[`def _participants(db: Session, conversation_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[User]]`](../../backend/src/reservations/api/chat.py#L72)**
 
 
   Return the participating users of each given conversation, keyed by conversation id, in one query.
 
 
-- **[`def _attach_reactions(db: Session, messages: list[Message], viewer_id: uuid.UUID) -> list[Message]`](../../backend/src/reservations/api/chat.py#L89)**
+- **[`def _attach_reactions(db: Session, messages: list[Message], viewer_id: uuid.UUID) -> list[Message]`](../../backend/src/reservations/api/chat.py#L90)**
 
 
   Bulk-query-then-transient-attribute pattern (same as reviews.py's _attach_images) — one query for the whole message list, not one per message. Groups raw MessageReaction rows into per-emoji summaries.
 
 
-- **[`def list_my_conversations(db: Session, current_user: User) -> list[ConversationOut]`](../../backend/src/reservations/api/chat.py#L122)**
+- **[`def list_my_conversations(db: Session, current_user: User) -> list[ConversationOut]`](../../backend/src/reservations/api/chat.py#L123)**
 
 
   List every conversation the caller participates in, with last message, participants and the caller's unread count.
@@ -1599,7 +1625,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Sorted by most recent activity: the last message's time, or the conversation's creation time when it has no messages yet.
 
 
-- **[`def open_dm(user_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L173)**
+- **[`def open_dm(user_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L174)**
 
 
   Open (get or create) the direct-message conversation with another player.
@@ -1607,7 +1633,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   The DM is unique per pair of users, so repeated calls return the same conversation. Raises 400 for yourself, 404 if the player doesn't exist.
 
 
-- **[`def open_reservation_chat(reservation_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L199)**
+- **[`def open_reservation_chat(reservation_id: uuid.UUID, db: Session, current_user: User) -> ConversationOut`](../../backend/src/reservations/api/chat.py#L200)**
 
 
   Open (get or create) the group chat attached to a reservation.
@@ -1615,7 +1641,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Only the booker or an invited guest may open it (403 otherwise, 404 if the reservation doesn't exist). Each call re-syncs participants with the reservation's current booker and guests (new guests are added; removed ones are not pruned).
 
 
-- **[`def list_messages(conversation_id: uuid.UUID, limit: int=50, db: Session, current_user: User) -> list[Message]`](../../backend/src/reservations/api/chat.py#L240)**
+- **[`def list_messages(conversation_id: uuid.UUID, limit: int=50, db: Session, current_user: User) -> list[Message]`](../../backend/src/reservations/api/chat.py#L241)**
 
 
   Return up to `limit` (max 200) most recent messages, oldest first, with reaction summaries.
@@ -1623,7 +1649,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Participants only (403 otherwise). Side effect: marks the conversation read for the caller by setting `last_read_at` to the database's `now()` and committing.
 
 
-- **[`async def send_message(conversation_id: uuid.UUID, payload: MessageCreate, db: Session, current_user: User) -> Message`](../../backend/src/reservations/api/chat.py#L296)**
+- **[`async def send_message(conversation_id: uuid.UUID, payload: MessageCreate, db: Session, current_user: User) -> Message`](../../backend/src/reservations/api/chat.py#L297)**
 
 
   Post a text message to a conversation and push it to other participants.
@@ -1631,7 +1657,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Participants only (403 otherwise); body validation is `MessageCreate`'s. The message is committed first, then broadcast as a `"message"` event over `/ws/chat` to the other participants connected to this process.
 
 
-- **[`async def send_message_image(conversation_id: uuid.UUID, file: UploadFile=File(...), body: str=Form(default=''), db: Session, current_use…`](../../backend/src/reservations/api/chat.py#L329)**
+- **[`async def send_message_image(conversation_id: uuid.UUID, file: UploadFile=File(...), body: str=Form(default=''), db: Session, current_use…`](../../backend/src/reservations/api/chat.py#L330)**
 
 
   Post an image message (multipart: `file`, optional `body` caption).
@@ -1639,13 +1665,13 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   Participants only (403). The image is validated, compressed and stored by `images.compress_and_store_chat_attachment` (400 for an unsupported, oversized or invalid image); the caption is stripped and truncated to 1000 characters. Committed, then broadcast like `send_message`.
 
 
-- **[`async def _broadcast_new_message(db: Session, conversation_id: uuid.UUID, sender_id: uuid.UUID, message: Message) -> None`](../../backend/src/reservations/api/chat.py#L365)**
+- **[`async def _broadcast_new_message(db: Session, conversation_id: uuid.UUID, sender_id: uuid.UUID, message: Message) -> None`](../../backend/src/reservations/api/chat.py#L366)**
 
 
   Push a just-committed message as a `"message"` WebSocket event to every participant except its sender (only those currently connected receive it).
 
 
-- **[`async def delete_message(conversation_id: uuid.UUID, message_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/chat.py#L388)**
+- **[`async def delete_message(conversation_id: uuid.UUID, message_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/chat.py#L389)**
 
 
   Soft-delete one of the caller's own messages.
@@ -1653,7 +1679,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   The row stays as a tombstone: body and image are cleared and `deleted_at` is set. Other participants get a `"message_deleted"` WebSocket event. Raises 404 if the message isn't in this conversation, 403 if the caller isn't its sender.
 
 
-- **[`async def react_to_message(conversation_id: uuid.UUID, message_id: uuid.UUID, payload: ReactionToggle, db: Session, current_user: User) -…`](../../backend/src/reservations/api/chat.py#L435)**
+- **[`async def react_to_message(conversation_id: uuid.UUID, message_id: uuid.UUID, payload: ReactionToggle, db: Session, current_user: User) -…`](../../backend/src/reservations/api/chat.py#L436)**
 
 
   Toggle the caller's emoji reaction on a message.
@@ -1663,12 +1689,20 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
   **Raises:** 403: caller is not a participant.; 404: message not in this conversation.; 409: message was deleted, or a concurrent duplicate toggle hit the; unique constraint ("Try again").; 400: emoji is not in `ALLOWED_REACTION_EMOJI`.
 
 
-- **[`async def chat_websocket(websocket: WebSocket, db: Session) -> None`](../../backend/src/reservations/api/chat.py#L510)**
+- **[`def _websocket_user(user_id: uuid.UUID) -> User | None`](../../backend/src/reservations/api/chat.py#L510)**
+
+
+  Load the socket's user in a session that is closed again at once, so the open socket holds no database connection (see `chat_websocket`).
+
+
+- **[`async def chat_websocket(websocket: WebSocket) -> None`](../../backend/src/reservations/api/chat.py#L518)**
 
 
   Real-time push channel for chat (receive-only for the client).
 
   The client must send `{"type": "auth", "token": "<JWT>"}` as its first frame within 5 seconds (not a query-string token, ADR-004); a missing, invalid or late token, or an unknown user, closes the socket with 1008 (policy violation). After that the socket is registered in `chat_hub` until the client disconnects; incoming frames are ignored.
+
+  The user lookup runs in its own short-lived session that is closed before the socket starts waiting: a socket stays open for as long as the tab does, and a `get_db` dependency would hold its pooled connection (`idle in transaction`) all that time — fifteen open tabs exhausted the pool and stalled every other request (multi-agent browser simulation, 2026-12-07).
 
 
 

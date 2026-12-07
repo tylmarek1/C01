@@ -1539,3 +1539,28 @@ Top three by actual residual:
 - I-6: the contributions are uneven (see R-01's commit share); recorded, not treated.
 - I-7 (new, from C12 on 2026-12-07): cancelling is only under "More actions"; the participant
   first tried the side panel and "View card". UX finding, no change before submission.
+
+### Release `v4.2.5` (2026-12-07)
+
+Patch on top of `v4.2.4`: defects found by a multi-agent browser simulation (four Claude agents in
+Google Chrome as two players, a venue manager and an admin, at the same time, on a local instance of
+`v4.2.4`). The simulation is **not C12** (no human participant) and its write-up was not kept; what
+it found is fixed here (`CHANGELOG.md` § 4.2.5).
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.4 → **0.5.5**; frontend 4.2.2 → **4.2.3** |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged (no model or migration change) |
+| Locked dependencies | sha256 as stored in git: `backend/uv.lock` `3f3ca04839a1dc0c…`, `frontend/package-lock.json` `ca46b71634de0afb…`. Only the projects' own version fields changed |
+| Built artifacts | `docs/release-build.sh ab2bf6d` (output in `docs/logs/release-build-v4.2.5.txt`). Backend wheel `reservations-0.5.5-py3-none-any.whl` sha256 `f2363d55c2893526dd23b08b62b51bf7f5173da783a1ef0ef1cc489b89818c98`. Frontend `dist/` list hash `e41a2aa4…` for this build only (not byte-reproducible, § "Release `v4.2.2`") |
+| Main defect | the chat WebSocket held its `get_db` session (`idle in transaction`) while open; 15 open tabs exhausted the pool (5 + 10) and the whole API returned 500 after 30 s. Observed live: `pg_stat_activity` 15 × `idle in transaction`, 137 × 500 in the backend log, ~17 min of unusable API. Regression test `test_an_open_websocket_holds_no_database_connection` (failed before the fix) |
+| Other backend fix | the catch-all 500 now runs inside `CORSMiddleware` (`UnhandledErrorMiddleware`), a pool timeout is a 503; tests `test_an_unhandled_500_still_carries_cors_headers`, `test_an_exhausted_connection_pool_is_a_503_with_cors_headers` (both failed before) |
+| Frontend | no sign-out on a non-401 `/auth/me` failure (error screen + retry), 20 s request timeout, socket closed on token change, reservation lists refetched on a new notification, `?start=` validated against the day's free slots, small UI fixes. No automated frontend suite (known gap); `tsc -b`, build and lint green |
+| Verification | Local (Linux, PostgreSQL 16) on the release-candidate code: **561 passed** in 791 s (558 + 3 new); frontend build + lint green (only the known `only-export-components` warnings); `check-project-state.sh` OK. CI on PR #122, run 47921838757 on `ab2bf6d`: backend and frontend jobs green. The CI run of the tag itself is recorded after tagging in `docs/logs/ci-runs-summary.md` |
+| Not changed, by decision | the dev-only demo-accounts panel on `/login` (shown by `npm run dev`, which the C12 protocol uses); a venue manager may list all users and promote players to manager (`admin.py`, documented); venues cannot be deleted, only deactivated; check-in has no time guard (as in `v4.2.4`) |
+| Rollback | revert to `v4.2.4`: code only, no schema or data change |
+| Decision | **CONDITIONAL**, as for `v4.2.4`; C12 with a human participant is still open (R-09) |
+
+**Tag CI of `v4.2.5`** (added after tagging): run 47925846362 on `a79f133` (the merge of PR #122;
+code identical to the built candidate `ab2bf6d`). Backend **561 passed**, frontend build + lint and
+the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.

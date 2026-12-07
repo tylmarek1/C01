@@ -59,7 +59,12 @@ function LoginPage() {
       const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from
       navigate(from ? `${from.pathname}${from.search ?? ""}` : "/app", { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("auth.error.login"))
+      // A 4xx carries the backend's reason ("Invalid email or password"); no
+      // answer, a timeout or a 5xx means the server is unavailable, which a
+      // generic "could not log in" made look like a wrong password.
+      setError(
+        err instanceof ApiError && err.status < 500 ? err.message : t("auth.error.serverUnavailable"),
+      )
     } finally {
       setIsSubmitting(false)
     }

@@ -1,7 +1,8 @@
 """The FastAPI application: lifespan (background worker + push dispatcher),
 CORS and request-context middleware, the cached `/static` upload mount,
-every router, and the two app-wide exception handlers (503 for a database
-outage, logged 500 for an unhandled bug)."""
+every router, and the app-wide error handling (503 for a database outage or
+an exhausted connection pool, logged 500 for an unhandled bug — produced
+inside CORSMiddleware so the browser can read it)."""
 
 import asyncio
 import logging
@@ -14,6 +15,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from reservations.api import (
     activity,
@@ -75,6 +78,54 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Sports Court Reservations", lifespan=lifespan)
 
+
+class UnhandledErrorMiddleware:
+    """Turn an unhandled exception into the generic logged 500 *inside*
+    CORSMiddleware.
+
+    FastAPI runs an `exception_handler(Exception)` in ServerErrorMiddleware,
+    the outermost layer, so its 500 never passed through CORSMiddleware and
+    had no `Access-Control-Allow-Origin`: the browser reported a CORS error,
+    the frontend never saw the response, and a form silently reset (multi-agent
+    browser simulation, 2026-12-07). Added before CORSMiddleware, so it sits inside
+    it. If the response has already started the exception is re-raised —
+    nothing valid can be sent any more."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        """Wrap the downstream ASGI `app`."""
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Pass the connection through; on an exception before the response
+        started, log it and send `500 {"detail": "Internal server error"}`."""
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def send_tracking(message: Message) -> None:
+            """Remember whether the response has started, then forward."""
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_tracking)
+        except Exception:
+            if started:
+                raise
+            logger.exception(
+                "Unhandled exception on %s %s", scope.get("method"), scope.get("path")
+            )
+            response = JSONResponse(
+                status_code=500, content={"detail": "Internal server error"}
+            )
+            await response(scope, receive, send)
+
+
+# Inside CORSMiddleware (middleware added earlier runs further in).
+app.add_middleware(UnhandledErrorMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
@@ -142,6 +193,23 @@ async def database_unavailable(request: Request, exc: OperationalError) -> JSONR
         request.url.path,
         type(exc.orig or exc).__name__,
         reason,
+    )
+    return JSONResponse(
+        status_code=503, content={"detail": "Service temporarily unavailable"}
+    )
+
+
+@app.exception_handler(PoolTimeoutError)
+async def connection_pool_exhausted(
+    request: Request, exc: PoolTimeoutError
+) -> JSONResponse:
+    """No pooled database connection became free in time: the database side
+    is overloaded, a dependency outage like `database_unavailable`, so the
+    same 503 the frontend can show, and one ERROR line without a traceback."""
+    logger.error(
+        "Database connection pool exhausted on %s %s",
+        request.method,
+        request.url.path,
     )
     return JSONResponse(
         status_code=503, content={"detail": "Service temporarily unavailable"}
