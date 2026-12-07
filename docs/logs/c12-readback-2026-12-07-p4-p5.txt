@@ -1,0 +1,30 @@
+=================== participant P5 (kit account ucastnik1; same person as P1 of 2026-12-06) ===================
+-- psql readback for ucastnik1@courtly.app at 2026-12-07 22:34:02
+                  id                  |      court       |   start_local    | end_local |  status   | hold_expires_at | approval_expires_at 
+--------------------------------------+------------------+------------------+-----------+-----------+-----------------+---------------------
+ 99be3b61-d1af-45aa-a992-5702d9846a69 | Tennis Court 1   | 2026-12-09 18:00 | 19:00     | CONFIRMED |                 | 
+ 75af02fb-5878-4371-8bb3-6343755b625d | Volleyball Court | 2026-12-09 20:00 | 21:00     | CANCELLED |                 | 
+(2 rows)
+
+history 75af02fb-5878-4371-8bb3-6343755b625d Volleyball Court: CREATED -> CONFIRMED -> CANCELLED
+history 99be3b61-d1af-45aa-a992-5702d9846a69 Tennis Court 1: CREATED -> CONFIRMED
+
+
+-- A2 availability, Volleyball Court, 2026-12-09, at 2026-12-07 22:34:14:
+{"court_id":"385039e7-f6bb-4d5e-9eaa-9dfb4e9a970a","date":"2026-12-09","opens_at":"2026-12-09T07:00:00+01:00","closes_at":"2026-12-09T22:00:00+01:00","closed":false,"busy":[]}
+
+=================== participant P4 (kit account ucastnik2) ===================
+-- psql readback (P4) at 2026-12-07 22:44:01
+-- psql readback for ucastnik2@courtly.app at 2026-12-07 22:44:02
+                  id                  |      court       |   start_local    | end_local |  status   | hold_expires_at | approval_expires_at 
+--------------------------------------+------------------+------------------+-----------+-----------+-----------------+---------------------
+ 65171bb5-5555-43dc-aa2b-ecf51dd71e4f | Tennis Court 1   | 2026-12-09 18:00 | 19:00     | CONFIRMED |                 | 
+ f8a4f21a-1f8d-496c-93e0-ecaa148fe398 | Volleyball Court | 2026-12-09 20:00 | 21:00     | CANCELLED |                 | 
+(2 rows)
+
+history f8a4f21a-1f8d-496c-93e0-ecaa148fe398 Volleyball Court: CREATED -> CONFIRMED -> CANCELLED
+history 65171bb5-5555-43dc-aa2b-ecf51dd71e4f Tennis Court 1: CREATED -> CONFIRMED
+
+-- A2 availability, Volleyball Court, 2026-12-09, at 2026-12-07 22:44:02:
+{"court_id":"8c93a11a-d74c-4300-9e35-47a5158eb3ec","date":"2026-12-09","opens_at":"2026-12-09T07:00:00+01:00","closes_at":"2026-12-09T22:00:00+01:00","closed":false,"busy":[]}
+
