@@ -234,3 +234,30 @@ Found by a pre-submission review of `v4.2.2`, after CR-01 had shipped in `v4.2.0
   Cancel and Reschedule inside the cutoff and gives the reason; outside the cutoff it offers both.
   **PASS** (`docs/logs/ac07-ui-check-2026-12-05.txt`, two screenshots). The manager's view inside
   the cutoff was not checked in the browser.
+
+#### Peer review (2026-12-07): CR-01 challenged by Adam Mikoláš — after implementation
+
+The card's peer review was written on 2026-12-07 as a review comment on PR #100
+(<https://github.com/tylmarek1/C01/pull/100#pullrequestreview-6227259529>, reviewer Adam
+Mikoláš, not the card's author). It came **after** the change was implemented and released
+(`v4.2.0` … `v4.2.4`), so it reviews a decision already in force, not one still open.
+
+What it challenges:
+
+1. **The 2 h value (A-07) has no source, and the card's own numbers point lower.** A new booking
+   needs only `MIN_LEAD_MINUTES` (15 min, BR-05) and a waitlist offer stays open
+   `WAITLIST_OFFER_MINUTES` (15 min), so a slot freed 1 h before start can still be re-booked.
+   `REMINDER_LEAD` is also 2 h: the reminder arrives exactly when cancelling stops being possible.
+   Asks for a justification of 2 h or a cutoff shorter than the reminder lead.
+2. **The manager path for illness is not a real compensation path.** The app has no way to ask
+   for a late cancel; a sick player must reach a manager outside the app. Asks that AC-02's message
+   says how to contact the venue, and for an uncertainty entry with a trigger.
+3. **Minor:** the manager exemption follows the role, not the situation — a manager can cancel
+   their own `CONFIRMED` booking at their venue late with a full refund. Intended?
+
+Reviewer's conclusion: ACCEPT A can stand, but **A-07 is challenged, not confirmed**, until point 1
+is answered.
+
+Status after the review (2026-12-07): the decision ACCEPT A stands; **A-07 is recorded as
+challenged**. Points 1–3 are unanswered and the behaviour is unchanged in `v4.2.4`. Each is
+recorded as an open follow-up, not as accepted.

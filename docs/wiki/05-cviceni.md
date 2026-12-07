@@ -83,7 +83,7 @@ každého cvičení (DONE / PENDING / NOT RUN) vede jen [`project-state.md`](../
 - **Testy na baseline před změnou:** [C08 evidence](../evidence-and-evolution.md#c08--controlled-change-evidence), [`test_c08_cancel_baseline.py`](../../backend/tests/test_c08_cancel_baseline.py).
 - **Dodatek CR-01a:** matice dopadů přehlédla přesun rezervace, opraveno ve `v4.2.3`
   ([dodatek](../intent-and-change.md#amendment-2026-12-05-cr-01a--the-impact-matrix-missed-reschedule)).
-- **Otevřené:** peer review karty v PR #100.
+- **Peer review:** Adam Mikoláš v PR #100 (2026-12-07, po implementaci), zpochybňuje A-07; [záznam](../intent-and-change.md#peer-review-2026-12-07-cr-01-challenged-by-adam-mikoláš--after-implementation).
 
 ## C09 — Konfigurační management a release
 

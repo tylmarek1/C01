@@ -1466,6 +1466,16 @@ tree = PR #116 + the release-record commit). Backend **558 passed**, frontend bu
   **LOW (2)**, as the register expected. Machines now covered: macOS (Josef Glogar), Windows 11
   (P1 in C12, and Marek Tyl on 2026-11-29), Linux (Adam Vrána).
 
+### Follow-up 2026-12-07 (4) — peer review of CR-01 (I-1), after implementation
+
+Adam Mikoláš reviewed the Change Card on PR #100 on 2026-12-07 (review 6227259529, state
+`COMMENTED`). It challenges A-07 (the 2 h value: `MIN_LEAD_MINUTES` and `WAITLIST_OFFER_MINUTES`
+are 15 min and `REMINDER_LEAD` is also 2 h — all three checked in `rules.py`), the manager path
+for illness, and the role-based manager exemption. Summary and status:
+`docs/intent-and-change.md` § "Peer review (2026-12-07)". The review came after the change was
+implemented and released; the record says so. **I-1 closed** (a challenging review exists); A-07
+is now recorded as challenged, with points 1–3 open as follow-ups and no behaviour change.
+
 ### Release `v4.2.5` (2026-12-07)
 
 Patch on top of `v4.2.4`: defects found by a multi-agent browser simulation (four Claude agents in

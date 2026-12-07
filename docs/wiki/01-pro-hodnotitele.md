@@ -123,7 +123,7 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Implementace, regrese, release `v4.2.0` | [C09](../evidence-and-evolution.md#c09--cr-01-implemented-integration-ci-and-release-candidate), [`test_cancel_cutoff_api.py`](../../backend/tests/test_cancel_cutoff_api.py) |
 | Co matice dopadů přehlédla (přesun rezervace obcházel lhůtu) a oprava ve `v4.2.3` | [Dodatek CR-01a](../intent-and-change.md#amendment-2026-12-05-cr-01a--the-impact-matrix-missed-reschedule), [`test_reschedule_cutoff.py`](../../backend/tests/test_reschedule_cutoff.py) |
 
-**Mezera:** peer review Change Card v PR #100 zatím chybí (I-1).
+**Mezera:** peer review Change Card ([PR #100](https://github.com/tylmarek1/C01/pull/100#pullrequestreview-6227259529), Adam Mikoláš) proběhlo až po implementaci a A-07 (2 h) zůstává zpochybněné.
 
 ### Reprodukovatelný build a release (3 b.)
 
