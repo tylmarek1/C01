@@ -113,7 +113,7 @@ B (rozhovor), C (scénářové akceptační posouzení), D (krátký pilot). PR 
 - **Postup sezení pro tým a nástroj na data a readback:** [`docs/c12/`](../c12/).
 - **Pilot s AI agentem (není to validace):** tamtéž a [`docs/logs/c12-pilot-readback-2026-12-05.txt`](../logs/c12-pilot-readback-2026-12-05.txt).
 - **Provedené sezení 2026-12-06** (průzkumné, tři účastníci mimo tým, odchylka od protokolu, bez readbacku): [`validation-plan.md`](../validation-plan.md#provedené-sezení-2026-12-06--průzkumné-odchylka-od-protokolu-zapsáno-2026-12-07).
-- **Sezení metodou A 2026-12-07** (jeden účastník mimo tým, A1 a A2 úspěšné bez pomoci, potvrzené readbackem): tabulka „Záznam“ v [`validation-plan.md` § C12](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30); surový zápis, výchozí stav a readback v [`docs/logs/`](../logs/) (`c12-*-2026-12-07.*`). Další dva účastníci téhož večera (P4, P5) hned pod tabulkou, readback [`c12-readback-2026-12-07-p4-p5.txt`](../logs/c12-readback-2026-12-07-p4-p5.txt).
+- **Sezení metodou A 2026-12-07** (P1 od Marka Tyla, aplikaci neviděl; A1 a A2 úspěšné bez pomoci, potvrzené readbackem): tabulka „Záznam“ v [`validation-plan.md` § C12](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30); surový zápis, výchozí stav a readback v [`docs/logs/`](../logs/) (`c12-*-2026-12-07.*`). Další dva účastníci téhož večera (P4, P5) hned pod tabulkou, readback [`c12-readback-2026-12-07-p4-p5.txt`](../logs/c12-readback-2026-12-07-p4-p5.txt).
 
 ## Závěrečné odevzdání
 
