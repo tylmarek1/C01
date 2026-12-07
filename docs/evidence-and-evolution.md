@@ -1430,3 +1430,24 @@ the regression tests named in the commit and the `CHANGELOG.md` entry.
 **Tag CI of `v4.2.4`** (added after tagging): run 47719899687 on `587e9aa` (the merge of PR #117,
 tree = PR #116 + the release-record commit). Backend **558 passed**, frontend build + lint and the
 `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
+
+### Follow-up 2026-12-07 (2) — C12 exploratory session; R-09 partly treated
+
+- **What ran.** 2026-12-06 23:00 – 2026-12-07 ~01:10, Discord with shared screens: three people
+  outside the team (P1, P2 as players, P3 as venue manager; students of other teams, proxies),
+  Josef Glogar as admin, on `main` = `a6422f5` (code `v4.2.3`). P1 set the application up alone
+  from the README on Windows 11. Record, findings, decision and limitations:
+  `docs/validation-plan.md` § "Provedené sezení 2026-12-06". Source: two matching minutes by Adam
+  Vrána and Adam Mikoláš.
+- **What it does not show.** It deviates from the prepared protocol (free use instead of tasks
+  A1/A2; the deviation was not written down beforehand) and stored state was **not** read back,
+  which C12 §2 requires for any claim that a reservation was completed. A claim in the minutes that
+  "test e-mails arrived" is not about Courtly, which sends no e-mail; P1 tried a mail sender of
+  his own.
+- **R-09 (C12 not executed):** partly treated. A session with people outside the team took place,
+  so the risk "no participant" did not occur; the residual is the missing readback and the
+  unrun method-A session. Actual residual stays **NOT VERIFIED** until one of them is done. The
+  register at `v4.2.3` is otherwise unchanged.
+- **R-01 / I-3 unchanged.** Josef Glogar took part as admin on P1's instance; he did not run the
+  suite from a clean checkout. P1's setup from the README is evidence that the README works for an
+  outsider, not a run by a team member.
