@@ -1590,7 +1590,7 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 | Item | Value |
 |---|---|
 | Versions | backend 0.5.5 → **0.5.6** (docstrings, comments and one test; no behaviour change); frontend 4.2.3 → **4.2.4** |
-| Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 |
+| Runtime | Python 3.12 (`uv`), PostgreSQL 16; Node 22 in CI, Node 24.18 for the release build (`docs/logs/release-build-v4.2.6.txt`) |
 | Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged |
 | Locked dependencies | sha256 as stored in git: `backend/uv.lock` `908d210d80f77b0c…`, `frontend/package-lock.json` `47dc01de54ee3bec…` (only the projects' own version fields changed) |
 | Built artifacts | `sh docs/release-build.sh bfed292 <dir>`, two runs in fresh directories (output in `docs/logs/release-build-v4.2.6.txt`). Backend wheel `reservations-0.5.6-py3-none-any.whl` sha256 `b56e0638b4894117f223125cdb7758b804329bf9f74fee851b4278b37ba559a6`, frontend `dist/` list hash `dc79d6a6d29947448557ec25c40766e81e38205532eb88d8c091294c604f6ab0` (75 files), the same in both runs (same machine; `dist/` was not byte-identical across runs at `v4.2.2`, so its reproducibility is still not claimed). An earlier build of `64d2055` (frontend fix only, backend source identical to `v4.2.5`) gave `v4.2.5`'s wheel hash `f2363d55…` although its commit time differs: the wheel does not depend on `SOURCE_DATE_EPOCH` here. The hashes are for `bfed292`; the tag points to the merge commit, whose content under `backend/` and `frontend/` is the same. The script needs `git archive`, so it runs from a clone, not from the ZIP |
