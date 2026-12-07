@@ -11,7 +11,7 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [4.2.6] - 2026-12-07
 
-Frontend 4.2.3 -> 4.2.4; backend stays 0.5.5, schema head stays `0007`.
+Frontend 4.2.3 -> 4.2.4, backend 0.5.5 -> 0.5.6 (docstrings, comments and one test only; no behaviour change); schema head stays `0007`.
 Found by the team's own walk-through of C12 tasks A1/A2 on `v4.2.5`.
 
 ### Fixed
@@ -24,6 +24,11 @@ Found by the team's own walk-through of C12 tasks A1/A2 on `v4.2.5`.
   "Reservation confirmed" toast. Every path that ends the hold now clears the
   pick in the same render. Checked in the browser (confirm, confirm later);
   no automated frontend test exists.
+
+### Added
+
+- VE-03.6b: Confirm racing Cancel inside the 2 h cutoff has exactly one
+  consistent outcome (20 rounds), with the matching spec errata.
 
 ## [4.2.5] - 2026-12-07
 
