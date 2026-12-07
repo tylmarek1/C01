@@ -230,3 +230,23 @@ backend | 561 passed, 2 warnings in 323.69s (0:05:23)
 frontend | ✓ built in 382ms; lint: Found 6 warnings and 0 errors (only-export-components)
 docs | gen-code-reference.py --check green
 ```
+
+## 47941637298 — PR #125 at 1054f54 (release candidate v4.2.6)
+
+`1054f54 pull_request success 2026-12-07T23:10:09Z`
+
+```
+backend | 562 passed, 2 warnings in 301.19s (0:05:01)
+frontend | ✓ built in 619ms; lint: Found 6 warnings and 0 errors (only-export-components)
+docs | gen-code-reference.py --check green
+```
+
+## 47942686737 — tag v4.2.6
+
+`65ce2fe v4.2.6 push success 2026-12-07T23:16:14Z`
+
+```
+backend | 562 passed, 2 warnings in 346.26s (0:05:46)
+frontend | ✓ built in 494ms; lint: Found 6 warnings and 0 errors (only-export-components)
+docs | gen-code-reference.py --check green
+```
