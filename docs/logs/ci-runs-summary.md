@@ -202,3 +202,22 @@ backend | 558 passed, 2 warnings in 303.63s (0:05:03)
 frontend | ✓ built in 623ms; lint: Found 6 warnings and 0 errors (only-export-components)
 docs | gen-code-reference.py --check green
 ```
+
+
+## 47924737044 — PR #122 at e2c2dfe (concurrent-session fixes, release candidate v4.2.5)
+
+```
+backend | 561 passed, 2 warnings in 301.63s (0:05:01)
+frontend | ✓ built in 674ms; lint: Found 6 warnings and 0 errors (only-export-components)
+docs | gen-code-reference.py --check green
+```
+
+## 47925846362 — tag v4.2.5
+
+`a79f133 v4.2.5 push success 2026-12-07T21:42:07Z`
+
+```
+backend | 561 passed, 2 warnings in 323.69s (0:05:23)
+frontend | ✓ built in 382ms; lint: Found 6 warnings and 0 errors (only-export-components)
+docs | gen-code-reference.py --check green
+```
