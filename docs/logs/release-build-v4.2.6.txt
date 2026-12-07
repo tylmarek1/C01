@@ -1,5 +1,11 @@
-## run 1 (on the release-candidate commit 64d2055, fresh work directory, Linux)
-# release build of 64d2055 (64d2055), SOURCE_DATE_EPOCH=1796684276
+## run 1 (on the release-candidate commit bfed292, fresh work directory, Linux)
+# release build of bfed292 (bfed292), SOURCE_DATE_EPOCH=1796684708
 # uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
-f2363d55c2893526dd23b08b62b51bf7f5173da783a1ef0ef1cc489b89818c98  dist/reservations-0.5.5-py3-none-any.whl
+b56e0638b4894117f223125cdb7758b804329bf9f74fee851b4278b37ba559a6  dist/reservations-0.5.6-py3-none-any.whl
+dc79d6a6d29947448557ec25c40766e81e38205532eb88d8c091294c604f6ab0  frontend/dist (75 files, sha256 of the sorted file list)
+
+## run 2 (same commit, another fresh work directory)
+# release build of bfed292 (bfed292), SOURCE_DATE_EPOCH=1796684708
+# uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
+b56e0638b4894117f223125cdb7758b804329bf9f74fee851b4278b37ba559a6  dist/reservations-0.5.6-py3-none-any.whl
 dc79d6a6d29947448557ec25c40766e81e38205532eb88d8c091294c604f6ab0  frontend/dist (75 files, sha256 of the sorted file list)
