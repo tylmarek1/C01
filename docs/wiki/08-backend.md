@@ -17,7 +17,7 @@ Zdokumentováno **638 z 638** (100 %). Počítá se modul, každá třída, funk
 [`__init__.py`](#__init__py) · [`achievements.py`](#achievementspy) · [`activity.py`](#activitypy) · [`approval_service.py`](#approval_servicepy) · [`audit.py`](#auditpy) · [`booking_validation.py`](#booking_validationpy) · [`calendar_export.py`](#calendar_exportpy) · [`challenges.py`](#challengespy) · [`chat.py`](#chatpy) · [`chat_hub.py`](#chat_hubpy) · [`config.py`](#configpy) · [`db.py`](#dbpy) · [`deps.py`](#depspy) · [`images.py`](#imagespy) · [`lifecycle.py`](#lifecyclepy) · [`main.py`](#mainpy) · [`notifications.py`](#notificationspy) · [`observability.py`](#observabilitypy) · [`opening_hours.py`](#opening_hourspy) · [`payment_gateway.py`](#payment_gatewaypy) · [`payments.py`](#paymentspy) · [`pricing.py`](#pricingpy) · [`push_delivery.py`](#push_deliverypy) · [`rate_limit.py`](#rate_limitpy) · [`ratings.py`](#ratingspy) · [`rules.py`](#rulespy) · [`security.py`](#securitypy) · [`seed.py`](#seedpy) · [`venue_access.py`](#venue_accesspy) · [`waitlist_service.py`](#waitlist_servicepy) · [`worker.py`](#workerpy)
 
 
-### __init__.py
+### `__init__.py`
 
 [Zdrojový soubor](../../backend/src/reservations/__init__.py)
 
@@ -26,7 +26,7 @@ Sports court reservation system.
 
 
 
-### achievements.py
+### `achievements.py`
 
 [Zdrojový soubor](../../backend/src/reservations/achievements.py)
 
@@ -67,7 +67,7 @@ Achievement catalog and awarding logic — entirely derived from existing reserv
 
 
 
-### activity.py
+### `activity.py`
 
 [Zdrojový soubor](../../backend/src/reservations/activity.py)
 
@@ -84,7 +84,7 @@ Activity feed — emit_activity() is called at the point of action across severa
 
 
 
-### approval_service.py
+### `approval_service.py`
 
 [Zdrojový soubor](../../backend/src/reservations/approval_service.py)
 
@@ -113,7 +113,7 @@ The approval process for courts that require it (BR-11 / BR-12 in docs/specifica
 
 
 
-### audit.py
+### `audit.py`
 
 [Zdrojový soubor](../../backend/src/reservations/audit.py)
 
@@ -160,7 +160,7 @@ Only the fields listed in AUDITED_FIELDS are recorded. It's an allowlist on purp
 
 
 
-### booking_validation.py
+### `booking_validation.py`
 
 [Zdrojový soubor](../../backend/src/reservations/booking_validation.py)
 
@@ -219,7 +219,7 @@ Checks shared by new bookings, reschedules, and recurring-series occurrences —
 
 
 
-### calendar_export.py
+### `calendar_export.py`
 
 [Zdrojový soubor](../../backend/src/reservations/calendar_export.py)
 
@@ -264,7 +264,7 @@ Hand-rolled RFC 5545 (iCalendar) export — no third-party ics library needed fo
 
 
 
-### challenges.py
+### `challenges.py`
 
 [Zdrojový soubor](../../backend/src/reservations/challenges.py)
 
@@ -293,7 +293,7 @@ Seasonal challenges — the same shape as achievements.py (compute the metric fr
 
 
 
-### chat.py
+### `chat.py`
 
 [Zdrojový soubor](../../backend/src/reservations/chat.py)
 
@@ -360,7 +360,7 @@ Chat conversations — DM and per-reservation group chat. This module owns persi
 
 
 
-### chat_hub.py
+### `chat_hub.py`
 
 [Zdrojový soubor](../../backend/src/reservations/chat_hub.py)
 
@@ -389,7 +389,7 @@ In-process WebSocket connection registry for live chat delivery — same single-
 
 
 
-### config.py
+### `config.py`
 
 [Zdrojový soubor](../../backend/src/reservations/config.py)
 
@@ -412,7 +412,7 @@ Runtime configuration read from environment variables, with local-dev defaults. 
 
 
 
-### db.py
+### `db.py`
 
 [Zdrojový soubor](../../backend/src/reservations/db.py)
 
@@ -467,7 +467,7 @@ Database plumbing: the SQLAlchemy declarative base, engine and session factory c
 
 
 
-### deps.py
+### `deps.py`
 
 [Zdrojový soubor](../../backend/src/reservations/deps.py)
 
@@ -510,7 +510,7 @@ FastAPI dependencies shared by the routers: the per-request database session and
 
 
 
-### images.py
+### `images.py`
 
 [Zdrojový soubor](../../backend/src/reservations/images.py)
 
@@ -567,7 +567,7 @@ Upload storage: resize + re-encode so a phone photo never ships multi-megabyte o
 
 
 
-### lifecycle.py
+### `lifecycle.py`
 
 [Zdrojový soubor](../../backend/src/reservations/lifecycle.py)
 
@@ -684,7 +684,7 @@ Detailed design: docs/architecture-and-decisions.md § "C05 Detailed Design". Th
 
 
 
-### main.py
+### `main.py`
 
 [Zdrojový soubor](../../backend/src/reservations/main.py)
 
@@ -731,7 +731,7 @@ The FastAPI application: lifespan (background worker + push dispatcher), CORS an
 
 
 
-### notifications.py
+### `notifications.py`
 
 [Zdrojový soubor](../../backend/src/reservations/notifications.py)
 
@@ -748,7 +748,7 @@ Creating in-app notifications (and queueing their Web Push copy, ADR-005). Every
 
 
 
-### observability.py
+### `observability.py`
 
 [Zdrojový soubor](../../backend/src/reservations/observability.py)
 
@@ -853,7 +853,7 @@ Every request gets a request id (a valid incoming `X-Request-ID`, else a fresh o
 
 
 
-### opening_hours.py
+### `opening_hours.py`
 
 [Zdrojový soubor](../../backend/src/reservations/opening_hours.py)
 
@@ -888,7 +888,7 @@ Times are venue-local wall-clock minutes since midnight. Every comparison conver
 
 
 
-### payment_gateway.py
+### `payment_gateway.py`
 
 [Zdrojový soubor](../../backend/src/reservations/payment_gateway.py)
 
@@ -959,7 +959,7 @@ No real provider is integrated yet: `MockGateway` approves every charge (unless 
 
 
 
-### payments.py
+### `payments.py`
 
 [Zdrojový soubor](../../backend/src/reservations/payments.py)
 
@@ -1058,7 +1058,7 @@ Paying never changes a reservation's status: a reservation is confirmed by the s
 
 
 
-### pricing.py
+### `pricing.py`
 
 [Zdrojový soubor](../../backend/src/reservations/pricing.py)
 
@@ -1077,7 +1077,7 @@ A slot is priced in half-hour steps (every slot starts on :00/:30 and lasts a wh
 
 
 
-### push_delivery.py
+### `push_delivery.py`
 
 [Zdrojový soubor](../../backend/src/reservations/push_delivery.py)
 
@@ -1106,7 +1106,7 @@ Delivery is at-least-once: a delivery that reached one of a user's subscriptions
 
 
 
-### rate_limit.py
+### `rate_limit.py`
 
 [Zdrojový soubor](../../backend/src/reservations/rate_limit.py)
 
@@ -1139,7 +1139,7 @@ Single-process only — this app has no server-side session store either (ADR-00
 
 
 
-### ratings.py
+### `ratings.py`
 
 [Zdrojový soubor](../../backend/src/reservations/ratings.py)
 
@@ -1170,7 +1170,7 @@ Deliberately scoped to 1-on-1 reservations only. ReservationGuest has no "side"/
 
 
 
-### rules.py
+### `rules.py`
 
 [Zdrojový soubor](../../backend/src/reservations/rules.py)
 
@@ -1185,7 +1185,7 @@ Booking rules — the limits every reservation is checked against, gathered in o
 
 
 
-### security.py
+### `security.py`
 
 [Zdrojový soubor](../../backend/src/reservations/security.py)
 
@@ -1222,7 +1222,7 @@ Password hashing (bcrypt) and stateless JWT access tokens (HS256, ADR-003). Neve
 
 
 
-### seed.py
+### `seed.py`
 
 [Zdrojový soubor](../../backend/src/reservations/seed.py)
 
@@ -1247,7 +1247,7 @@ Run with: uv run python -m reservations.seed
 
 
 
-### venue_access.py
+### `venue_access.py`
 
 [Zdrojový soubor](../../backend/src/reservations/venue_access.py)
 
@@ -1296,7 +1296,7 @@ Which venues a user may manage (ADR-008).
 
 
 
-### waitlist_service.py
+### `waitlist_service.py`
 
 [Zdrojový soubor](../../backend/src/reservations/waitlist_service.py)
 
@@ -1311,7 +1311,7 @@ Offering a freed-up slot to the waitlist. Matching is by exact court+start+end �
 
 
 
-### worker.py
+### `worker.py`
 
 [Zdrojový soubor](../../backend/src/reservations/worker.py)
 
@@ -1378,7 +1378,7 @@ A second, faster loop drains the Web Push outbox (ADR-005). Both loops run their
 [`api/__init__.py`](#api__init__py) · [`api/activity.py`](#apiactivitypy) · [`api/admin.py`](#apiadminpy) · [`api/auth.py`](#apiauthpy) · [`api/challenges.py`](#apichallengespy) · [`api/chat.py`](#apichatpy) · [`api/courts.py`](#apicourtspy) · [`api/facility_blocks.py`](#apifacility_blockspy) · [`api/favorites.py`](#apifavoritespy) · [`api/notifications.py`](#apinotificationspy) · [`api/payments.py`](#apipaymentspy) · [`api/push.py`](#apipushpy) · [`api/ratings.py`](#apiratingspy) · [`api/reservations.py`](#apireservationspy) · [`api/reviews.py`](#apireviewspy) · [`api/social.py`](#apisocialpy) · [`api/stats.py`](#apistatspy) · [`api/teams.py`](#apiteamspy) · [`api/venues.py`](#apivenuespy) · [`api/waitlist.py`](#apiwaitlistpy)
 
 
-### api/__init__.py
+### `api/__init__.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/__init__.py)
 
@@ -1387,7 +1387,7 @@ FastAPI routers, one module per resource (reservations, courts, auth, payments, 
 
 
 
-### api/activity.py
+### `api/activity.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/activity.py)
 
@@ -1404,7 +1404,7 @@ The social activity feed — read side of the `ActivityEvent` rows that `reserva
 
 
 
-### api/admin.py
+### `api/admin.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/admin.py)
 
@@ -1475,7 +1475,7 @@ Reservation and court figures are scoped to the venues the caller manages (every
 
 
 
-### api/auth.py
+### `api/auth.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/auth.py)
 
@@ -1532,7 +1532,7 @@ Registration and login issue a stateless JWT bearer token (ADR-003; passwords ha
 
 
 
-### api/challenges.py
+### `api/challenges.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/challenges.py)
 
@@ -1565,7 +1565,7 @@ Seasonal challenges API — managers publish time-boxed goals, players read thei
 
 
 
-### api/chat.py
+### `api/chat.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/chat.py)
 
@@ -1672,7 +1672,7 @@ Chat API — direct messages, per-reservation chats and team chats share one `Co
 
 
 
-### api/courts.py
+### `api/courts.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/courts.py)
 
@@ -1811,7 +1811,7 @@ Public browsing (list, trending, detail, day availability, OP-02 availability ch
 
 
 
-### api/facility_blocks.py
+### `api/facility_blocks.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/facility_blocks.py)
 
@@ -1862,7 +1862,7 @@ A block makes the court unavailable to new bookings and availability checks, and
 
 
 
-### api/favorites.py
+### `api/favorites.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/favorites.py)
 
@@ -1895,7 +1895,7 @@ Favorite courts — a per-user bookmark list over `Court`, mounted under `/favor
 
 
 
-### api/notifications.py
+### `api/notifications.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/notifications.py)
 
@@ -1942,7 +1942,7 @@ Notifications are created by `notifications.notify` inside the business transact
 
 
 
-### api/payments.py
+### `api/payments.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/payments.py)
 
@@ -1997,7 +1997,7 @@ Paying for a reservation (ADR-010). The logic and the gateway live in payments.p
 
 
 
-### api/push.py
+### `api/push.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/push.py)
 
@@ -2028,7 +2028,7 @@ The frontend's service worker subscribes with the server's VAPID public key and 
 
 
 
-### api/ratings.py
+### `api/ratings.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/ratings.py)
 
@@ -2061,7 +2061,7 @@ Match results and skill ratings API — reporting the outcome of a completed 1-o
 
 
 
-### api/reservations.py
+### `api/reservations.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/reservations.py)
 
@@ -2300,7 +2300,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
 
 
 
-### api/reviews.py
+### `api/reviews.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/reviews.py)
 
@@ -2411,7 +2411,7 @@ Helpful counts, image lists and comment counts are not columns: the `_attach_*` 
 
 
 
-### api/social.py
+### `api/social.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/social.py)
 
@@ -2500,7 +2500,7 @@ Privacy rule used throughout: a profile's bio, stats and follower lists are visi
 
 
 
-### api/stats.py
+### `api/stats.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/stats.py)
 
@@ -2537,7 +2537,7 @@ The achievement definitions and the stats computation live in `achievements.py`;
 
 
 
-### api/teams.py
+### `api/teams.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/teams.py)
 
@@ -2716,7 +2716,7 @@ Team roles: OWNER (everything, incl. delete, visibility, roles), CAPTAIN (add/re
 
 
 
-### api/venues.py
+### `api/venues.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/venues.py)
 
@@ -2839,7 +2839,7 @@ Creating a venue and (un)assigning managers is admin-only; a venue's own manager
 
 
 
-### api/waitlist.py
+### `api/waitlist.py`
 
 [Zdrojový soubor](../../backend/src/reservations/api/waitlist.py)
 
@@ -2902,7 +2902,7 @@ A player waits for one exact court + start + end. When that slot frees up (cance
 [`models/__init__.py`](#models__init__py) · [`models/achievement.py`](#modelsachievementpy) · [`models/activity_event.py`](#modelsactivity_eventpy) · [`models/audit_log.py`](#modelsaudit_logpy) · [`models/challenge.py`](#modelschallengepy) · [`models/challenge_completion.py`](#modelschallenge_completionpy) · [`models/conversation.py`](#modelsconversationpy) · [`models/conversation_participant.py`](#modelsconversation_participantpy) · [`models/court.py`](#modelscourtpy) · [`models/court_image.py`](#modelscourt_imagepy) · [`models/facility_block.py`](#modelsfacility_blockpy) · [`models/favorite.py`](#modelsfavoritepy) · [`models/join_request.py`](#modelsjoin_requestpy) · [`models/match_result.py`](#modelsmatch_resultpy) · [`models/message.py`](#modelsmessagepy) · [`models/message_reaction.py`](#modelsmessage_reactionpy) · [`models/notification.py`](#modelsnotificationpy) · [`models/opening_hours.py`](#modelsopening_hourspy) · [`models/payment.py`](#modelspaymentpy) · [`models/player_follow.py`](#modelsplayer_followpy) · [`models/price_rule.py`](#modelsprice_rulepy) · [`models/push_delivery.py`](#modelspush_deliverypy) · [`models/push_subscription.py`](#modelspush_subscriptionpy) · [`models/reservation.py`](#modelsreservationpy) · [`models/reservation_event.py`](#modelsreservation_eventpy) · [`models/reservation_guest.py`](#modelsreservation_guestpy) · [`models/reservation_series.py`](#modelsreservation_seriespy) · [`models/review.py`](#modelsreviewpy) · [`models/review_comment.py`](#modelsreview_commentpy) · [`models/review_image.py`](#modelsreview_imagepy) · [`models/review_vote.py`](#modelsreview_votepy) · [`models/skill_rating.py`](#modelsskill_ratingpy) · [`models/team.py`](#modelsteampy) · [`models/team_join_request.py`](#modelsteam_join_requestpy) · [`models/team_member.py`](#modelsteam_memberpy) · [`models/user.py`](#modelsuserpy) · [`models/venue.py`](#modelsvenuepy) · [`models/waitlist.py`](#modelswaitlistpy)
 
 
-### models/__init__.py
+### `models/__init__.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/__init__.py)
 
@@ -2913,7 +2913,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/achievement.py
+### `models/achievement.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/achievement.py)
 
@@ -2928,7 +2928,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/activity_event.py
+### `models/activity_event.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/activity_event.py)
 
@@ -2943,7 +2943,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/audit_log.py
+### `models/audit_log.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/audit_log.py)
 
@@ -2964,7 +2964,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/challenge.py
+### `models/challenge.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/challenge.py)
 
@@ -2985,7 +2985,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/challenge_completion.py
+### `models/challenge_completion.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/challenge_completion.py)
 
@@ -3000,7 +3000,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/conversation.py
+### `models/conversation.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/conversation.py)
 
@@ -3021,7 +3021,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/conversation_participant.py
+### `models/conversation_participant.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/conversation_participant.py)
 
@@ -3036,7 +3036,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/court.py
+### `models/court.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/court.py)
 
@@ -3063,7 +3063,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/court_image.py
+### `models/court_image.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/court_image.py)
 
@@ -3078,7 +3078,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/facility_block.py
+### `models/facility_block.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/facility_block.py)
 
@@ -3093,7 +3093,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/favorite.py
+### `models/favorite.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/favorite.py)
 
@@ -3108,7 +3108,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/join_request.py
+### `models/join_request.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/join_request.py)
 
@@ -3129,7 +3129,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/match_result.py
+### `models/match_result.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/match_result.py)
 
@@ -3144,7 +3144,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/message.py
+### `models/message.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/message.py)
 
@@ -3159,7 +3159,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/message_reaction.py
+### `models/message_reaction.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/message_reaction.py)
 
@@ -3174,7 +3174,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/notification.py
+### `models/notification.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/notification.py)
 
@@ -3195,7 +3195,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/opening_hours.py
+### `models/opening_hours.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/opening_hours.py)
 
@@ -3210,7 +3210,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/payment.py
+### `models/payment.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/payment.py)
 
@@ -3239,7 +3239,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/player_follow.py
+### `models/player_follow.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/player_follow.py)
 
@@ -3254,7 +3254,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/price_rule.py
+### `models/price_rule.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/price_rule.py)
 
@@ -3269,7 +3269,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/push_delivery.py
+### `models/push_delivery.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/push_delivery.py)
 
@@ -3290,7 +3290,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/push_subscription.py
+### `models/push_subscription.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/push_subscription.py)
 
@@ -3305,7 +3305,7 @@ Importing this package registers every table on `db.Base.metadata`, which is wha
 
 
 
-### models/reservation.py
+### `models/reservation.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/reservation.py)
 
@@ -3334,7 +3334,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/reservation_event.py
+### `models/reservation_event.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/reservation_event.py)
 
@@ -3355,7 +3355,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/reservation_guest.py
+### `models/reservation_guest.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/reservation_guest.py)
 
@@ -3370,7 +3370,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/reservation_series.py
+### `models/reservation_series.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/reservation_series.py)
 
@@ -3385,7 +3385,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/review.py
+### `models/review.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/review.py)
 
@@ -3400,7 +3400,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/review_comment.py
+### `models/review_comment.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/review_comment.py)
 
@@ -3415,7 +3415,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/review_image.py
+### `models/review_image.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/review_image.py)
 
@@ -3430,7 +3430,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/review_vote.py
+### `models/review_vote.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/review_vote.py)
 
@@ -3445,7 +3445,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/skill_rating.py
+### `models/skill_rating.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/skill_rating.py)
 
@@ -3460,7 +3460,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/team.py
+### `models/team.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/team.py)
 
@@ -3481,7 +3481,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/team_join_request.py
+### `models/team_join_request.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/team_join_request.py)
 
@@ -3502,7 +3502,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/team_member.py
+### `models/team_member.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/team_member.py)
 
@@ -3517,7 +3517,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/user.py
+### `models/user.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/user.py)
 
@@ -3538,7 +3538,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/venue.py
+### `models/venue.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/venue.py)
 
@@ -3559,7 +3559,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 
 
 
-### models/waitlist.py
+### `models/waitlist.py`
 
 [Zdrojový soubor](../../backend/src/reservations/models/waitlist.py)
 
@@ -3586,7 +3586,7 @@ The core aggregate of the system. Its table carries the PostgreSQL exclusion con
 [`schemas/__init__.py`](#schemas__init__py) · [`schemas/achievement.py`](#schemasachievementpy) · [`schemas/activity.py`](#schemasactivitypy) · [`schemas/admin.py`](#schemasadminpy) · [`schemas/auth.py`](#schemasauthpy) · [`schemas/availability.py`](#schemasavailabilitypy) · [`schemas/challenge.py`](#schemaschallengepy) · [`schemas/chat.py`](#schemaschatpy) · [`schemas/court.py`](#schemascourtpy) · [`schemas/facility_block.py`](#schemasfacility_blockpy) · [`schemas/favorite.py`](#schemasfavoritepy) · [`schemas/join_request.py`](#schemasjoin_requestpy) · [`schemas/notification.py`](#schemasnotificationpy) · [`schemas/payment.py`](#schemaspaymentpy) · [`schemas/push.py`](#schemaspushpy) · [`schemas/rating.py`](#schemasratingpy) · [`schemas/reservation.py`](#schemasreservationpy) · [`schemas/reservation_guest.py`](#schemasreservation_guestpy) · [`schemas/review.py`](#schemasreviewpy) · [`schemas/social.py`](#schemassocialpy) · [`schemas/stats.py`](#schemasstatspy) · [`schemas/team.py`](#schemasteampy) · [`schemas/time_of_day.py`](#schemastime_of_daypy) · [`schemas/venue.py`](#schemasvenuepy) · [`schemas/waitlist.py`](#schemaswaitlistpy)
 
 
-### schemas/__init__.py
+### `schemas/__init__.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/__init__.py)
 
@@ -3597,7 +3597,7 @@ Pydantic request/response schemas for the HTTP API, one module per feature area.
 
 
 
-### schemas/achievement.py
+### `schemas/achievement.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/achievement.py)
 
@@ -3620,7 +3620,7 @@ Response schema for achievements (badges defined in `achievements.py`).
 
 
 
-### schemas/activity.py
+### `schemas/activity.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/activity.py)
 
@@ -3637,7 +3637,7 @@ Response schema for the activity feed (`GET /activity/feed`).
 
 
 
-### schemas/admin.py
+### `schemas/admin.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/admin.py)
 
@@ -3690,7 +3690,7 @@ Request/response schemas for the back-office endpoints in `api/admin.py`.
 
 
 
-### schemas/auth.py
+### `schemas/auth.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/auth.py)
 
@@ -3749,7 +3749,7 @@ Request/response schemas for registration, login and the caller's own account.
 
 
 
-### schemas/availability.py
+### `schemas/availability.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/availability.py)
 
@@ -3796,7 +3796,7 @@ Response and query schemas for court availability: the day view (outside the spe
 
 
 
-### schemas/challenge.py
+### `schemas/challenge.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/challenge.py)
 
@@ -3833,7 +3833,7 @@ Request/response schemas for time-boxed player challenges.
 
 
 
-### schemas/chat.py
+### `schemas/chat.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/chat.py)
 
@@ -3878,7 +3878,7 @@ Request/response schemas for chat conversations, messages and reactions (ADR-004
 
 
 
-### schemas/court.py
+### `schemas/court.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/court.py)
 
@@ -3943,7 +3943,7 @@ Request/response schemas for courts, their gallery images and pricing (ADR-008, 
 
 
 
-### schemas/facility_block.py
+### `schemas/facility_block.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/facility_block.py)
 
@@ -3982,7 +3982,7 @@ Request/response schemas for facility blocks (BR-08).
 
 
 
-### schemas/favorite.py
+### `schemas/favorite.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/favorite.py)
 
@@ -3999,7 +3999,7 @@ Response schema for a favourite court.
 
 
 
-### schemas/join_request.py
+### `schemas/join_request.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/join_request.py)
 
@@ -4026,7 +4026,7 @@ Request/response schemas for requests to join another player's open game.
 
 
 
-### schemas/notification.py
+### `schemas/notification.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/notification.py)
 
@@ -4053,7 +4053,7 @@ Response and request schemas for in-app notifications and their preferences.
 
 
 
-### schemas/payment.py
+### `schemas/payment.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/payment.py)
 
@@ -4090,7 +4090,7 @@ Request/response schemas for reservation payments and refunds (ADR-010).
 
 
 
-### schemas/push.py
+### `schemas/push.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/push.py)
 
@@ -4111,7 +4111,7 @@ Request/response schemas for Web Push subscriptions (ADR-005).
 
 
 
-### schemas/rating.py
+### `schemas/rating.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/rating.py)
 
@@ -4148,7 +4148,7 @@ Request/response schemas for match results and per-sport Elo skill ratings (`rat
 
 
 
-### schemas/reservation.py
+### `schemas/reservation.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/reservation.py)
 
@@ -4289,7 +4289,7 @@ Request/response schemas for reservations, plus the slot-shape check shared by e
 
 
 
-### schemas/reservation_guest.py
+### `schemas/reservation_guest.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/reservation_guest.py)
 
@@ -4318,7 +4318,7 @@ Request/response schemas for guests the booker adds to a reservation.
 
 
 
-### schemas/review.py
+### `schemas/review.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/review.py)
 
@@ -4365,7 +4365,7 @@ Request/response schemas for court reviews, manager replies, photos and comments
 
 
 
-### schemas/social.py
+### `schemas/social.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/social.py)
 
@@ -4412,7 +4412,7 @@ Response and request schemas for player search, profiles and follows.
 
 
 
-### schemas/stats.py
+### `schemas/stats.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/stats.py)
 
@@ -4461,7 +4461,7 @@ Response schemas for player statistics, leaderboards and court utilization.
 
 
 
-### schemas/team.py
+### `schemas/team.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/team.py)
 
@@ -4528,7 +4528,7 @@ Request/response schemas for teams, their members and join requests.
 
 
 
-### schemas/time_of_day.py
+### `schemas/time_of_day.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/time_of_day.py)
 
@@ -4557,7 +4557,7 @@ Venue-local wall-clock times as "HH:MM" on the API, minutes in the database (ADR
 
 
 
-### schemas/venue.py
+### `schemas/venue.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/venue.py)
 
@@ -4616,7 +4616,7 @@ Request/response schemas for venues, their managers and opening hours (ADR-008, 
 
 
 
-### schemas/waitlist.py
+### `schemas/waitlist.py`
 
 [Zdrojový soubor](../../backend/src/reservations/schemas/waitlist.py)
 
@@ -4661,7 +4661,7 @@ Request/response schemas for the slot waitlist.
 [`migrations/env.py`](#migrationsenvpy)
 
 
-### migrations/env.py
+### `migrations/env.py`
 
 [Zdrojový soubor](../../backend/src/reservations/migrations/env.py)
 
