@@ -9,6 +9,45 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.5] - 2026-12-07
+
+Backend 0.5.4 -> 0.5.5, frontend 4.2.2 -> 4.2.3; schema head stays `0007`
+(no model or migration change). Defects found by a multi-agent browser
+simulation of players, a venue manager and an admin using the app at the same
+time (2026-12-07); each backend fix has a regression test that failed before it.
+
+### Fixed
+
+- **The API stalled under a handful of concurrent users.** The chat
+  WebSocket kept its request's database session, and so a pooled connection
+  (`idle in transaction`), for as long as the tab stayed open. With fifteen
+  open sockets the pool (5 + 10 overflow) was exhausted and every other
+  request waited 30 s and failed with a 500. The socket now looks its user up
+  in a short-lived session and holds no connection while open. The frontend
+  no longer leaves the previous socket open when the token changes.
+- **Server errors reached the browser as CORS errors.** The catch-all 500 was
+  produced outside the CORS middleware and had no `Access-Control-Allow-Origin`,
+  so the frontend never saw it and forms silently reset. It is now produced
+  inside it; an exhausted connection pool is a 503 like an unreachable database.
+- **A server outage signed users out.** When `/auth/me` failed with a network
+  error, a timeout or a 5xx, the session was kept but every page redirected to
+  the login form. Protected pages now show "Can't reach Courtly" with a retry
+  (and retry on their own); only a 401 signs the user out. The login and
+  register forms say the server is unavailable instead of "Could not log in".
+- **Requests could hang indefinitely.** API requests (except uploads) time
+  out after 20 s, so a query shows its error state and a button its error toast.
+- **Stale reservation lists.** A new notification (approval, rejection, an
+  expired hold) now refetches the reservation lists; a rejected request was
+  still shown as "Awaiting approval" until the next refetch.
+- **Booking a taken slot from a link.** A `?start=` that is not a free slot of
+  that day is dropped with a message instead of enabling "Reserve slot" (the
+  server's 409 still stopped the booking).
+- **Small UI defects.** The dashboard no longer says "No upcoming games" while
+  the reservations are still loading; the cancel-reservation dialog's back-out
+  button reads "Keep reservation" instead of a second "Cancel"; the pricing
+  dialog no longer flags a just-added, still empty rate as an error; removing
+  a venue manager is a labelled button, not a bare icon.
+
 ## [4.2.4] - 2026-12-07
 
 Backend 0.5.3 -> 0.5.4, frontend 4.2.1 -> 4.2.2; schema head stays `0007`

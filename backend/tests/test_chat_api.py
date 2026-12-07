@@ -43,7 +43,12 @@ def register_and_login(
 
 def seed_court(session_factory: sessionmaker, name: str = "Chat Court") -> str:
     with session_factory() as session:
-        court = Court(venue_id=default_venue_id(session), name=name, sport_type=SportType.TENNIS, indoor=False)
+        court = Court(
+            venue_id=default_venue_id(session),
+            name=name,
+            sport_type=SportType.TENNIS,
+            indoor=False,
+        )
         session.add(court)
         session.commit()
         return str(court.id)
@@ -424,6 +429,35 @@ def test_websocket_receives_a_broadcast_message(session_factory: sessionmaker) -
         assert frame["conversation_id"] == conversation_id
         assert frame["message"]["body"] == "on my way"
         assert frame["message"]["sender"]["id"] == user_a
+
+
+def test_an_open_websocket_holds_no_database_connection(
+    session_factory: sessionmaker,
+) -> None:
+    """Regression (multi-agent browser simulation, 2026-12-07): the socket used to keep its
+    `get_db` session — and so a pooled connection, `idle in transaction` —
+    for as long as it stayed open. Fifteen open browser tabs exhausted the
+    pool (5 + 10 overflow) and every other request then hung for 30 s and
+    failed with a 500. Once authenticated, an open socket must hold none."""
+    from reservations import deps
+
+    client = TestClient(app)
+    token_a, user_a = register_and_login(client, "pool-a@example.com")
+    token_b, user_b = register_and_login(client, "pool-b@example.com")
+    headers_a = {"Authorization": f"Bearer {token_a}"}
+    conversation_id = client.post(f"/chat/dm/{user_b}", headers=headers_a).json()["id"]
+
+    with client.websocket_connect("/ws/chat") as ws:
+        ws.send_json({"type": "auth", "token": token_b})
+        # A frame arriving proves the socket finished authenticating (its user
+        # lookup is done and it is registered in the hub).
+        client.post(
+            f"/conversations/{conversation_id}/messages",
+            json={"body": "ping"},
+            headers=headers_a,
+        )
+        assert ws.receive_json()["type"] == "message"
+        assert deps._engine.pool.checkedout() == 0
 
 
 def test_websocket_closes_on_invalid_auth(session_factory: sessionmaker) -> None:

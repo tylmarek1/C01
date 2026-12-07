@@ -1465,3 +1465,22 @@ tree = PR #116 + the release-record commit). Backend **558 passed**, frontend bu
   a clean clone. R-01's treatment (a clean run by another member) is carried out; actual residual
   **LOW (2)**, as the register expected. Machines now covered: macOS (Josef Glogar), Windows 11
   (P1 in C12, and Marek Tyl on 2026-11-29), Linux (Adam Vrána).
+
+### Release `v4.2.5` (2026-12-07)
+
+Patch on top of `v4.2.4`: defects found by a multi-agent browser simulation (four Claude agents in
+Google Chrome as two players, a venue manager and an admin, at the same time, on a local instance of
+`v4.2.4`). The simulation is **not C12** (no human participant) and its write-up was not kept; what
+it found is fixed here (`CHANGELOG.md` § 4.2.5).
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.4 → **0.5.5**; frontend 4.2.2 → **4.2.3** |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged (no model or migration change) |
+| Main defect | the chat WebSocket held its `get_db` session (`idle in transaction`) while open; 15 open tabs exhausted the pool (5 + 10) and the whole API returned 500 after 30 s. Observed live: `pg_stat_activity` 15 × `idle in transaction`, 137 × 500 in the backend log, ~17 min of unusable API. Regression test `test_an_open_websocket_holds_no_database_connection` (failed before the fix) |
+| Other backend fix | the catch-all 500 now runs inside `CORSMiddleware` (`UnhandledErrorMiddleware`), a pool timeout is a 503; tests `test_an_unhandled_500_still_carries_cors_headers`, `test_an_exhausted_connection_pool_is_a_503_with_cors_headers` (both failed before) |
+| Frontend | no sign-out on a non-401 `/auth/me` failure (error screen + retry), 20 s request timeout, socket closed on token change, reservation lists refetched on a new notification, `?start=` validated against the day's free slots, small UI fixes. No automated frontend suite (known gap); `tsc -b`, build and lint green |
+| Verification | Local (Linux, PostgreSQL 16): **561 passed** in 791 s (558 + 3 new); frontend build + lint green (only the known `only-export-components` warnings); `check-project-state.sh` OK. CI of the PR and the tag is recorded in `docs/logs/ci-runs-summary.md` |
+| Not changed, by decision | the dev-only demo-accounts panel on `/login` (shown by `npm run dev`, which the C12 protocol uses); a venue manager may list all users and promote players to manager (`admin.py`, documented); venues cannot be deleted, only deactivated; check-in has no time guard (as in `v4.2.4`) |
+| Rollback | revert to `v4.2.4`: code only, no schema or data change |
+| Decision | **CONDITIONAL**, as for `v4.2.4`; C12 with a human participant is still open (R-09) |

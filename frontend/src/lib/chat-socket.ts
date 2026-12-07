@@ -71,6 +71,9 @@ function open(token: string) {
   }
 
   ws.onclose = () => {
+    // A socket replaced by a newer one (token change) must not clear the new
+    // one's slot or schedule a second reconnect loop beside it.
+    if (socket !== ws) return
     socket = null
     if (!currentToken) return
     reconnectTimer = setTimeout(() => open(currentToken!), reconnectDelayMs)
@@ -84,6 +87,11 @@ export function connectChatSocket(token: string): void {
   if (socket && currentToken === token) return
   currentToken = token
   if (reconnectTimer) clearTimeout(reconnectTimer)
+  // A new token (re-login) used to open a second socket and leave the old one
+  // connected; each open socket costs the server a connection slot.
+  const previous = socket
+  socket = null
+  previous?.close()
   open(token)
 }
 
@@ -91,8 +99,9 @@ export function connectChatSocket(token: string): void {
 export function disconnectChatSocket(): void {
   currentToken = null
   if (reconnectTimer) clearTimeout(reconnectTimer)
-  socket?.close()
+  const previous = socket
   socket = null
+  previous?.close()
 }
 
 /** Subscribe to live chat events (new message, delete, reaction). Returns

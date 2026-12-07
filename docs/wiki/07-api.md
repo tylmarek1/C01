@@ -107,23 +107,23 @@ Zdokumentováno **145 z 145** (100 %).
 | Metoda | Cesta | Funkce | Popis |
 |---|---|---|---|
 
-| `GET` | `/conversations` | [`list_my_conversations`](../../backend/src/reservations/api/chat.py#L122) | List every conversation the caller participates in, with last message, participants and the caller's unread count. |
+| `GET` | `/conversations` | [`list_my_conversations`](../../backend/src/reservations/api/chat.py#L123) | List every conversation the caller participates in, with last message, participants and the caller's unread count. |
 
-| `POST` | `/chat/dm/{user_id}` | [`open_dm`](../../backend/src/reservations/api/chat.py#L173) | Open (get or create) the direct-message conversation with another player. |
+| `POST` | `/chat/dm/{user_id}` | [`open_dm`](../../backend/src/reservations/api/chat.py#L174) | Open (get or create) the direct-message conversation with another player. |
 
-| `GET` | `/reservations/{reservation_id}/chat` | [`open_reservation_chat`](../../backend/src/reservations/api/chat.py#L199) | Open (get or create) the group chat attached to a reservation. |
+| `GET` | `/reservations/{reservation_id}/chat` | [`open_reservation_chat`](../../backend/src/reservations/api/chat.py#L200) | Open (get or create) the group chat attached to a reservation. |
 
-| `GET` | `/conversations/{conversation_id}/messages` | [`list_messages`](../../backend/src/reservations/api/chat.py#L240) | Return up to `limit` (max 200) most recent messages, oldest first, with reaction summaries. |
+| `GET` | `/conversations/{conversation_id}/messages` | [`list_messages`](../../backend/src/reservations/api/chat.py#L241) | Return up to `limit` (max 200) most recent messages, oldest first, with reaction summaries. |
 
-| `POST` | `/conversations/{conversation_id}/messages` | [`send_message`](../../backend/src/reservations/api/chat.py#L296) | Post a text message to a conversation and push it to other participants. |
+| `POST` | `/conversations/{conversation_id}/messages` | [`send_message`](../../backend/src/reservations/api/chat.py#L297) | Post a text message to a conversation and push it to other participants. |
 
-| `POST` | `/conversations/{conversation_id}/messages/image` | [`send_message_image`](../../backend/src/reservations/api/chat.py#L329) | Post an image message (multipart: `file`, optional `body` caption). |
+| `POST` | `/conversations/{conversation_id}/messages/image` | [`send_message_image`](../../backend/src/reservations/api/chat.py#L330) | Post an image message (multipart: `file`, optional `body` caption). |
 
-| `DELETE` | `/conversations/{conversation_id}/messages/{message_id}` | [`delete_message`](../../backend/src/reservations/api/chat.py#L388) | Soft-delete one of the caller's own messages. |
+| `DELETE` | `/conversations/{conversation_id}/messages/{message_id}` | [`delete_message`](../../backend/src/reservations/api/chat.py#L389) | Soft-delete one of the caller's own messages. |
 
-| `POST` | `/conversations/{conversation_id}/messages/{message_id}/reactions` | [`react_to_message`](../../backend/src/reservations/api/chat.py#L435) | Toggle the caller's emoji reaction on a message. |
+| `POST` | `/conversations/{conversation_id}/messages/{message_id}/reactions` | [`react_to_message`](../../backend/src/reservations/api/chat.py#L436) | Toggle the caller's emoji reaction on a message. |
 
-| `WS` | `/ws/chat` | [`chat_websocket`](../../backend/src/reservations/api/chat.py#L510) | Real-time push channel for chat (receive-only for the client). |
+| `WS` | `/ws/chat` | [`chat_websocket`](../../backend/src/reservations/api/chat.py#L518) | Real-time push channel for chat (receive-only for the client). |
 
 
 ## api/courts.py

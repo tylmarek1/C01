@@ -415,7 +415,13 @@ function DashboardPage() {
         eyebrow={fmt.dateLong(new Date())}
         title={t(greetingKey(hour), { name: firstName(user?.name) })}
         description={
-          upcoming.length > 0 ? t("dashboard.subtitle.upcoming", { count: upcoming.length }) : t("dashboard.subtitle.empty")
+          // While the list loads (or failed) the count is unknown: saying
+          // "no upcoming games" then contradicted the player's real bookings.
+          isLoading || isError
+            ? undefined
+            : upcoming.length > 0
+              ? t("dashboard.subtitle.upcoming", { count: upcoming.length })
+              : t("dashboard.subtitle.empty")
         }
         actions={
           // The masthead already carries the brand "Book" CTA on desktop.
@@ -835,6 +841,7 @@ function DashboardPage() {
             : undefined
         }
         confirmLabel={t("confirmDialog.cancelReservation.confirm")}
+        dismissLabel={t("confirmDialog.cancelReservation.dismiss")}
         isLoading={cancelMutation.isPending}
         onConfirm={() => cancelTarget && cancelMutation.mutate(cancelTarget)}
       />
