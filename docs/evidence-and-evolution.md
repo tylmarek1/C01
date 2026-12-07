@@ -1237,6 +1237,8 @@ merged by its author (Marek Tyl) with no review, like #108.
 
 ### Risk register at `v4.2.3` (2026-12-05) — the one current register
 
+*Superseded on 2026-12-07 by § "Risk register at `v4.2.4`" at the end of this file. This table is kept as history.*
+
 This table replaces the `v4.2.2` register and the register changes in § "Follow-up 2026-12-05
 (3)". Earlier tables stay as written, as history. Same scale (B3/B4) and rule: an actual residual
 is given only where the treatment was carried out and checked. The columns follow B5 (expected and actual
@@ -1475,6 +1477,68 @@ for illness, and the role-based manager exemption. Summary and status:
 `docs/intent-and-change.md` § "Peer review (2026-12-07)". The review came after the change was
 implemented and released; the record says so. **I-1 closed** (a challenging review exists); A-07
 is now recorded as challenged, with points 1–3 open as follow-ups and no behaviour change.
+
+### Follow-up 2026-12-07 (5) — C12 method-A session with readback; R-09 treated
+
+- **What ran.** 2026-12-07 21:48–21:57, in person, on Marek Tyl's notebook (Windows 11), commit
+  `d23d625` (code = `v4.2.4`). One participant outside the team who had never seen Courtly (P1, a
+  friend of Marek Tyl, proxy player), tasks A1 and A2 from card A, then questions B2 and B3,
+  exactly as chosen in `docs/validation-plan.md` § "C12" on 2026-11-30. Fresh database, seed and
+  `docs/c12/c12_kit.py prepare 1` before the session (`docs/logs/c12-prepare-2026-12-07.txt`).
+- **Result.** A1: Create → Confirm without help in ~3 min; readback 6 min later: Tennis Court 1,
+  2026-12-09 18:00–19:00, `CONFIRMED`, history CREATED → CONFIRMED. A2: cancelled without help in
+  ~3 min after a dead end ("View card" in the side panel; the cancel action is only under "More
+  actions"); readback: `CANCELLED`, history CREATED → CONFIRMED → CANCELLED, the slot is free
+  again. The participant's "done" matched the stored state in both tasks. Output unchanged:
+  `docs/logs/c12-readback-2026-12-07.txt`; raw notes: `docs/logs/c12-session-notes-2026-12-07.md`;
+  record, findings, decision and limitations: `docs/validation-plan.md` § "C12", table "Záznam".
+- **What it does not show.** One participant, a friend of a team member; B2/B3 were recorded as
+  the facilitator's paraphrase, not verbatim; times are the times the dictation arrived. Nothing
+  about capacity, concurrency across machines or long-term use. The approval path (B3) was not
+  part of the tasks.
+- **R-09 (C12 not executed): treated.** A session by the prepared protocol, with readback of the
+  stored state, is recorded. The risk can no longer occur; it is closed in the register below. The
+  readback from the instance of the 2026-12-06 session was not obtained; that session stays as
+  recorded (no readback).
+- **Correction.** `docs/validation-plan.md` said that the amendment of 2026-12-07 (version
+  `v4.2.4`) was "written before the session". Its commit `22cc8ce` is from 00:43, i.e. during the
+  exploratory session of 2026-12-06 (23:00–01:10), which ran on `v4.2.3`. It was written before the
+  method-A session of 2026-12-07 only; the text now says so.
+
+### Risk register at `v4.2.4` (2026-12-07) — the one current register
+
+This table replaces the `v4.2.3` register and the register changes in the follow-ups of
+2026-12-07 (2)–(5). Earlier tables stay as written, as history. Same scale (B3/B4) and rule: an
+actual residual is given only where the treatment was carried out and checked. Columns as B5.
+
+Top three by actual residual:
+- R-05, MEDIUM (4);
+- R-04, MEDIUM (3), accepted;
+- R-01, R-02, R-03, LOW (2) each.
+
+| Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Expected residual | Actual residual | Owner, next step | Acceptance & contingency | Trigger |
+|---|---|---|---|---|---|---|---|---|---|
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Clean run by a member other than the author: Josef Glogar, new clone on macOS, 558 passed (§ "Follow-up 2026-12-07 (3)"; commit not sent, the count matches `v4.2.4`). The planned dry run by every member was dropped with the oral defence. Commit share (`git shortlog -sn --no-merges v4.2.4`): Adam Vrána 107, Marek Tyl 35 (two identities), Adam Mikoláš 9, Josef Glogar 0 | L=1, I=2 → LOW (2) | **LOW (2)** | Marek Tyl. None before submission | Acceptance: Adam Vrána. Contingency: README § "Run" is the reproduction path; an outsider also followed it (C12, 2026-12-06) | a member cannot run the suite from the README |
+| R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag; tag CI of `v4.2.4` green, 558 passed (run 47719899687) | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red run on a tag is reported as an open issue, never as Verified | any red run is recorded here, not re-run silently |
+| R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | As at `v4.2.3`; it occurred once more in the `v4.2.4` audit and was handled as its contingency says (§ "Release `v4.2.4`") | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red date-dependent test is fixed like F2, never skipped | a failing test with an empty diff; the DST change 2027-03-28 |
+| R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site in `v4.2.4` (§ "Release `v4.2.4`"). DD-T9 keeps the race test | L=1, I=3 → MEDIUM (3), accepted | **MEDIUM (3)**, accepted | Adam Vrána | Acceptance: Adam Vrána. Contingency: the exclusion constraint still guarantees BR-02 | a diff adds a `transition(` call site |
+| R-05 spec ↔ code gaps (preconditions, other doors) | Scope / Requirements | MEDIUM (4) | MITIGATE | As at `v4.2.3`. The trigger fired in `v4.2.4` (paths that book or free a slot changed: waitlist accept, join-request accept, weekly series); covered by the regression tests named in `CHANGELOG.md` § 4.2.4. The list of paths that free a slot has still not been reviewed by someone other than its author | L=1, I=2 → LOW (2) | **MEDIUM (4)** until that review | Marek Tyl | Acceptance: the whole team. Contingency: a gap that is found is fixed or listed as an open issue, as CR-01a was | a new endpoint that moves, frees or ends a reservation; a VE test that covers one court kind only |
+| R-06 push service during a demo | External dependency | LOW (2) | ACCEPT | In-app inbox as contingency | L=2, I=1 → LOW (2) | **LOW (2)**, accepted | Adam Vrána | Acceptance: Adam Vrána. Contingency: show the outbox row and the delivery state instead | a push delivery in state `FAILED` |
+| R-07 approval request without a deadline | Technical / Quality | MEDIUM (3) | MITIGATE | Check constraint + migration `0007` + 4 tests (`v4.2.1`) | L=1, I=1 → LOW (1) | **LOW (1)** | Josef Glogar | Acceptance: Josef Glogar. Contingency: the database refuses the commit | an `IntegrityError` naming `reservation_pending_approval_has_deadline` |
+| R-08 late push behind `SKIP LOCKED` | Release / Operation | LOW (2) | ACCEPT | ADR-005 design; one worker process | L=2, I=1 → LOW (2) | **LOW (2)**, accepted | Adam Mikoláš | Acceptance: Adam Mikoláš. Contingency: a skipped row stays `PENDING` and is sent in a later cycle | a second worker process |
+| R-09 C12 cannot be run in time | External dependency / Schedule | HIGH (6) | MITIGATE | Exploratory session 2026-12-06 (no readback) and the method-A session 2026-12-07 with readback, A1 and A2 successful (§ "Follow-up 2026-12-07 (5)") | L=1, I=3 → MEDIUM (3) | **CLOSED**: the event can no longer occur | Marek Tyl | — | — |
+
+**Open issues (they already happened; not risks):**
+- I-1: closed 2026-12-07 — the CR-01 Change Card has a challenging peer review (§ "Follow-up
+  2026-12-07 (4)"), but it came after implementation and release, and A-07 (the 2 h value) is now
+  challenged and open for a team decision. CR-01a (PR #109) has no separate review.
+- I-2: Josef Glogar's and Adam Mikoláš's approval of spec v0.4 is verbal only.
+- I-3: closed 2026-12-07 (clean checkout by Josef Glogar).
+- I-4: closed in `v4.2.2`.
+- I-5: `/health` does not check the database (C10, accepted).
+- I-6: the contributions are uneven (see R-01's commit share); recorded, not treated.
+- I-7 (new, from C12 on 2026-12-07): cancelling is only under "More actions"; the participant
+  first tried the side panel and "View card". UX finding, no change before submission.
 
 ### Release `v4.2.5` (2026-12-07)
 

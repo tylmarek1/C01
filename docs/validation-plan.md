@@ -54,8 +54,8 @@ skutečně zajistit kurt a zrušit rezervaci, a pozná správně, kdy je hotovo?
 
 | Úloha | Čas / pozorované akce | Nápověda | Co si účastník myslí | Skutečný readback | Interpretace |
 |---|---|---|---|---|---|
-| A1 | *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** | *až po provedení* |
-| A2 | *nezjištěno* | *nezjištěno* | *nezjištěno* | **NOT RUN** | *až po provedení* |
+| A1 | provedeno 2026-12-07, viz § „C12“ → „Záznam“ | žádná | „hotovo“ | `CONFIRMED` | úspěch |
+| A2 | provedeno 2026-12-07, viz § „C12“ → „Záznam“ | žádná | „hotovo“ | `CANCELLED`, slot volný | úspěch, se zaváháním |
 
 ## B — Strukturovaný rozhovor + použití produktu
 
@@ -200,32 +200,38 @@ jen změna CR-01a: přesun rezervace podléhá storno lhůtě a karta rezervace 
 začátkem schová „Reschedule“ stejně jako „Cancel“. Úlohy A1/A2 rezervaci nepřesouvají a A2 ruší
 rezervaci 2 dny předem, takže kroky ani očekávané výsledky se nemění.
 
-*Úprava 2026-12-07, zapsaná před sezením:* verze pro sezení je **`v4.2.4`** (opravy z auditu kódu,
+*Úprava 2026-12-07 (commit `22cc8ce`, 00:43), zapsaná **během** průzkumného sezení 2026-12-06
+(to běželo na `v4.2.3`, viz níže) a **před** sezením metodou A 2026-12-07:* verze pro sezení je **`v4.2.4`** (opravy z auditu kódu,
 `CHANGELOG.md` § 4.2.4). Create, Confirm a Cancel se nemění; v kartě rezervace se změnilo jen to,
 kdy se zobrazí menu „More actions“ (nově se počítá i položka check-in) a že „dnes“ bere sdílené
 hodiny. A2 vede přes „More actions → Cancel“ na rezervaci 2 dny předem, kde menu bylo i dřív, takže
 kroky ani očekávané výsledky A1/A2 se nemění. Text v patičce už neuvádí pevnou otevírací dobu.
 
-**Záznam (vyplní se po provedení, ne dřív):**
+**Záznam (vyplněno po provedení 2026-12-07):**
+
+Surový zápis ze sezení: `docs/logs/c12-session-notes-2026-12-07.md`. Výchozí stav:
+`docs/logs/c12-prepare-2026-12-07.txt`. Readback beze změn: `docs/logs/c12-readback-2026-12-07.txt`.
 
 | Položka | Hodnota |
 |---|---|
-| Datum, commit/tag | *nezjištěno* |
-| Účastník a role | P1, proxy hráče: *doplnit, zda student jiného týmu* |
-| A1: akce, chyby, pomoc, čas, co si P1 myslí | *nezjištěno* |
-| A1: readback (stav, kurt, čas) | **NOT RUN** |
-| A2: akce, chyby, pomoc, čas, co si P1 myslí | *nezjištěno* |
-| A2: readback (stav, dostupnost) | **NOT RUN** |
-| B2, B3: doslovně | *nezjištěno* |
-| Zjištění: co fungovalo, co ne, které tvrzení to podporuje / zpochybňuje | *až po provedení* |
-| Rozhodnutí: ponechat / změnit / dál ověřit | *až po provedení* |
-| Omezení | jeden proxy účastník; lokální instance; nic o kapacitě ani dlouhodobém používání |
+| Datum, commit/tag | 2026-12-07 21:48–21:57 (Europe/Prague), osobně. Commit `d23d625` = kód `v4.2.4` (`git diff v4.2.4 d23d625 -- backend/src frontend/src` je prázdný). Notebook Marka Tyla, Windows 11, PostgreSQL 16 v Dockeru (port 55432); čistá DB, seed a `c12_kit.py prepare 1` ve 21:23; D = 2026-12-09 |
+| Účastník a role | **P1** (číslo podle `c12_kit.py prepare 1`; jiná osoba než P1 ze sezení 2026-12-06), proxy hráče: kamarád Marka Tyla, mimo tým, Courtly předtím **nikdy neviděl**; ústní souhlas. Facilitátor Marek Tyl; průběh diktoval do Claude Code, který ho zapisoval s časem přijetí zprávy |
+| A1: akce, chyby, pomoc, čas, co si P1 myslí | Přihlášení z karty bez problému → Courts → Tennis Court 1 → středa, slot 18:00 → „Reserve slot“ → v dialogu „Confirm“ → přehled. **Zaváhání:** překvapila ho náhlá změna obrazovky po výběru slotu. Chyby žádné, **pomoc žádná**. Čas: start 21:48, „hotovo“ 21:51 (~3 min včetně přihlášení). Přesvědčení: řekl „hotovo“ na přehledu, další výrok o stavu nezaznamenán |
+| A1: readback (stav, kurt, čas) | `cbec0e0b…` Tennis Court 1, 2026-12-09 18:00–19:00, **`CONFIRMED`**, historie CREATED → CONFIRMED; readback 21:57:11, 6 min po „hotovo“ → **úspěch A1** podle předem daného kritéria (přesvědčení = skutečný stav) |
+| A2: akce, chyby, pomoc, čas, co si P1 myslí | Přehled → klik na volejbalovou rezervaci → boční panel; **nevěděl, jak pokračovat**, hledal; „View card“ ho poslalo na kartu kurtu, kde nic ke zrušení nenašel (**slepá cesta**) → zpět do přehledu → napodruhé si všiml tří teček (More actions) → Cancel → v dialogu „Yes, cancel it“. **Pomoc žádná.** Čas: start 21:51, „hotovo“ 21:54 (~3 min) |
+| A2: readback (stav, dostupnost) | `caff8266…` Volleyball Court 2026-12-09 20:00–21:00, **`CANCELLED`**, historie CREATED → CONFIRMED → CANCELLED; `GET /courts/{id}/availability?date=2026-12-09` → `busy: []` → **úspěch A2** |
+| B2, B3: doslovně | **Není doslovně** (odchylka, viz Omezení), parafráze facilitátora: B2 — potřeboval by vědět, že je rezervace potvrzená. B3 — čekal by, že to tam bude někde jasně zobrazeno |
+| Zjištění: co fungovalo, co ne, které tvrzení to podporuje / zpochybňuje | **Podporuje** tvrzení `SUBMISSION.md` §3: člověk, který Courtly neviděl, zajistil kurt (Create → Confirm) a rezervaci zrušil bez pomoci a jeho „hotovo“ odpovídá uloženému stavu. Hledaný neúspěch A1 (hotovo jen s holdem) **nenastal**: potvrzovací dialog po „Reserve slot“ ho dovedl k Confirm. **Zpochybňuje** objevitelnost zrušení: akce je jen v menu „More actions“ (tři tečky), boční panel a „View card“ ji nenabízejí; stejné místo jako v pilotu. B2 a B3 potvrzují, že účastník čeká výslovně zobrazený stav „potvrzeno“ / „čeká na rozhodnutí“, což aplikace ukazuje štítkem stavu (u B3 v tomto sezení neověřeno, kurt se schválením nebyl součástí úloh) |
+| Rozhodnutí: ponechat / změnit / dál ověřit | **Ponechat** Create → Confirm (bez nálezu). **Zrušení: dál ověřit, neměnit teď**: jeden účastník, jedna slepá cesta, úloha splněna bez pomoci; kandidát na změnu (akce „Cancel“ přímo v bočním panelu rezervace) se zapisuje jako UX nález, ne jako vada. Před odevzdáním se kód nemění |
+| Omezení | jeden proxy účastník, kamarád člena týmu (možné zkreslení ve prospěch aplikace); lokální instance; B2/B3 jen jako parafráze, ne doslovně; časy = čas přijetí diktátu, ne přesné časy akcí; výroky účastníka během úloh kromě „hotovo“ nezaznamenány; nic o kapacitě, souběhu ani dlouhodobém používání |
 
 ### Provedené sezení 2026-12-06 — průzkumné, **odchylka od protokolu** (zapsáno 2026-12-07)
 
 Zdroj: dva nezávislé zápisy z hovoru (Adam Vrána, Adam Mikoláš), shodné. Zapsáno tak, jak je
 tým předal; nic nepřidáno. Tabulka „Záznam“ výše (metoda A, úlohy A1/A2) tímto **není**
-vyplněná: plánované sezení metodou A zatím neproběhlo.
+vyplněná: plánované sezení metodou A zatím neproběhlo. *(Doplněno 2026-12-07: sezení metodou A
+s readbackem proběhlo 2026-12-07 s jiným účastníkem, tabulka „Záznam“ výše je vyplněná; bod (2)
+rozhodnutí níže je tím splněný, bod (1) ne: readback z instance P1 neproběhl.)*
 
 | Položka (C12 §3) | Hodnota |
 |---|---|
