@@ -40,7 +40,7 @@ changes in § "Follow-up 2026-12-08" of `docs/evidence-and-evolution.md`.
 
 | Report (6.12.2026) | Now | Evidence |
 |---|---|---|
-| P1 C12 NOT RUN, R-09 HIGH (6) | **Done** 2026-12-07: method A with three participants outside the team and readback; R-09 closed | `docs/validation-plan.md` § "C12"; evidence § "Follow-up 2026-12-07 (5)", "(6)" |
+| P1 C12 NOT RUN, R-09 HIGH (6) | **Done**: method A with four participants outside the team and readback (2026-12-07 on `v4.2.4`, 2026-12-08 one on `v4.2.6`); R-09 closed | `docs/validation-plan.md` § "C12"; evidence § "Follow-up 2026-12-07 (5)", "(6)", "Follow-up 2026-12-08 (2)" |
 | P2 clean checkout by another member NOT RUN, R-01 NOT VERIFIED | **Done** 2026-12-07 (Josef Glogar, macOS, 558 passed, reported); R-01 MEDIUM (3) | § "Follow-up 2026-12-07 (3)", "Follow-up 2026-12-08" |
 | P3 peer review CR-01 PENDING (I-1) | **Done** 2026-12-07, after implementation; A-07 challenged | `docs/intent-and-change.md` § "Peer review (2026-12-07)" |
 | P4 tag `final-submission` + ZIP | done with the submission | `SUBMISSION.md` §1 |
