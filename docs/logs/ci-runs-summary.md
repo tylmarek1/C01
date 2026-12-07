@@ -204,6 +204,15 @@ docs | gen-code-reference.py --check green
 ```
 
 
+## 47921838757 — PR #122 at ab2bf6d (release-candidate commit of v4.2.5; logged 2026-12-08)
+
+`ab2bf6d pull_request success 2026-12-07T21:20:52Z`
+
+```
+backend | 561 passed, 2 warnings in 297.31s (0:04:57)
+frontend | ✓ built in 672ms; lint: Found 6 warnings and 0 errors
+```
+
 ## 47924737044 — PR #122 at e2c2dfe (concurrent-session fixes, release candidate v4.2.5)
 
 ```

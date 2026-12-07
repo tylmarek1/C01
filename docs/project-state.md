@@ -34,8 +34,8 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C03 | **DONE** (assignment: `docs/course/C03.md`). Part A + B–L in `docs/architecture-and-decisions.md` (§ "C03 Part A", § "C03 — Architecture", ADR-005); evidence (M) in `docs/evidence-and-evolution.md` § "C03 — Architecture Evidence". Commit/tag: implementation merged to `main` in PR #71 (`da3158d`), tag `c03-architecture`. Follow-up 2026-10-08 (PR #76): waitlist accept, the one path that bypassed the Lifecycle, now goes through it (amendment at the end of `docs/architecture-and-decisions.md`). No C03 item open |
 | C04 | **Does not exist**: C03 took its place in the course (stated by the team, 2026-10-12) |
 | C06 | **DONE** (assignment: `docs/course/C06.md`). Assessed by HAH on `v4.1.0`; owner disposition (F1, F2 accepted and fixed, F3 rejected candidate) in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment"; fixes in tag `v4.1.1` |
-| C07–C08 | **DONE, refreshed for the final submission** (assignment: `docs/course/C07-C08.md`). Presented 2026-11-01 on `v4.1.0` from files outside the repo (kept unchanged in `docs/cp1-presented-2026-11-01/`; what they got wrong: `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29"). CP1 is graded from the final submission (no defence), so A and C were rebuilt on `v4.2.3` in `docs/cp1-final-2026-12/` (A written, five steps; C the six-slide template). B: the one current register R-01…R-09 + open issues, § "Risk register at `v4.2.3`" |
-| C08 | **DONE; peer review 2026-12-07, after implementation (A-07 challenged)** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card `docs/intent-and-change.md` § "C08 / CR-01" (ACCEPT A); TC-C08-01/02 PASS on the before baseline (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). PR #100 merged by Josef Glogar (non-author) 2026-11-30, without review comments; the Change Card's peer review (C08 DoD) is still PENDING |
+| C07–C08 | **DONE, refreshed for the final submission** (assignment: `docs/course/C07-C08.md`). Presented 2026-11-01 on `v4.1.0` from files outside the repo (kept unchanged in `docs/cp1-presented-2026-11-01/`; what they got wrong: `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29"). CP1 is graded from the final submission (no defence), so A and C were rebuilt on `v4.2.3` in `docs/cp1-final-2026-12/` (A written, five steps; C the six-slide template). B: the register A and C were written against, § "Risk register at `v4.2.3`"; current at submission: § "Risk register at `v4.2.4`" with § "Follow-up 2026-12-08" (R-01…R-10, I-1…I-9) |
+| C08 | **DONE; peer review 2026-12-07, after implementation (A-07 challenged)** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card `docs/intent-and-change.md` § "C08 / CR-01" (ACCEPT A); TC-C08-01/02 PASS on the before baseline (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). PR #100 merged by Josef Glogar (non-author) 2026-11-30, without review comments; the Change Card's peer review (C08 DoD) was done 2026-12-07, after implementation (`docs/intent-and-change.md` § "Peer review (2026-12-07)") |
 | C09 | **DONE, release decision CONDITIONAL** (assignment: `docs/course/C09.md`): CR-01 in PR #102 (merged by Adam Vrána), release `v4.2.0`. CI green; clean clone on a second machine (Windows) found and fixed two portability defects, then 515 passed. Spec v0.4 approved by all four (2026-12-05). Open: nothing for step 5 — the clean checkout by a member other than the author ran 2026-12-07 (Josef Glogar, macOS, 558 passed). Record: `docs/evidence-and-evolution.md` § "C09" and its follow-ups |
 | C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gap: `/health` does not check the database (accepted). The graceful-shutdown log, NOT VERIFIED on 2026-11-29, was run on 2026-12-05 with the app now logging its worker start/stop (`docs/logs/c10-restart-windows-2026-12-05.log`, evidence § "Follow-up 2026-12-05 (2) — one clock per comparison, the C10 restart re-run, CI history") |
 | C11 | **DONE** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D (merged PR #101) |
@@ -101,7 +101,7 @@ v0.2") now holds formally, not just behaviourally.
 
 - **Final submission:** the `final-submission` tag and the ZIP (`SUBMISSION.md` §1).
 - **A-07 challenged** by the CR-01 peer review (2026-12-07): 2 h vs. the 15-min lead/offer windows and the 2 h reminder; the manager path for illness. Open for a team decision.
-- **Risks:** none NOT VERIFIED. R-09 closed by the C12 session of 2026-12-07; R-01 LOW (2) after Josef Glogar's clean run; highest is R-05 MEDIUM (4) (`docs/evidence-and-evolution.md` § "Risk register at `v4.2.4`").
+- **Risks:** none NOT VERIFIED. R-09 closed by the C12 sessions of 2026-12-07; R-01 MEDIUM (3) (a reported clean run, knowledge still concentrated); highest is R-05 MEDIUM (4); new R-10 LOW (2), accepted (`docs/evidence-and-evolution.md` § "Risk register at `v4.2.4`" + § "Follow-up 2026-12-08").
 - R-07 (deadline guard for `PENDING_APPROVAL`) was treated on 2026-12-05: check
   constraint + migration 0007 + tests, residual LOW (1)
   (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-05 — R-07 treated").
@@ -134,11 +134,11 @@ where, so a session doesn't have to search for them.
 
 ## Latest verification
 
-- **Latest:** release `v4.2.5` (2026-12-07). `cd backend && uv run pytest -q` against real
+- **Latest:** release `v4.2.6` (2026-12-08). `cd backend && uv run pytest -q` against real
   PostgreSQL 16 runs in CI on every PR, push to `main` and tag
   (`.github/workflows/ci.yml`; summaries kept in `docs/logs/ci-runs-summary.md`). The count and
-  the run ids are in `docs/evidence-and-evolution.md` § "Release `v4.2.5`".
-  `v4.2.5`: **561 passed** (tag run 47925846362, PR run 47924737044; locally 561 passed on Linux); `v4.2.4`: 558 passed (tag run 47719899687, PR run 47718827563; locally 558 passed on Linux); `v4.2.3`: 526 passed (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
+  the run ids are in `docs/evidence-and-evolution.md` § "Release `v4.2.6`" and `docs/logs/ci-runs-summary.md`.
+  `v4.2.6`: tag CI in `docs/logs/ci-runs-summary.md` (562 tests: + VE-03.6b); `v4.2.5`: 561 passed (tag run 47925846362, PR run 47924737044; locally 561 passed on Linux); `v4.2.4`: 558 passed (tag run 47719899687, PR run 47718827563; locally 558 passed on Linux); `v4.2.3`: 526 passed (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
   runs in the same CI. Lint shows only the known `only-export-components` warnings.
 - Locally on Windows (Docker PostgreSQL on port 55432): `docs/logs/pytest-local-windows-2026-12-05.txt`.
 - History of the counts, each true only for its tag and date:
@@ -159,18 +159,20 @@ points to it. Newest sections:
   audit-listener defect) and "Follow-up 2026-12-05 (2) — further corrections to earlier entries";
 - "Follow-up 2026-12-05 (3)": CR-01a and corrections; "Follow-up 2026-12-05 (4)" and "(5)":
   documentation corrections, the AC-07 UI check;
-- "Risk register at `v4.2.3`": R-01…R-09 + open issues I-1…I-6 (history); "Risk register at `v4.2.4`": the current one, I-1…I-7;
+- "Risk register at `v4.2.3`": R-01…R-09 + open issues I-1…I-6 (history); "Risk register at `v4.2.4`": the current one, I-1…I-7, with the changes in "Follow-up 2026-12-08" (R-01, R-05, R-10, I-8, I-9);
 - "Release `v4.2.2`" and "Release `v4.2.3`";
 - "Follow-up 2026-12-06": LMS cross-check (course copies, deadline), a local re-run, the documentation wiki;
 - "Follow-up 2026-12-06 (2)": G-01 closure recorded;
-- "Follow-up 2026-12-07": every function documented, the code audit; "Release `v4.2.4`".
+- "Follow-up 2026-12-07": every function documented, the code audit; "Release `v4.2.4`";
+- "Follow-up 2026-12-07 (2)"…"(6)": C12 sessions, clean checkout, CR-01 peer review; "Release `v4.2.5`";
+- "Release `v4.2.6`" and "Follow-up 2026-12-08": the independent review, the team walk-through on `v4.2.5`, register changes.
 
 Earlier sections cover C01 … C10 in course order. The C08 Change Card and its amendment
 CR-01a are in `docs/intent-and-change.md`.
 
 ## Latest relevant commit
 
-Release **v4.2.5** (2026-12-07): backend 0.5.5, frontend 4.2.3 (defects from a multi-agent browser simulation: chat WebSocket exhausting the DB pool, CORS-less 500s, sign-out on an outage), schema `0007` (`docs/evidence-and-evolution.md` § "Release `v4.2.5`"). Before it, release **v4.2.4** (2026-12-07): backend 0.5.4, frontend 4.2.2 (defects from the code audit, every function documented), schema `0007`. Before that, release **v4.2.3** (2026-12-05): backend 0.5.3, frontend 4.2.1 (C08 CR-01a: reschedule bound by the cancellation cutoff). Before that, release **v4.2.2** (2026-12-05): backend 0.5.2 (one clock per comparison, the audit-listener fix, worker start/stop log). Before that, release **v4.2.1** (2026-12-05): backend 0.5.1 (R-07 guard, schema `0007`). Before that, release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
+Release **v4.2.6** (2026-12-08): frontend 4.2.4, backend 0.5.6 (the misleading "no longer available" toast after confirming, VE-03.6b, spec errata; § "Release `v4.2.6`"). Before it, release **v4.2.5** (2026-12-07): backend 0.5.5, frontend 4.2.3 (defects from a multi-agent browser simulation: chat WebSocket exhausting the DB pool, CORS-less 500s, sign-out on an outage), schema `0007` (`docs/evidence-and-evolution.md` § "Release `v4.2.5`"). Before it, release **v4.2.4** (2026-12-07): backend 0.5.4, frontend 4.2.2 (defects from the code audit, every function documented), schema `0007`. Before that, release **v4.2.3** (2026-12-05): backend 0.5.3, frontend 4.2.1 (C08 CR-01a: reschedule bound by the cancellation cutoff). Before that, release **v4.2.2** (2026-12-05): backend 0.5.2 (one clock per comparison, the audit-listener fix, worker start/stop log). Before that, release **v4.2.1** (2026-12-05): backend 0.5.1 (R-07 guard, schema `0007`). Before that, release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
 (the C09 release of C08 CR-01, plus the C10 database-outage fix; see
 `CHANGELOG.md`). Before it, release **v4.1.2** (2026-11-02) was the C07–C08
 reporting baseline. `v4.1.1` holds the C06 fixes. The C06 assessed baseline was `v4.1.0` (`4a23dc1`).

@@ -5,24 +5,24 @@ from datetime import timedelta
 
 from reservations.models import UserRole
 
-# How many PENDING/PENDING_APPROVAL/CONFIRMED/CHECKED_IN reservations a user may hold at once.
+# How many PENDING/PENDING_APPROVAL/CONFIRMED/CHECKED_IN reservations a user may hold at once (BR-07).
 MAX_ACTIVE_RESERVATIONS = {
     UserRole.PLAYER: 3,
     UserRole.VENUE_MANAGER: 1000,
     UserRole.ADMIN: 1000,
 }
 
-# A reservation can't start further out than this...
+# Booking window (BR-05): a reservation can't start further out than this...
 MAX_ADVANCE_DAYS = 14
 # ...nor closer than this (no booking a slot that's already started, or about to).
 MIN_LEAD_MINUTES = 15
 
-# A fresh PENDING reservation must be confirmed within this window or it expires.
+# A fresh PENDING reservation must be confirmed within this window or it expires (BR-06, A-01).
 HOLD_MINUTES = 5
 HOLD_DURATION = timedelta(minutes=HOLD_MINUTES)
 
 # A request awaiting a manager's approval lapses after this long (or when the
-# slot starts, whichever is first) — see approval_service.approval_deadline.
+# slot starts, whichever is first; BR-12) — see approval_service.approval_deadline.
 # No external source for 24 h: assumption A-05 in docs/specification.md.
 APPROVAL_WINDOW_HOURS = 24
 APPROVAL_WINDOW = timedelta(hours=APPROVAL_WINDOW_HOURS)

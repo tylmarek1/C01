@@ -22,7 +22,7 @@ nesmí ztratit při souběhu ani při výpadku push služby.
 |---|---|
 | Požadavky | **REQ-04** (kdy je Confirm přijat a co z něj vznikne podle kurtu), **REQ-05** (vypršelý hold nejde potvrdit), **REQ-07** (souběžné změny jedné rezervace proběhnou postupně, terminální stav se nepřepíše) |
 | Hlavní scénář | kroky 1–6; 5a běžný kurt → `CONFIRMED`, 5b kurt se schvalováním → `PENDING_APPROVAL` + termín + notifikace správcům |
-| Alternativy a chyby | jiný stav než `PENDING`, vypršelý hold, neaktivní kurt, cizí uživatel → stav se nemění; souběh Confirm ‖ Cancel → vždy `CANCELLED` |
+| Alternativy a chyby | jiný stav než `PENDING`, vypršelý hold, neaktivní kurt, cizí uživatel → stav se nemění; souběh Confirm ‖ Cancel → vždy `CANCELLED` (mimo storno lhůtu; uvnitř ní rozhodne první zápis, VE-03.6b) |
 | Akceptační příklady | VE-03.1…VE-03.10 (tabulka přímo pod OP-03) |
 
 ## 3. Pravidla a stavový model
@@ -84,6 +84,7 @@ Co se po C05 změnilo, je zapsané jako dodatky na konci téže sekce, ne přepi
 | Hlavní scénář na běžném kurtu, slot zůstává blokovaný | `test_ve_03_1_*` v [`test_spec_baseline.py`](../../backend/tests/test_spec_baseline.py) |
 | Chyby: jiný stav, vypršelý hold, neaktivní kurt, cizí uživatel | `test_ve_03_2_*` … `test_ve_03_5_*` (tamtéž) |
 | Souběh Confirm ‖ Cancel → vždy `CANCELLED` (REQ-07) | `test_ve_03_6_confirm_racing_cancel_always_ends_cancelled` |
+| Týž souběh uvnitř 2h storno lhůty → jeden konzistentní výsledek (VE-03.6b) | `test_ve_03_6b_confirm_racing_cancel_inside_the_cutoff_has_one_consistent_outcome` |
 | Vypršení holdu workerem | `test_ve_03_3_*`, `test_ve_03_7_*` |
 | Kurt se schvalováním, notifikace jen správcům daného areálu, správce za hráče, Confirm není schválení | `test_ve_03_8*`, `test_ve_03_9_*`, `test_ve_03_10_*` v [`test_approval_api.py`](../../backend/tests/test_approval_api.py) |
 | Rozhodovací tabulka Confirm, hranice termínu, postconditions a „vše nebo nic“ | `test_dd_t2_*`, `test_dd_t3_*`, `test_dd_t7_*` v [`test_lifecycle.py`](../../backend/tests/test_lifecycle.py) (DD-T1…T9) |
@@ -100,7 +101,7 @@ Spuštění jen této linie: [Rychlý start § 2](02-rychly-start.md#2-jen-testy
 - **Po změně architektury (C03):** [L1](../architecture-and-decisions.md#l1-behaviour-verification-after-the-change-2026-10-05-postgresql-16),
   [C03 evidence](../evidence-and-evolution.md#c03--architecture-evidence).
 - **DD testy (C05):** [C05 DD Verification Evidence](../evidence-and-evolution.md#c05-dd-verification-evidence).
-- **Na odevzdávané verzi:** [`docs/logs/cp1-confirm-thread-v4.2.3.txt`](../logs/cp1-confirm-thread-v4.2.3.txt) a CI.
+- **Na novějších verzích:** běh linie na `v4.2.3` [`docs/logs/cp1-confirm-thread-v4.2.3.txt`](../logs/cp1-confirm-thread-v4.2.3.txt); cesta Confirm se v backendu do `v4.2.6` nezměnila a celá sada běží v CI na každém tagu ([`ci-runs-summary.md`](../logs/ci-runs-summary.md)).
 
 ## 9. Související nálezy a změny
 

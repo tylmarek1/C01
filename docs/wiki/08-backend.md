@@ -2198,18 +2198,18 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
 
   Load a reservation the caller may act on: its owner, or a manager of the court's venue (an admin manages every venue).
 
-  **Args:** lock: take a row lock (`SELECT ... FOR UPDATE`) — required before any; state change so concurrent transitions on the same reservation are; serialised (REQ-07, `lifecycle.transition`'s contract).
+  **Args:** lock: take a row lock (`SELECT ... FOR UPDATE`) — required before any; state change so concurrent transitions on the same reservation are; serialised (REQ-07, `lifecycle.transition`'s contract); without; it a late Confirm could overwrite a just-committed Cancel.
 
   **Raises:** HTTPException: 404 if the reservation doesn't exist, 403 if the caller; is neither its owner nor a manager of its venue.
 
 
-- **[`def get_reservation_history(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationEvent]`](../../backend/src/reservations/api/reservations.py#L549)**
+- **[`def get_reservation_history(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationEvent]`](../../backend/src/reservations/api/reservations.py#L546)**
 
 
   Audit trail of one reservation: every recorded event (created, state transitions, time changes) in chronological order. Owner or a manager of the court's venue; 403 otherwise, 404 if the reservation doesn't exist.
 
 
-- **[`def confirm_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L568)**
+- **[`def confirm_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L565)**
 
 
   OP-03 Confirm — the player's confirmation of a `PENDING` hold.
@@ -2219,7 +2219,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   The row is locked first (REQ-07). The lifecycle guards return 409 when the hold has expired (BR-06), the court is inactive, or the reservation isn't `PENDING` (REQ-04). Commits on success.
 
 
-- **[`def approve_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L619)**
+- **[`def approve_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L616)**
 
 
   OP-05 Approve — a venue manager accepts a `PENDING_APPROVAL` request.
@@ -2227,7 +2227,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Venue manager or admin only (403 for a player, and 403 for a manager of a different venue — BR-10); 404 if the reservation doesn't exist. The lifecycle returns 409 unless the reservation is `PENDING_APPROVAL`, its approval deadline hasn't passed (BR-12) and the court is active (REQ-08). The row is locked first (REQ-07). On success the reservation becomes `CONFIRMED` — the only way to get there on an approval-required court (BR-11) — the audit event is written and the player is notified.
 
 
-- **[`def reject_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L659)**
+- **[`def reject_reservation(reservation_id: uuid.UUID, db: Session, manager: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L656)**
 
 
   OP-06 Reject — a venue manager declines a `PENDING_APPROVAL` request; the slot is released.
@@ -2235,7 +2235,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Venue manager or admin only (403 for a player, and 403 for a manager of a different venue — BR-10); 404 if the reservation doesn't exist. The lifecycle returns 409 unless the reservation is `PENDING_APPROVAL` and its approval deadline hasn't passed (REQ-09). The row is locked first (REQ-07). On success the reservation becomes `REJECTED`, any payment is queued for refund (ADR-010), the player is notified and the freed slot is offered to the first waitlisted player.
 
 
-- **[`def check_in_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L705)**
+- **[`def check_in_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L702)**
 
 
   Mark a `CONFIRMED` reservation as `CHECKED_IN` (the player has arrived).
@@ -2243,7 +2243,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing). 409 from the lifecycle if the reservation isn't `CONFIRMED`. Locks the row first so a concurrent Cancel can't interleave (REQ-07); writes the audit event and commits.
 
 
-- **[`def cancel_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L727)**
+- **[`def cancel_reservation(reservation_id: uuid.UUID, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L722)**
 
 
   OP-04 Cancel — withdraw a `PENDING` hold, a `PENDING_APPROVAL` request or a `CONFIRMED` booking.
@@ -2251,7 +2251,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing). BR-03 applies: only those three states and strictly before the start (409 otherwise); a player — but not a manager of the venue or an admin — can cancel a `CONFIRMED` booking only before `start − CANCEL_CUTOFF` (409 after). The row is locked first (REQ-07). The transition writes an audit event and queues a refund of any payment (ADR-010); the owner is notified and the freed slot is offered to the first waitlisted player. Commits on success.
 
 
-- **[`def reschedule_reservation(reservation_id: uuid.UUID, payload: ReservationReschedule, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L782)**
+- **[`def reschedule_reservation(reservation_id: uuid.UUID, payload: ReservationReschedule, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L777)**
 
 
   Move a `PENDING` or `CONFIRMED` reservation to a different time on the same court.
@@ -2261,13 +2261,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   The price is re-quoted for the new slot, a `TIME_CHANGED` audit event and a notification are written, and the old slot is offered to the waitlist. The status (and a PENDING hold's deadline) is unchanged.
 
 
-- **[`def list_guests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationGuest]`](../../backend/src/reservations/api/reservations.py#L885)**
+- **[`def list_guests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[ReservationGuest]`](../../backend/src/reservations/api/reservations.py#L880)**
 
 
   Guests on a reservation in invitation order. Owner or a manager of the court's venue; 403 otherwise, 404 if missing.
 
 
-- **[`def invite_guest(reservation_id: uuid.UUID, payload: GuestInvite, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L905)**
+- **[`def invite_guest(reservation_id: uuid.UUID, payload: GuestInvite, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L900)**
 
 
   Add a registered user (by `user_id` or `email`) as a guest on a reservation.
@@ -2275,13 +2275,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing). 409 if the reservation is no longer `PENDING`, `CONFIRMED` or `CHECKED_IN`, if it already has `MAX_GUESTS_PER_RESERVATION` guests, if the invitee is the booker, or if they are already invited (unique constraint); 404 if no account matches. Notifies the invitee, re-evaluates the inviter's achievements, and commits.
 
 
-- **[`def remove_guest(reservation_id: uuid.UUID, user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/reservations.py#L982)**
+- **[`def remove_guest(reservation_id: uuid.UUID, user_id: uuid.UUID, db: Session, current_user: User) -> None`](../../backend/src/reservations/api/reservations.py#L977)**
 
 
   Remove a guest from a reservation (204). Owner or a manager of the court's venue (403 otherwise); 404 if the reservation or the guest isn't found.
 
 
-- **[`def set_open_to_join(reservation_id: uuid.UUID, payload: ReservationOpenUpdate, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L1004)**
+- **[`def set_open_to_join(reservation_id: uuid.UUID, payload: ReservationOpenUpdate, db: Session, current_user: User) -> Reservation`](../../backend/src/reservations/api/reservations.py#L999)**
 
 
   Open or close a `CONFIRMED` reservation for "find a partner" join requests.
@@ -2289,13 +2289,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise, 404 if missing); 409 unless the reservation is `CONFIRMED`. The note is kept only while the game is open. Opening it also records an `OPENED_GAME` activity-feed event. Commits.
 
 
-- **[`def list_join_requests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[JoinRequest]`](../../backend/src/reservations/api/reservations.py#L1042)**
+- **[`def list_join_requests(reservation_id: uuid.UUID, db: Session, current_user: User) -> list[JoinRequest]`](../../backend/src/reservations/api/reservations.py#L1037)**
 
 
   Join requests received for a reservation, oldest first. Owner or a manager of the court's venue; 403 otherwise, 404 if missing.
 
 
-- **[`def request_to_join(reservation_id: uuid.UUID, payload: JoinRequestCreate, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1062)**
+- **[`def request_to_join(reservation_id: uuid.UUID, payload: JoinRequestCreate, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1057)**
 
 
   Ask to join another player's open game as a guest.
@@ -2303,7 +2303,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Any authenticated user except the booker. 404 if the reservation doesn't exist; 409 if it isn't `CONFIRMED` and open to join, if the caller is the host or already a guest, if the game is full, or if the caller already sent a request (unique constraint). Creates a `PENDING` join request, notifies the booker, and commits.
 
 
-- **[`def accept_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L1131)**
+- **[`def accept_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> ReservationGuest`](../../backend/src/reservations/api/reservations.py#L1126)**
 
 
   Accept a pending join request: the requester becomes a guest.
@@ -2311,7 +2311,7 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise). 404 if the reservation or the request (on this reservation) isn't found; 409 if the request was already answered, the reservation is no longer `CONFIRMED` and open to join (the same condition as sending a request), it already has `MAX_GUESTS_PER_RESERVATION` guests, or the requester is already a guest. Marks the request `ACCEPTED`, notifies the requester, re-evaluates their achievements, and commits.
 
 
-- **[`def decline_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1200)**
+- **[`def decline_join_request(reservation_id: uuid.UUID, request_id: uuid.UUID, db: Session, current_user: User) -> JoinRequest`](../../backend/src/reservations/api/reservations.py#L1195)**
 
 
   Decline a pending join request and notify the requester.
@@ -2319,13 +2319,13 @@ Covers the reservation lifecycle operations of the specification (OP-01 Create, 
   Owner or a manager of the court's venue (403 otherwise). 404 if the reservation or the request (on this reservation) isn't found; 409 if the request was already answered.
 
 
-- **[`def download_reservation_ics(reservation_id: uuid.UUID, db: Session, current_user: User) -> Response`](../../backend/src/reservations/api/reservations.py#L1235)**
+- **[`def download_reservation_ics(reservation_id: uuid.UUID, db: Session, current_user: User) -> Response`](../../backend/src/reservations/api/reservations.py#L1230)**
 
 
   Download one reservation as an .ics calendar file (attachment). Owner or a manager of the court's venue; 403 otherwise, 404 if missing.
 
 
-- **[`def split_reservation_cost(reservation_id: uuid.UUID, db: Session, current_user: User) -> ReservationSplit`](../../backend/src/reservations/api/reservations.py#L1252)**
+- **[`def split_reservation_cost(reservation_id: uuid.UUID, db: Session, current_user: User) -> ReservationSplit`](../../backend/src/reservations/api/reservations.py#L1247)**
 
 
   A calculator only — nothing is charged. Splits the reservation's `price_total` (the price frozen when it was booked, ADR-009) evenly across the booker and their guests.

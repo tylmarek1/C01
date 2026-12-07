@@ -1550,6 +1550,7 @@ it found is fixed here (`CHANGELOG.md` § 4.2.5).
 | Item | Value |
 |---|---|
 | Versions | backend 0.5.4 → **0.5.5**; frontend 4.2.2 → **4.2.3** |
+| Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 *(row added 2026-12-08; it was missing)* |
 | Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged (no model or migration change) |
 | Locked dependencies | sha256 as stored in git: `backend/uv.lock` `3f3ca04839a1dc0c…`, `frontend/package-lock.json` `ca46b71634de0afb…`. Only the projects' own version fields changed |
 | Built artifacts | `docs/release-build.sh ab2bf6d` (output in `docs/logs/release-build-v4.2.5.txt`). Backend wheel `reservations-0.5.5-py3-none-any.whl` sha256 `f2363d55c2893526dd23b08b62b51bf7f5173da783a1ef0ef1cc489b89818c98`. Frontend `dist/` list hash `e41a2aa4…` for this build only (not byte-reproducible, § "Release `v4.2.2`") |
@@ -1583,3 +1584,67 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 - **`v4.2.5`.** Merged at 22:41, during P4's session; the running instance did not load it.
   The note "C12 with a human participant is still open (R-09)" in § "Release `v4.2.5`" was written
   in parallel with § "Follow-up 2026-12-07 (5)" and is superseded by it.
+
+### Release `v4.2.6` (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.5 → **0.5.6** (docstrings, comments and one test; no behaviour change); frontend 4.2.3 → **4.2.4** |
+| Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged |
+| Locked dependencies | sha256 as stored in git: `backend/uv.lock` `908d210d80f77b0c…`, `frontend/package-lock.json` `47dc01de54ee3bec…` (only the projects' own version fields changed) |
+| Built artifacts | `sh docs/release-build.sh bfed292 <dir>`, two runs in fresh directories (output in `docs/logs/release-build-v4.2.6.txt`). Backend wheel `reservations-0.5.6-py3-none-any.whl` sha256 `b56e0638b4894117f223125cdb7758b804329bf9f74fee851b4278b37ba559a6`, frontend `dist/` list hash `dc79d6a6d29947448557ec25c40766e81e38205532eb88d8c091294c604f6ab0` (75 files), the same in both runs (same machine; `dist/` was not byte-identical across runs at `v4.2.2`, so its reproducibility is still not claimed). An earlier build of `64d2055` (frontend fix only, backend source identical to `v4.2.5`) gave `v4.2.5`'s wheel hash `f2363d55…` although its commit time differs: the wheel does not depend on `SOURCE_DATE_EPOCH` here. The hashes are for `bfed292`; the tag points to the merge commit, whose content under `backend/` and `frontend/` is the same. The script needs `git archive`, so it runs from a clone, not from the ZIP |
+| Defect fixed | After "Confirm booking" (or "Confirm later"/close) the booking page showed "That time is no longer available" next to "Reservation confirmed": the `?start=` check of `v4.2.5` ran once more after the hold was cleared, and saw the player's own new booking as taken. Found by the team's walk-through of C12 tasks A1/A2 on `v4.2.5` (§ "Follow-up 2026-12-08"); fixed in `BookCourtPage.tsx`, checked in the browser for both paths; no automated frontend test exists |
+| Also in this release | VE-03.6b (`test_spec_baseline.py`): Confirm‖Cancel inside the 2 h cutoff has one consistent outcome, 20 rounds; spec errata for CR-01b (the specified race outcome inside the cutoff; code behaviour unchanged); rule IDs in `rules.py` comments; duplicated comments folded into docstrings in `api/reservations.py` |
+| Verification | Locally: `pytest -k ve_03_6` 2 passed; frontend build + lint green (only the known `only-export-components` warnings). Full suite: CI on the PR and on the tag (`docs/logs/ci-runs-summary.md`) |
+| Rollback | revert to `v4.2.5`: code only, no schema or data change |
+| Decision | **CONDITIONAL** for the scope of `SUBMISSION.md` §2; the remaining condition is the team decision on A-07 (the 2 h value), not functionality |
+
+### Follow-up 2026-12-08 — independent review of the submission; team walk-through on `v4.2.5`; register changes
+
+- **Review.** Four read-only reviewer agents graded the repository against
+  `docs/course/final-submission.md` (one per group of criteria) on 2026-12-07/08. Their findings
+  that held up when checked are corrected in this release and the documents it touches: the
+  submitted version (`SUBMISSION.md` named `v4.2.4` while `main` held `v4.2.5`), stale counts and
+  run ids, the C12 participant count in "Známá omezení", the spec's race wording after v0.4
+  (a second missed impact of CR-01, recorded as amendment CR-01b in `docs/intent-and-change.md`, with the spec errata), the stale §6 traceability, "Designed: YES" for Create and
+  Check Availability (now PARTLY, with what exists), H2 vs. the C05 structural view, the L1
+  locator, the v0.4 approval date, part B's pointer in the CP1 package, the missing Runtime row
+  and the unlogged CI run 47921838757 of `v4.2.5`.
+- **Team walk-through on `v4.2.5`** (2026-12-07 ~23:40–23:58 Europe/Prague, Claude in Chrome, account
+  `ucastnik3`, commit `9709694` = code `v4.2.5`; verification by the team, **not** C12
+  validation). A1 and A2 as on card A: both done; readback
+  `docs/logs/teamcheck-a1a2-v4.2.5-2026-12-07.txt` (Tennis Court 1 D 18:00 `CONFIRMED`, Volleyball
+  `CANCELLED`; the extra rows are the re-check of the fix below). Found: the misleading "no longer
+  available" toast after confirming (fixed in `v4.2.6`, I-9). After the fix the same path showed
+  only "Reservation confirmed", and "Confirm later" no toast.
+- **What C10 ran on.** Situations 1–3 ran before `v4.2.0` (`9ae1d79`, `e8847bc`); only the restart
+  was re-run on 2026-12-05. `v4.2.5` changed the error path of situation 3 (the catch-all 500 now
+  inside CORS; an exhausted pool is a 503); that change is covered by
+  `test_an_unhandled_500_still_carries_cors_headers` and
+  `test_an_exhausted_connection_pool_is_a_503_with_cors_headers`, not by a re-run of C10.
+- **C12 participant labels.** P1–P3 of 2026-12-06 and P1 of the method-A session of 2026-12-07 are
+  different people (the kit numbers accounts per session); P5 is P1 of 2026-12-06. The P4/P5
+  record now has its prepare output and the facilitator's relayed notes as files
+  (`docs/logs/c12-prepare-2026-12-07-p4-p5.txt`, `docs/logs/c12-session-notes-2026-12-07-p4-p5.md`).
+  P5's B2/B3 answers show knowledge of the application; they are not counted as evidence of
+  discoverability.
+- **Register changes (the register at `v4.2.4` stays current with these):**
+  - **R-01** actual residual **MEDIUM (3)** (L=1, I=3), not LOW (2): the clean run shows that a
+    second member can reproduce the build, but it is his report without a log, and the
+    concentration of knowledge (commit share above) is unchanged. Owner and contingency unchanged.
+  - **R-02** evidence: tag CI of `v4.2.5` (run 47925846362) and of `v4.2.6` (`ci-runs-summary.md`).
+  - **R-05** actual **MEDIUM (4)** = L=2, I=2 (the breakdown was missing).
+  - **R-10 (new) BR-07/BR-08 checked without a lock at Create.** `booking_validation` counts
+    active reservations and looks for a facility block, then inserts; two concurrent Creates by one
+    player on different courts can exceed the limit of 3, and a Create racing a new facility block
+    can produce a reservation inside the block. Category Technical / Quality; initial L=1, I=2 →
+    LOW (2); strategy ACCEPT (the overlap of reservations, BR-02, is always enforced by the
+    database; the window is milliseconds); owner Adam Vrána; contingency: the venue manager cancels
+    the surplus reservation, a facility block can be re-applied; trigger: a player seen with more
+    than 3 active reservations. Actual residual LOW (2), accepted.
+  - **I-8 (closed in `v4.2.5`):** the API stalled after ~15 open chat tabs (pool exhaustion), seen
+    in the multi-agent simulation (§ "Release `v4.2.5`").
+  - **I-9 (closed in `v4.2.6`):** the misleading toast above.
+  - **Top three by actual residual:** R-05 MEDIUM (4); R-01 MEDIUM (3); R-04 MEDIUM (3), accepted.
+    The LOW (2) risks (R-02, R-03, R-06, R-08, R-10) are tied below them.
