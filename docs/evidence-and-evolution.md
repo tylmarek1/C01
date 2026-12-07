@@ -1648,3 +1648,20 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   - **I-9 (closed in `v4.2.6`):** the misleading toast above.
   - **Top three by actual residual:** R-05 MEDIUM (4); R-01 MEDIUM (3); R-04 MEDIUM (3), accepted.
     The LOW (2) risks (R-02, R-03, R-06, R-08, R-10) are tied below them.
+
+### Follow-up 2026-12-08 (2) — C12 method-A session on the submitted `v4.2.6` (P6)
+
+- **What ran.** 2026-12-08 00:36–00:43, in person on Adam Vrána's notebook, commit `4025479`
+  (code `v4.2.6`, the submitted release), clean database, seed, `c12_kit.py prepare 6`. **P6**: a
+  pupil of the 7th grade of a primary school, outside the team, had never seen the application;
+  a proxy player and a non-technical user; verbal consent, nothing identifying recorded. Record:
+  `docs/validation-plan.md` § "C12", "Sezení metodou A na `v4.2.6`"; outputs unchanged
+  `docs/logs/c12-prepare-2026-12-08-p6.txt`, `docs/logs/c12-readback-2026-12-08-p6.txt`; raw notes
+  `docs/logs/c12-session-notes-2026-12-08-p6.md`.
+- **Result.** A1 (Reserve slot → Confirm booking, ~20 s) and A2 ("⋯" → Cancel) without help; readback
+  6 min after A1: `CONFIRMED` and `CANCELLED`, the volleyball slot free. What P6 said about the state
+  matched it in both tasks. Three of his statements were relayed as the facilitator's paraphrase.
+- **What it closes.** The gap "A1/A2 on `v4.2.5`/`v4.2.6` not validated by a user" (§ "Follow-up
+  2026-12-08"): the screens changed in `v4.2.5`/`v4.2.6` were used by a new user without a problem.
+  C12 now has four method-A participants (P1, P4, P6 new to the application; P5 not). Register
+  unchanged (R-09 closed).

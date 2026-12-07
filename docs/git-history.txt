@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-07, HEAD 65ce2fe)
+# Git history export for a ZIP without .git (generated 2026-12-07, HEAD 0b46c92)
 
 ## Tags (name, tag object -> commit, subject)
 v0.2.0  5451954 -> bfd49ab  v0.2.0 — first tagged release
@@ -18,12 +18,15 @@ v4.2.3  489c107 -> 7f21029  Release 4.2.3: backend 0.5.3, frontend 4.2.1, schema
 v4.2.4  16fc7fc -> 587e9aa  Release v4.2.4: defects from the code audit; every function documented
 v4.2.5  f358b2d -> a79f133  Release v4.2.5: backend 0.5.5, frontend 4.2.3 (concurrent-session fixes)
 v4.2.6  1ebd0d9 -> 65ce2fe  Release v4.2.6: booking toast fix, VE-03.6b, final review corrections
+final-submission  b834ebe -> 4025479  Final submission (SWI, VTG Courts): release v4.2.6 + documentation
 
 ## Lockfile sha256 (as stored in git, release v4.2.6)
 908d210d80f77b0ccccd10550cf16f73d688f4008a9f153ffa2e1d117a6d8a40  backend/uv.lock
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
+0b46c92 2026-12-08 Vrána  docs(C12): method-A session on the submitted v4.2.6 (P6) with readback
+4025479 2026-12-08 Vrána  Merge pull request #126 from tylmarek1/docs/final-submission
 65ce2fe 2026-12-08 Vrána  Merge pull request #125 from tylmarek1/fix/slot-toast-after-confirm
 9709694 2026-12-07 Vrána  Merge pull request #124 from tylmarek1/docs/c12-more-participants-2
 3ee3892 2026-12-07 Vrána  Merge pull request #121 from tylmarek1/docs/c12-method-a

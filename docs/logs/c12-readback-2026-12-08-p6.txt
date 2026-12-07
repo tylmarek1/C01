@@ -1,0 +1,13 @@
+commit: 4025479 (code v4.2.6, tag final-submission at the time of the session)
+-- readback P6 (kit account ucastnik6) at 2026-12-08 00:43:02
+-- psql readback for ucastnik6@courtly.app at 2026-12-08 00:43:02
+                  id                  |      court       |   start_local    | end_local |  status   | hold_expires_at | approval_expires_at 
+--------------------------------------+------------------+------------------+-----------+-----------+-----------------+---------------------
+ 1f377053-8edf-4a8e-87a8-954e1bf57261 | Tennis Court 1   | 2026-12-10 18:00 | 19:00     | CONFIRMED |                 | 
+ 7dec06eb-1288-47e7-99a9-b53f38d24311 | Volleyball Court | 2026-12-10 20:00 | 21:00     | CANCELLED |                 | 
+(2 rows)
+
+history 7dec06eb-1288-47e7-99a9-b53f38d24311 Volleyball Court: CREATED -> CONFIRMED -> CANCELLED
+history 1f377053-8edf-4a8e-87a8-954e1bf57261 Tennis Court 1: CREATED -> CONFIRMED
+-- A2 availability, Volleyball Court, 2026-12-10, at 2026-12-08 00:43:06:
+{"court_id":"3cfee3db-91ec-4940-b2d2-57fea402a1e1","date":"2026-12-10","opens_at":"2026-12-10T07:00:00+01:00","closes_at":"2026-12-10T22:00:00+01:00","closed":false,"busy":[]}
