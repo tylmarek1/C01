@@ -1486,3 +1486,7 @@ it found is fixed here (`CHANGELOG.md` § 4.2.5).
 | Not changed, by decision | the dev-only demo-accounts panel on `/login` (shown by `npm run dev`, which the C12 protocol uses); a venue manager may list all users and promote players to manager (`admin.py`, documented); venues cannot be deleted, only deactivated; check-in has no time guard (as in `v4.2.4`) |
 | Rollback | revert to `v4.2.4`: code only, no schema or data change |
 | Decision | **CONDITIONAL**, as for `v4.2.4`; C12 with a human participant is still open (R-09) |
+
+**Tag CI of `v4.2.5`** (added after tagging): run 47925846362 on `a79f133` (the merge of PR #122;
+code identical to the built candidate `ab2bf6d`). Backend **561 passed**, frontend build + lint and
+the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
