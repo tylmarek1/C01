@@ -1564,3 +1564,22 @@ it found is fixed here (`CHANGELOG.md` § 4.2.5).
 **Tag CI of `v4.2.5`** (added after tagging): run 47925846362 on `a79f133` (the merge of PR #122;
 code identical to the built candidate `ab2bf6d`). Backend **561 passed**, frontend build + lint and
 the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
+
+### Follow-up 2026-12-07 (6) — two more C12 participants (P4, P5), method A with readback
+
+- **What ran.** 22:27–22:44, in person on Adam Vrána's notebook (Linux), commit `d23d625` (code
+  `v4.2.4`), clean database, seed and `c12_kit.py prepare` before each participant. **P4** had never
+  seen the application; **P5** is P1 of the 2026-12-06 session and knew it (a deviation, the reason
+  P4 was added). Facilitator Adam Vrána; Claude recorded what he relayed during the session.
+  Record with verbatim statements: `docs/validation-plan.md` § "C12", "Další sezení metodou A";
+  readback unchanged except for a participant header: `docs/logs/c12-readback-2026-12-07-p4-p5.txt`.
+- **Result.** A1 and A2 without help for both, each task under a minute; the readback shows
+  `CONFIRMED` / `CANCELLED` with the expected histories and the volleyball slot free. What each
+  participant said matched the stored state in all four tasks. P4 found "Cancel" without a dead
+  end because he had opened "⋯" out of curiosity during A1, so I-7 is neither repeated nor
+  refuted.
+- **Register.** Unchanged (R-09 already closed in § "Risk register at `v4.2.4`"); the C12 evidence
+  is now three participants in method A (P1, P4 new to the app; P5 not).
+- **`v4.2.5`.** Merged at 22:41, during P4's session; the running instance did not load it.
+  The note "C12 with a human participant is still open (R-09)" in § "Release `v4.2.5`" was written
+  in parallel with § "Follow-up 2026-12-07 (5)" and is superseded by it.
