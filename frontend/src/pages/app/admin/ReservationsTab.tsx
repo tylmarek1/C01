@@ -388,6 +388,7 @@ function ReservationsTab() {
             : undefined
         }
         confirmLabel={t("confirmDialog.cancelReservation.confirm")}
+        dismissLabel={t("confirmDialog.cancelReservation.dismiss")}
         isLoading={actions.cancel.isPending}
         onConfirm={() => cancelTarget && actions.cancel.mutate(cancelTarget, { onSuccess: () => setCancelTarget(null) })}
       />

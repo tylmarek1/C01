@@ -6,7 +6,7 @@
 
 Celé `frontend/src/` kromě překladových tabulek (`locales/`). U každého souboru jeho úvodní komentář, pak každá exportovaná deklarace a každá funkce na nejvyšší úrovni s odkazem na řádek a JSDoc.
 
-Zdokumentováno **429 z 429** (100 %).
+Zdokumentováno **430 z 430** (100 %).
 
 
 ## Vstup a routování
@@ -100,39 +100,39 @@ Every backend call in the app goes through `api` (wrapped in TanStack Query hook
   Pulls a human-readable message out of a FastAPI error body: a string `detail`, or the first entry's `msg` of a validation-error list; `null` otherwise.
 
 
-- **[`async function request<T>(path: string, options: RequestInit =`](../../frontend/src/lib/api.ts#L114)**
+- **[`async function request<T>(path: string, options: RequestInit =`](../../frontend/src/lib/api.ts#L118)**
 
 
   The one fetch wrapper every `api` method uses.
 
-  Prefixes `API_URL`, sets a JSON `Content-Type` unless the body is `FormData` (the browser must set the multipart boundary itself), and adds the bearer token when given. Throws {@link ApiError} on a non-2xx status; resolves to `undefined` for 204 No Content, otherwise to the parsed JSON cast to `T` (unchecked).
+  Prefixes `API_URL`, sets a JSON `Content-Type` unless the body is `FormData` (the browser must set the multipart boundary itself), and adds the bearer token when given, and aborts after {@link REQUEST_TIMEOUT_MS} (except uploads). Throws {@link ApiError} on a non-2xx status; resolves to `undefined` for 204 No Content, otherwise to the parsed JSON cast to `T` (unchecked).
 
 
-- **[`async function downloadAuthedFile(path: string, token: string, filename: string): Promise<void>`](../../frontend/src/lib/api.ts#L136)**
+- **[`async function downloadAuthedFile(path: string, token: string, filename: string): Promise<void>`](../../frontend/src/lib/api.ts#L145)**
 
 
   Downloads a file from an authenticated endpoint (the browser can't send an Authorization header via a plain &lt;a href&gt;) by fetching it as a blob and triggering a save through a synthetic anchor click.
 
 
-- **[`function buildQuery(params: Record<string, string | number | boolean | undefined>): string`](../../frontend/src/lib/api.ts#L158)**
+- **[`function buildQuery(params: Record<string, string | number | boolean | undefined>): string`](../../frontend/src/lib/api.ts#L167)**
 
 
   `?a=1&b=x` from the defined entries of `params` (undefined ones are dropped, so optional filters can be passed straight through); `""` when none are left.
 
 
-- **[`export type PlayerTarget`](../../frontend/src/lib/api.ts#L170)**
+- **[`export type PlayerTarget`](../../frontend/src/lib/api.ts#L179)**
 
 
   Shared shape for "add this person" endpoints (guest invite, team member add) now that a player-search result gives us an id directly — email stays as the fallback for a known address without searching.
 
 
-- **[`function playerTargetBody(target: PlayerTarget):`](../../frontend/src/lib/api.ts#L173)**
+- **[`function playerTargetBody(target: PlayerTarget):`](../../frontend/src/lib/api.ts#L182)**
 
 
   Maps a {@link PlayerTarget} onto the backend's request body (`user_id` or `email`).
 
 
-- **[`export const api`](../../frontend/src/lib/api.ts#L180)**
+- **[`export const api`](../../frontend/src/lib/api.ts#L189)**
 
 
   Every backend endpoint the frontend calls, one method each, grouped by area. Each resolves to the response type named in its generic and rejects with {@link ApiError}.
@@ -147,15 +147,15 @@ Every backend call in the app goes through `api` (wrapped in TanStack Query hook
 Authentication state for the whole app: the JWT (ADR-003), the signed-in user, and login/register/logout. The token persists in `localStorage` under `courtly.token`; the live chat socket follows its lifetime.
 
 
-- **[`export function AuthProvider({ children }:`](../../frontend/src/lib/auth-context.tsx#L37)**
+- **[`export function AuthProvider({ children }:`](../../frontend/src/lib/auth-context.tsx#L48)**
 
 
   Provides {@link useAuth} to the tree.
 
-  On mount with a stored token it validates it against `/auth/me`; only a 401 clears the token (a network error keeps the session). Whenever the token changes it (dis)connects the chat WebSocket. `login`/`register` store the returned token and user.
+  On mount with a stored token it validates it against `/auth/me`; only a 401 clears the token. Any other failure keeps the session, sets `sessionUnavailable` and retries every {@link SESSION_RETRY_MS} ms. Whenever the token changes it (dis)connects the chat WebSocket. `login`/`register` store the returned token and user.
 
 
-- **[`export function useAuth()`](../../frontend/src/lib/auth-context.tsx#L116)**
+- **[`export function useAuth()`](../../frontend/src/lib/auth-context.tsx#L144)**
 
 
   The current auth state and actions. Throws when used outside {@link AuthProvider}.
@@ -203,19 +203,19 @@ The single per-tab chat WebSocket (`/ws/chat`, ADR-004) and a tiny pub/sub over 
   Opens a socket, sends the `auth` frame on connect (resetting the backoff), dispatches recognised frames to listeners (malformed ones are ignored), and on close schedules a reconnect unless `disconnectChatSocket` cleared the token.
 
 
-- **[`export function connectChatSocket(token: string): void`](../../frontend/src/lib/chat-socket.ts#L83)**
+- **[`export function connectChatSocket(token: string): void`](../../frontend/src/lib/chat-socket.ts#L86)**
 
 
   Connects (or reuses) the single per-tab chat socket for this session. Call once the user is authenticated; safe to call repeatedly.
 
 
-- **[`export function disconnectChatSocket(): void`](../../frontend/src/lib/chat-socket.ts#L91)**
+- **[`export function disconnectChatSocket(): void`](../../frontend/src/lib/chat-socket.ts#L99)**
 
 
   Closes the socket and stops reconnecting (on logout). Listeners stay registered.
 
 
-- **[`export function onChatEvent(listener: Listener): () => void`](../../frontend/src/lib/chat-socket.ts#L100)**
+- **[`export function onChatEvent(listener: Listener): () => void`](../../frontend/src/lib/chat-socket.ts#L109)**
 
 
   Subscribe to live chat events (new message, delete, reaction). Returns an unsubscribe function.
@@ -1906,13 +1906,13 @@ Venue-local clock and open/closed status, evaluated in Europe/Prague time.
   Lists a venue's managers (`GET /venues/{id}/managers`, ADR-008). Admins can also assign any `VENUE_MANAGER` account not yet on it (candidates from `GET /admin/users`, first 200) via `PUT /venues/{id}/managers/{user_id}` and remove one after confirmation via `DELETE /venues/{id}/managers/{user_id}`; a venue manager only sees the list.
 
 
-- **[`function VenueRow({ venue, onEdit, onHours, onManagers }:`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L373)**
+- **[`function VenueRow({ venue, onEdit, onHours, onManagers }:`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L376)**
 
 
   One venue: name, address, an opening-hours summary (`GET /venues/{id}/opening-hours`) and actions to edit, set hours and see managers, plus an active switch (`PATCH /venues/{id}` with `active`) — the backend lets a manager of the venue toggle it as well as an admin, and `GET /venues/mine` keeps listing a deactivated venue so its manager can turn it back on.
 
 
-- **[`function VenuesTab()`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L441)**
+- **[`function VenuesTab()`](../../frontend/src/pages/app/admin/VenuesTab.tsx#L444)**
 
 
   Admin "Venues" tab: the venues the caller may manage (`useManagedVenues` — every venue, inactive included, for an admin; `GET /venues/mine` for a manager), each as a `VenueRow`, plus the create/edit, opening-hours and managers dialogs. Only admins may create venues.
@@ -2230,7 +2230,7 @@ Small, dependency-free chart marks for the admin dashboard. Single-series only (
 [Zdrojový soubor](../../frontend/src/components/shared/confirm-dialog.tsx)
 
 
-- **[`function ConfirmDialog(`](../../frontend/src/components/shared/confirm-dialog.tsx#L23)**
+- **[`function ConfirmDialog(`](../../frontend/src/components/shared/confirm-dialog.tsx#L27)**
 
 
   Shared "are you sure?" step for destructive or hard-to-undo actions (cancel a reservation, remove a guest, delete a review, ...) — wrap the mutation call in `onConfirm` rather than firing it straight from a button's onClick.
@@ -2467,10 +2467,10 @@ A court's cover: its real photo when it has one, otherwise a painted top-down pl
   One notification in the popover — category icon, title, message, relative time; unread rows are bold with a clay dot.
 
 
-- **[`function NotificationsBell()`](../../frontend/src/components/shared/notifications-bell.tsx#L124)**
+- **[`function NotificationsBell()`](../../frontend/src/components/shared/notifications-bell.tsx#L125)**
 
 
-  Bell button with an unread-count badge (polled every 20 s) that opens the notification popover. The list is only fetched while the popover is open and can be filtered to unread; "mark all read" and a link to notification settings sit in its header. Opening a notification marks it read and navigates by type (`NOTIFICATION_DESTINATION`).
+  Bell button with an unread-count badge (polled every 20 s) that opens the notification popover. When the count rises it refetches the reservation lists, since a notification signals a status change. The list is only fetched while the popover is open and can be filtered to unread; "mark all read" and a link to notification settings sit in its header. Opening a notification marks it read and navigates by type (`NOTIFICATION_DESTINATION`).
 
 
 
@@ -2545,13 +2545,19 @@ A court's cover: its real photo when it has one, otherwise a painted top-down pl
 [Zdrojový soubor](../../frontend/src/components/shared/protected-route.tsx)
 
 
-- **[`function ProtectedRoute(`](../../frontend/src/components/shared/protected-route.tsx#L18)**
+- **[`function SessionUnavailable()`](../../frontend/src/components/shared/protected-route.tsx#L18)**
+
+
+  Shown instead of a redirect to /login when a stored session could not be checked because the server did not answer: the user is still signed in, the check retries on its own, and the button retries at once.
+
+
+- **[`function ProtectedRoute(`](../../frontend/src/components/shared/protected-route.tsx#L36)**
 
 
   Route guard for `/app/*`. While the auth check runs it shows a loading fallback; a signed-out visitor is redirected to `/login` with the original location in `state.from` (so login can send them back); a signed-in user whose role is not in `requireRole` gets a "forbidden" toast and is redirected to `/app`. This is UX only — the backend enforces roles on every endpoint.
 
 
-- **[`function RedirectIfAuthed({ children }:`](../../frontend/src/components/shared/protected-route.tsx#L45)**
+- **[`function RedirectIfAuthed({ children }:`](../../frontend/src/components/shared/protected-route.tsx#L64)**
 
 
   The inverse of ProtectedRoute — for /login and /register, which a signed-in user shouldn't be able to land back on and resubmit.

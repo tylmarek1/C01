@@ -71,7 +71,9 @@ function RegisterPage() {
       toast.success(t("auth.toast.registered"))
       navigate("/app", { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("auth.error.register"))
+      setError(
+        err instanceof ApiError && err.status < 500 ? err.message : t("auth.error.serverUnavailable"),
+      )
     } finally {
       setIsSubmitting(false)
     }
