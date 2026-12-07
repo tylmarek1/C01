@@ -1426,3 +1426,7 @@ The risk register at `v4.2.3` stays the one current register: no risk, status or
 with `v4.2.4`. R-03 occurred and was handled as its contingency says (above); R-04 has no new call
 site; R-05's trigger fired (paths that free or book a slot changed) and the paths are covered by
 the regression tests named in the commit and the `CHANGELOG.md` entry.
+
+**Tag CI of `v4.2.4`** (added after tagging): run 47719899687 on `587e9aa` (the merge of PR #117,
+tree = PR #116 + the release-record commit). Backend **558 passed**, frontend build + lint and the
+`docs` job green. Summary in `docs/logs/ci-runs-summary.md`.

@@ -185,3 +185,20 @@ frontend | ^[[32m✓ built in 518ms^[[39m
 backend | 526 passed, 2 warnings in 299.53s (0:04:59)
 ```
 
+
+## 47718827563 — PR #116 at 4f661be (code-audit fixes, release candidate v4.2.4)
+
+```
+backend | 558 passed, 2 warnings in 234.54s (0:03:54)
+frontend | build + lint green; docs job (gen-code-reference.py --check) green
+```
+
+## 47719899687 — tag v4.2.4
+
+`587e9aa v4.2.4 push success 2026-12-07T00:03:51Z`
+
+```
+backend | 558 passed, 2 warnings in 303.63s (0:05:03)
+frontend | ✓ built in 623ms; lint: Found 6 warnings and 0 errors (only-export-components)
+docs | gen-code-reference.py --check green
+```
