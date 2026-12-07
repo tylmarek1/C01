@@ -17,7 +17,7 @@ Klikací průvodce po týchž artefaktech podle kritérií hodnocení: `docs/wik
 
 ## 2. Product status / Stav produktu
 
-Specifikace: `docs/specification.md` (baseline v0.4, §11: schválili všichni čtyři; dva souhlasy jsou slovní, zapsané na vyjádření člena). Ověření = automatické testy s ID ze specifikace (VE-xx) a z DD (DD-Txx), které běží v CI (celá sada: **558 passed** na `v4.2.4`, CI run 47718827563 na PR #116, běh tagu v `docs/logs/ci-runs-summary.md`; většina testů pokrývá funkce mimo baseline; výpisy běhů `docs/logs/ci-runs-summary.md`), plus živé běhy v `docs/evidence-and-evolution.md`.
+Specifikace: `docs/specification.md` (baseline v0.4, §11: schválili všichni čtyři; dva souhlasy jsou slovní, zapsané na vyjádření člena). Ověření = automatické testy s ID ze specifikace (VE-xx) a z DD (DD-Txx), které běží v CI (celá sada: **558 passed** na `v4.2.4`, CI run 47719899687 na tagu, `docs/logs/ci-runs-summary.md`; většina testů pokrývá funkce mimo baseline; výpisy běhů `docs/logs/ci-runs-summary.md`), plus živé běhy v `docs/evidence-and-evolution.md`.
 
 | Function / rule | Specified | Designed | Implemented | Verified | Evidence or known gap |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Další funkce aplikace (platby, ceník, čekací listina, chat, notifikace, …
 
 ## 5. Final engineering conclusion / Závěrečné technické zhodnocení
 
-- **Co lze skutečně dodat a předvést:** čtyři základní operace (Create, Check Availability, Confirm, Cancel) a schvalovací proces (Approve, Reject, expirace žádosti) podle specifikace v0.4, včetně storno lhůty CR-01. Opora: testy VE-xx a DD-Txx s orákly ze specifikace, které běží v CI proti skutečnému PostgreSQL spolu se zbytkem sady (558 passed na `v4.2.4`, run 47718827563; 526 passed na tagu `v4.2.3`, run 47529237420); živé běhy v evidenci (C02, C03, C10); release `v4.2.0`, jehož kandidát (`9ae1d79`) prošel i čistým klonem na druhém stroji (Windows, 515 passed; autor změny, ne jiný člen); na stejném stroji 2026-12-05 celá sada na kódu `v4.2.3` 526 passed (`docs/logs/pytest-local-windows-2026-12-05.txt`, běh 3).
+- **Co lze skutečně dodat a předvést:** čtyři základní operace (Create, Check Availability, Confirm, Cancel) a schvalovací proces (Approve, Reject, expirace žádosti) podle specifikace v0.4, včetně storno lhůty CR-01. Opora: testy VE-xx a DD-Txx s orákly ze specifikace, které běží v CI proti skutečnému PostgreSQL spolu se zbytkem sady (558 passed na tagu `v4.2.4`, run 47719899687; 526 passed na tagu `v4.2.3`, run 47529237420); živé běhy v evidenci (C02, C03, C10); release `v4.2.0`, jehož kandidát (`9ae1d79`) prošel i čistým klonem na druhém stroji (Windows, 515 passed; autor změny, ne jiný člen); na stejném stroji 2026-12-05 celá sada na kódu `v4.2.3` 526 passed (`docs/logs/pytest-local-windows-2026-12-05.txt`, běh 3).
 - **Nejdůležitější technické rozhodnutí a jeho cena:** invariant „kurt nesmí být dvakrát obsazený“ vynucuje databáze (ADR-001, exclusion constraint) a stav rezervace mění jediná jednotka, Lifecycle (C05). Díky tomu souběžné požadavky nemohou vytvořit překryv ani přepsat terminální stav, a to i u cest přidaných později (waitlist, schvalování). Cena: vazba na PostgreSQL (GiST, `tstzrange`) a nutnost zamykat řádek před každým přechodem; to je kontrakt, který kód zatím jen dodržuje, nevynucuje (`lifecycle.transition` docstring). Na to navazuje ADR-005 (outbox): Confirm nikdy nečeká na push službu, za cenu zpožděného doručení.
 - **Co je neúplné, neověřené nebo blokované a co z toho plyne:**
   - C12 validace s uživatelem: *DOPLNIT*.

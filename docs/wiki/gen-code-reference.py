@@ -401,7 +401,7 @@ def render_backend(mods: list[PyModule]) -> str:
         )
         for m in group:
             name = m.path.relative_to(BACKEND).as_posix()
-            out.append(f"\n### {name}\n\n[Zdrojový soubor]({rel(m.path)})\n\n")
+            out.append(f"\n### `{name}`\n\n[Zdrojový soubor]({rel(m.path)})\n\n")
             out.append(render_doc(m.doc, "") + "\n")
             for s in m.symbols:
                 out.append(f"- **[{code(s.signature)}]({rel(m.path)}#L{s.line})**\n\n")
@@ -441,7 +441,7 @@ def render_frontend(mods: list[TsModule]) -> str:
         out.append(f"\n## {title}\n")
         for m in group:
             name = m.path.relative_to(FRONTEND).as_posix()
-            out.append(f"\n### {name}\n\n[Zdrojový soubor]({rel(m.path)})\n\n")
+            out.append(f"\n### `{name}`\n\n[Zdrojový soubor]({rel(m.path)})\n\n")
             if m.doc:
                 out.append(render_doc(m.doc, "") + "\n")
             for s in m.symbols:

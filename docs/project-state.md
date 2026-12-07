@@ -142,7 +142,7 @@ where, so a session doesn't have to search for them.
   PostgreSQL 16 runs in CI on every PR, push to `main` and tag
   (`.github/workflows/ci.yml`; summaries kept in `docs/logs/ci-runs-summary.md`). The count and
   the run ids are in `docs/evidence-and-evolution.md` § "Release `v4.2.4`".
-  `v4.2.4`: **558 passed** (PR run 47718827563; locally 558 passed on Linux); `v4.2.3`: 526 passed (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
+  `v4.2.4`: **558 passed** (tag run 47719899687, PR run 47718827563; locally 558 passed on Linux); `v4.2.3`: 526 passed (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
   runs in the same CI. Lint shows only the known `only-export-components` warnings.
 - Locally on Windows (Docker PostgreSQL on port 55432): `docs/logs/pytest-local-windows-2026-12-05.txt`.
 - History of the counts, each true only for its tag and date:
