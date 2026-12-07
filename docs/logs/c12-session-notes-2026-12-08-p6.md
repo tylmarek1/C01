@@ -6,7 +6,8 @@ facilitátor předal, v pořadí, jak přišlo. Výroky účastníka jsou buď d
 nezapisuje. Vyhodnocení: `docs/validation-plan.md` § „C12“, „Sezení metodou A na `v4.2.6`“.
 
 - Účastník **P6**: žák 7. třídy základní školy, mimo tým, Courtly předtím **neviděl**; proxy hráče.
-  Nezletilý: ústní souhlas („jo“), nic, podle čeho by šel poznat, se nezapisuje.
+  Nezletilý: ústní souhlas účastníka („jo“); souhlas zákonného zástupce zapsán není. Nic, podle čeho
+  by šel poznat, se nezapisuje.
 - Prostředí: notebook Adama Vrány (Linux), osobně, anonymní okno prohlížeče, commit `4025479`
   (kód `v4.2.6`), čistá DB, seed, `c12_kit.py prepare 6` (`c12-prepare-2026-12-08-p6.txt`), D = 2026-12-10.
 - Karta A: přečetl si ji sám; facilitátor řekl jen úvodní větu („Nezkoušíme tebe, ale aplikaci…“).
