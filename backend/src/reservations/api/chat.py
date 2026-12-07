@@ -23,8 +23,9 @@ from fastapi import (
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
-from reservations import chat, chat_hub
+from reservations import chat, chat_hub, deps
 from reservations.deps import get_current_user, get_db
 from reservations.images import compress_and_store_chat_attachment
 from reservations.models import (
@@ -506,15 +507,28 @@ async def react_to_message(
     return message
 
 
+def _websocket_user(user_id: uuid.UUID) -> User | None:
+    """Load the socket's user in a session that is closed again at once, so
+    the open socket holds no database connection (see `chat_websocket`)."""
+    with deps.session_factory() as db:
+        return db.get(User, user_id)
+
+
 @router.websocket("/ws/chat")
-async def chat_websocket(websocket: WebSocket, db: Session = Depends(get_db)) -> None:
+async def chat_websocket(websocket: WebSocket) -> None:
     """Real-time push channel for chat (receive-only for the client).
 
     The client must send `{"type": "auth", "token": "<JWT>"}` as its first
     frame within 5 seconds (not a query-string token, ADR-004); a missing,
     invalid or late token, or an unknown user, closes the socket with
     1008 (policy violation). After that the socket is registered in
-    `chat_hub` until the client disconnects; incoming frames are ignored."""
+    `chat_hub` until the client disconnects; incoming frames are ignored.
+
+    The user lookup runs in its own short-lived session that is closed
+    before the socket starts waiting: a socket stays open for as long as the
+    tab does, and a `get_db` dependency would hold its pooled connection
+    (`idle in transaction`) all that time — fifteen open tabs exhausted the
+    pool and stalled every other request (multi-agent browser simulation, 2026-12-07)."""
     await websocket.accept()
     try:
         auth_frame = await asyncio.wait_for(websocket.receive_json(), timeout=5)
@@ -530,7 +544,7 @@ async def chat_websocket(websocket: WebSocket, db: Session = Depends(get_db)) ->
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
-    user = db.get(User, user_id)
+    user = await run_in_threadpool(_websocket_user, user_id)
     if user is None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return

@@ -17,7 +17,7 @@ import {
   UsersRound,
   Wallet,
 } from "lucide-react"
-import { createElement, useState } from "react"
+import { createElement, useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
@@ -118,6 +118,7 @@ function NotificationRow({ notification, onOpen }: { notification: Notification;
 }
 
 /** Bell button with an unread-count badge (polled every 20 s) that opens the notification popover.
+ * When the count rises it refetches the reservation lists, since a notification signals a status change.
  * The list is only fetched while the popover is open and can be filtered to unread; "mark all read" and a
  * link to notification settings sit in its header. Opening a notification marks it read and navigates by type
  * (`NOTIFICATION_DESTINATION`). */
@@ -141,6 +142,23 @@ function NotificationsBell() {
     queryFn: () => api.listNotifications(token!),
     enabled: Boolean(token) && open,
   })
+
+  // A new notification almost always means a reservation changed server-side
+  // (approved, rejected, hold expired, cancelled by the venue). Refetch the
+  // reservation lists right away instead of leaving them stale until their
+  // own next refetch — a player saw "Request rejected" in the bell while the
+  // list still said "Awaiting approval" (multi-agent browser simulation, 2026-12-07).
+  const lastUnread = useRef<number | null>(null)
+  useEffect(() => {
+    const count = unread?.count
+    if (count === undefined) return
+    if (lastUnread.current !== null && count > lastUnread.current) {
+      for (const key of ["reservations", "admin-reservations", "reservation-history", "notifications"]) {
+        queryClient.invalidateQueries({ queryKey: [key] })
+      }
+    }
+    lastUnread.current = count
+  }, [unread?.count, queryClient])
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["notifications"] })

@@ -11,6 +11,10 @@ interface ConfirmDialogProps {
   title: string
   description?: string
   confirmLabel: string
+  /** Label of the button that backs out (default "Cancel"). Set it when the
+   * action itself is a cancellation, where "Cancel" next to "Yes, cancel it"
+   * reads both ways. */
+  dismissLabel?: string
   destructive?: boolean
   isLoading?: boolean
   onConfirm: () => void
@@ -26,6 +30,7 @@ function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  dismissLabel,
   destructive = true,
   isLoading = false,
   onConfirm,
@@ -46,7 +51,7 @@ function ConfirmDialog({
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-            {t("common.cancel")}
+            {dismissLabel ?? t("common.cancel")}
           </Button>
           <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm} isLoading={isLoading}>
             {confirmLabel}

@@ -104,15 +104,24 @@ function extractErrorMessage(body: unknown): string | null {
   return null
 }
 
+/** How long `request` waits for a response before aborting it. */
+const REQUEST_TIMEOUT_MS = 20_000
+
 /** The one fetch wrapper every `api` method uses.
  *
  * Prefixes `API_URL`, sets a JSON `Content-Type` unless the body is
  * `FormData` (the browser must set the multipart boundary itself), and adds
- * the bearer token when given. Throws {@link ApiError} on a non-2xx status;
+ * the bearer token when given, and aborts after {@link REQUEST_TIMEOUT_MS}
+ * (except uploads). Throws {@link ApiError} on a non-2xx status;
  * resolves to `undefined` for 204 No Content, otherwise to the parsed JSON
  * cast to `T` (unchecked). */
 async function request<T>(path: string, options: RequestInit = {}, token?: string | null): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
+    // A request the server never answers would otherwise leave its query
+    // skeleton or its submit button spinning indefinitely; after the timeout
+    // it fails like a network error, so the caller's error state or toast shows.
+    // Uploads (FormData) are exempt — a large photo may legitimately take longer.
+    ...(options.body instanceof FormData ? {} : { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
     ...options,
     headers: {
       ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),

@@ -27,7 +27,7 @@ import { useAuth } from "@/lib/auth-context"
 import { addDays, formatCurrency, todayDateString, useFormatters } from "@/lib/format"
 import { useTranslation } from "@/lib/i18n"
 import { useCourts, useFavorites } from "@/lib/queries"
-import { firstBookableDate } from "@/lib/slots"
+import { buildSlots, firstBookableDate } from "@/lib/slots"
 import { cn } from "@/lib/utils"
 import type { Court, Reservation, SportType } from "@/types"
 
@@ -246,6 +246,21 @@ function BookCourtPage() {
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t("dashboard.error.confirm")),
   })
+
+  // A start time can also arrive through `?start=` (a shared or hand-edited
+  // link). Once the day's availability is known, drop it unless it is one of
+  // that day's free slots — otherwise "Reserve slot" was enabled for a taken
+  // time and only the server's 409 stopped it (multi-agent browser simulation, 2026-12-07).
+  // Skipped while the player's own hold is open: their hold makes the slot
+  // look taken in the refreshed availability.
+  useEffect(() => {
+    if (!availability || !selectedStart || heldReservation || bookMutation.isPending) return
+    const startMs = new Date(selectedStart).getTime()
+    const slot = buildSlots(availability, duration).find((s) => s.start.getTime() === startMs)
+    if (slot?.state === "free") return
+    setSelectedStart(null)
+    toast.info(t("book.toast.slotUnavailable"))
+  }, [availability, selectedStart, duration, heldReservation, bookMutation.isPending, t])
 
   const canSubmit = Boolean(selectedCourt && start) && !bookMutation.isPending
 
@@ -545,6 +560,7 @@ function BookCourtPage() {
                     onExpire={() => {
                       toast.error(t("book.held.expired"))
                       setHeldReservation(null)
+                      setSelectedStart(null)
                       queryClient.invalidateQueries({ queryKey: ["reservations"] })
                     }}
                   />

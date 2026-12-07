@@ -316,12 +316,15 @@ function ManagersDialog({ venue, open, onOpenChange }: { venue: Venue; open: boo
               </span>
               {isAdmin && (
                 <Button
-                  size="icon-sm"
+                  size="sm"
                   variant="ghost"
+                  // A labelled button, not a bare icon: the icon alone sat where
+                  // a dialog's close control usually is and read as "add"
+                  // (multi-agent browser simulation, 2026-12-07).
                   aria-label={t("admin.venues.managers.remove", { name: entry.user.name })}
                   onClick={() => setRemoveTarget({ id: entry.user.id, name: entry.user.name })}
                 >
-                  <UserMinus />
+                  <UserMinus /> {t("common.remove")}
                 </Button>
               )}
             </li>

@@ -66,9 +66,21 @@ function PriceRulesDialog({ court, open, onOpenChange }: { court: Court; open: b
     (row) => row.weekdays.length === 0 || row.price.trim() === "" || Number(row.price) < 0 || toMinute(row.starts_at) >= toMinute(row.ends_at),
   )
 
+  // Rows the manager has just added and not edited yet: their empty price
+  // keeps Save disabled, but flagging them red before anyone typed anything
+  // read as an error the manager had made.
+  const [untouched, setUntouched] = useState<Set<number>>(() => new Set())
+  const showProblem = Boolean(problem) && !untouched.has(problem!.key)
+
   /** Patches one draft row (switching from the loaded rules to a local draft on first edit). */
   function update(key: number, patch: Partial<RuleDraft>) {
     setDraft(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)))
+    setUntouched((prev) => {
+      if (!prev.has(key)) return prev
+      const next = new Set(prev)
+      next.delete(key)
+      return next
+    })
   }
 
   const mutation = useMutation({
@@ -168,11 +180,15 @@ function PriceRulesDialog({ court, open, onOpenChange }: { court: Court; open: b
           variant="outline"
           size="sm"
           className="w-fit"
-          onClick={() => setDraft([...rows, { key: nextKey++, weekdays: [0, 1, 2, 3, 4], starts_at: "17:00", ends_at: "22:00", price: "" }])}
+          onClick={() => {
+            const key = nextKey++
+            setUntouched((prev) => new Set(prev).add(key))
+            setDraft([...rows, { key, weekdays: [0, 1, 2, 3, 4], starts_at: "17:00", ends_at: "22:00", price: "" }])
+          }}
         >
           <Plus /> {t("admin.pricing.add")}
         </Button>
-        {problem && <p className="text-xs text-danger">{t("admin.pricing.invalid")}</p>}
+        {showProblem && <p className="text-xs text-danger">{t("admin.pricing.invalid")}</p>}
         <p className="text-xs text-muted-foreground">{t("admin.pricing.existingKept")}</p>
 
         <DialogFooter>
