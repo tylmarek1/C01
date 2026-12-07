@@ -1451,3 +1451,17 @@ tree = PR #116 + the release-record commit). Backend **558 passed**, frontend bu
 - **R-01 / I-3 unchanged.** Josef Glogar took part as admin on P1's instance; he did not run the
   suite from a clean checkout. P1's setup from the README is evidence that the README works for an
   outsider, not a run by a team member.
+
+### Follow-up 2026-12-07 (3) — clean checkout by a member other than the author (C09 step 5, R-01, I-3)
+
+- **What ran.** Josef Glogar (not the author of CR-01 or CR-01a) made a **new clone** on macOS,
+  followed the README and ran the backend suite: `558 passed, 2 warnings in 692.13s (0:11:32)`.
+  He reports that the frontend steps passed as well. Reported by him to the team on 2026-12-07.
+- **Version.** He did not send the commit hash. 558 is the count of `v4.2.4` (and of `main` after
+  it; `v4.2.3` has 526), so the run was on `v4.2.4` or a later documentation-only commit.
+- **What is evidence and what is report.** The pytest summary line is his output. The frontend
+  result and "no help needed" are his report, not output we have.
+- **Effect.** I-3 / C09 step 5 is closed: a member other than the author reproduced the suite from
+  a clean clone. R-01's treatment (a clean run by another member) is carried out; actual residual
+  **LOW (2)**, as the register expected. Machines now covered: macOS (Josef Glogar), Windows 11
+  (P1 in C12, and Marek Tyl on 2026-11-29), Linux (Adam Vrána).
