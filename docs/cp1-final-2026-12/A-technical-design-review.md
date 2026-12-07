@@ -103,7 +103,9 @@ Výsledek na kódu `v4.2.3` je **143 passed** (2026-12-05, Windows 11 + PostgreS
   z C03 (DR-2): výpadek push služby nesmí zdržet ani zrušit potvrzení. Test výše to ověřuje
   na úrovni transakce. Živě to ukázal běh L1 v C03 (§ „L1. Behaviour verification“).
 - **Co ověřeno není:** zátěž a víc instancí API (souběh se testuje na jedné instanci). Validace
-  s uživatelem (C12) je zatím NOT RUN (`SUBMISSION.md` §4).
+  s uživatelem (C12) byla k datu této revize (baseline `v4.2.3`) NOT RUN. *Doplněno 2026-12-07:*
+  C12 metodou A proběhla na kódu `v4.2.4` s readbackem; úloha A1 (Create → Confirm) uspěla bez
+  pomoci a readback ukázal `CONFIRMED` (`SUBMISSION.md` §4, `docs/validation-plan.md` § „C12“).
 
 ## 5. C06 Findings & Engineering Decision
 

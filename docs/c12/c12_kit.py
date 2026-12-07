@@ -5,15 +5,16 @@ Standard library only. Run it from the repository root while the API runs on
 localhost:8000 (README § "Run") after a fresh `docker compose down -v`, `up`
 and `python -m reservations.seed`:
 
-    python docs/c12/c12_kit.py prepare 1 --password <karta>
-    python docs/c12/c12_kit.py readback 1 --password <karta>
+    uv run --project backend python docs/c12/c12_kit.py prepare 1 --password <karta>
+    uv run --project backend python docs/c12/c12_kit.py readback 1 --password <karta>
 
 `prepare` registers `ucastnik<N>@courtly.app`, checks that Tennis Court 1 is
 free on D 18:00-19:00 (task A1) and creates + confirms the participant's
 Volleyball Court booking D 20:00-21:00 (task A2). D = today + 2 days, local
 time Europe/Prague. Both commands print what they found; `readback` takes the
 state from PostgreSQL (`docker compose exec db psql`), not from the UI.
-Set POSTGRES_SERVICE / API if yours differ.
+Set POSTGRES_SERVICE / API if yours differ. Run it through `uv run --project
+backend`: it needs `tzdata` from the backend environment (missing on Windows).
 """
 
 import argparse

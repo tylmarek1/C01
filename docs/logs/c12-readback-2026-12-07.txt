@@ -1,0 +1,14 @@
+commit: d23d625
+-- psql readback for ucastnik1@courtly.app at 2026-12-07 21:57:11
+                  id                  |      court       |   start_local    | end_local |  status   | hold_expires_at | approval_expires_at 
+--------------------------------------+------------------+------------------+-----------+-----------+-----------------+---------------------
+ cbec0e0b-7039-411e-a33a-b2be48a042bf | Tennis Court 1   | 2026-12-09 18:00 | 19:00     | CONFIRMED |                 | 
+ caff8266-a89e-4dcc-ab85-5756c12612df | Volleyball Court | 2026-12-09 20:00 | 21:00     | CANCELLED |                 | 
+(2 rows)
+
+history caff8266-a89e-4dcc-ab85-5756c12612df Volleyball Court: CREATED -> CONFIRMED -> CANCELLED
+history cbec0e0b-7039-411e-a33a-b2be48a042bf Tennis Court 1: CREATED -> CONFIRMED
+
+
+-- A2 availability: GET /courts/1fa6a504-42cd-4388-8692-19f62233159e/availability?date=2026-12-09 at 2026-12-07 21:57:17
+{"court_id":"1fa6a504-42cd-4388-8692-19f62233159e","date":"2026-12-09","opens_at":"2026-12-09T07:00:00+01:00","closes_at":"2026-12-09T22:00:00+01:00","closed":false,"busy":[]}
