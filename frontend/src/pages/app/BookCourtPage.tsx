@@ -241,6 +241,10 @@ function BookCourtPage() {
     onSuccess: (confirmed) => {
       toast.success(t(confirmed.status === "PENDING_APPROVAL" ? "dashboard.toast.submitted" : "dashboard.toast.confirmed"))
       queryClient.invalidateQueries({ queryKey: ["reservations"] })
+      // Clear the pick in the same render as the hold: otherwise the `?start=`
+      // check below sees the slot (now the player's own booking) as taken and
+      // shows "no longer available" right after a successful confirm.
+      setSelectedStart(null)
       setHeldReservation(null)
       navigate("/app")
     },
@@ -252,7 +256,8 @@ function BookCourtPage() {
   // that day's free slots — otherwise "Reserve slot" was enabled for a taken
   // time and only the server's 409 stopped it (multi-agent browser simulation, 2026-12-07).
   // Skipped while the player's own hold is open: their hold makes the slot
-  // look taken in the refreshed availability.
+  // look taken in the refreshed availability. Every path that ends the hold
+  // (confirm, "Confirm later"/close, expiry) clears the pick first.
   useEffect(() => {
     if (!availability || !selectedStart || heldReservation || bookMutation.isPending) return
     const startMs = new Date(selectedStart).getTime()
@@ -529,6 +534,7 @@ function BookCourtPage() {
       {/* After a single booking: the hold is live — confirming right here beats a detour to the dashboard. */}
       <Dialog open={Boolean(heldReservation)} onOpenChange={(open) => {
           if (open) return
+          setSelectedStart(null)
           setHeldReservation(null)
           navigate("/app")
         }}>

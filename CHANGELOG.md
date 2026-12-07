@@ -9,6 +9,22 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.6] - 2026-12-07
+
+Frontend 4.2.3 -> 4.2.4; backend stays 0.5.5, schema head stays `0007`.
+Found by the team's own walk-through of C12 tasks A1/A2 on `v4.2.5`.
+
+### Fixed
+
+- **"That time is no longer available" after a successful booking.** The
+  `?start=` check added in 4.2.5 ran once more while the booking page was
+  closing after "Confirm booking" (or "Confirm later"/close): the hold was
+  already cleared but the picked start was not, and the slot — now the
+  player's own booking — looked taken, so an info toast contradicted the
+  "Reservation confirmed" toast. Every path that ends the hold now clears the
+  pick in the same render. Checked in the browser (confirm, confirm later);
+  no automated frontend test exists.
+
 ## [4.2.5] - 2026-12-07
 
 Backend 0.5.4 -> 0.5.5, frontend 4.2.2 -> 4.2.3; schema head stays `0007`
