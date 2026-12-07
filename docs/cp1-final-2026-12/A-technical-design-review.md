@@ -8,7 +8,7 @@ napsaná jako jedna argumentační linie s odkazy na důkazy v repozitáři. Ori
 **Linie:** Confirm Reservation (OP-03) + BR-02, tedy stejná funkce, jakou deklaruje
 `SUBMISSION.md` §3. Přijatý rozsah se měří proti specifikaci v0.2 (`docs/specification-v0.2.md` OP-03,
 zadání C02); tato revize cituje aktuální v0.4, v níž je OP-03 beze změny proti v0.2 kromě
-venue-scope (v0.3). Pro ZIP bez `.git` platí, že `v4.2.3` je release backend 0.5.3 /
+venue-scope (v0.3) a výsledku souběhu s Cancel uvnitř storno lhůty (v0.4, VE-03.6b, dodatek CR-01b). Pro ZIP bez `.git` platí, že `v4.2.3` je release backend 0.5.3 /
 frontend 4.2.1 / schéma `0007` (`CHANGELOG.md` § [4.2.3]).
 
 **Jak to přehrát:** `README.md` § „Run“, potom z `backend/` spustit:
@@ -19,7 +19,7 @@ uv run pytest -v -k "ve_03 or dd_t or confirm_commits_before or exclusion_constr
   tests/test_push_api.py tests/test_r07_approval_deadline.py tests/test_one_clock.py
 ```
 
-Výsledek na kódu `v4.2.3` je **143 passed** (2026-12-05, Windows 11 + PostgreSQL 16), uložený v
+Výsledek na kódu `v4.2.3` je **143 passed** (od `v4.2.6` filtr `ve_03` zachytí i VE-03.6b, tedy 144) (2026-12-05, Windows 11 + PostgreSQL 16), uložený v
 `docs/logs/cp1-confirm-thread-v4.2.3.txt`. Stejný výsledek dal i dřívější běh na `v4.2.2`
 (`docs/logs/cp1-confirm-thread-2026-12-05.txt`). Celou sadu pouští CI na každém PR a tagu
 (`docs/logs/ci-runs-summary.md`).
@@ -91,7 +91,8 @@ Výsledek na kódu `v4.2.3` je **143 passed** (2026-12-05, Windows 11 + PostgreS
   `reservation_pending_approval_has_deadline` odmítne žádost bez termínu, i kdyby nějaká
   budoucí cesta obešla `submit_for_approval` (§ „Amendment (2026-12-05)“).
 - **Testy jednotky:** `backend/tests/test_lifecycle.py` DD-T1…DD-T9 (rozhodovací tabulka
-  přechodů, hranice termínu, all-or-nothing, souběh DD-T9).
+  přechodů, hranice termínu, all-or-nothing; DD-T9 je souběh check-in ‖ cancel). Souběh Confirm ‖ Cancel
+  ověřují VE-03.6 a VE-03.6b.
 
 ## 4. Verification & Evidence
 

@@ -9,7 +9,7 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
-## [4.2.6] - 2026-12-07
+## [4.2.6] - 2026-12-08
 
 Frontend 4.2.3 -> 4.2.4, backend 0.5.5 -> 0.5.6 (docstrings, comments and one test only; no behaviour change); schema head stays `0007`.
 Found by the team's own walk-through of C12 tasks A1/A2 on `v4.2.5`.

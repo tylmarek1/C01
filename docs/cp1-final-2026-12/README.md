@@ -22,12 +22,15 @@ the report was re-dated 6.12.2026 with concrete dates (actions due 8.12.2026). T
 revision removed leftover template markers ("EDITABLE TEMPLATE", bracketed placeholders); no
 status, owner or evidence changed (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-06").
 
-**Revision 2026-12-08 (after an independent review of the submission):** on slide 05 the due date
-of P4 is a date (8.12.2026), and on slide 06 the requested decision is a decision for the team
-as management (accept the submission as CONDITIONAL for the scope of `SUBMISSION.md` §2 and
-decide A-07), not the team confirming its own owners. Nothing else on the slides changed; they
-still report the state at `v4.2.3` on 6.12.2026, consistently with part A and with part B as the
-register at `v4.2.3`.
+**Revision 2026-12-08 (after an independent review of the submission):** four texts changed, each
+already true on 6.12.2026. Slide 05: the due date of P4 is a date (8.12.2026). Slides 01 and 06:
+the requested decision is a decision for the team as management (accept the submission as
+CONDITIONAL for the scope of `SUBMISSION.md` §2 and fix the date of the C12 session), not the team
+confirming its own owners. Slide 02: Create and Check availability are Designed **PARTLY** (only an
+activity diagram and ADR-001; the dedicated sequence and DD exist for Confirm only), as in
+`SUBMISSION.md` §2. Nothing else on the slides changed; they still report the state at `v4.2.3` on
+6.12.2026, consistently with part A and with part B as the register at `v4.2.3`. The date in the
+table above is the first version (2026-12-05); the slides say 6.12.2026 since the re-dating described above.
 
 ## Stav po 2026-12-07 (what changed after the report date)
 

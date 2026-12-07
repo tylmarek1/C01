@@ -25,7 +25,7 @@ What v0.4 changed on top of v0.3 is marked **(v0.4)** and listed here (C08 CR-01
 | A player may cancel their `CONFIRMED` reservation only strictly before `start − 2 h`; a venue manager of the court's venue (or an admin) still may until start; withdrawing a `PENDING` hold or a `PENDING_APPROVAL` request is unchanged | BR-03 item 4, OP-04/REQ-06, §5.2 guard, D-22, A-07 | Late cancels left prime-time courts empty and fully refunded (C08 TC-C08-02) |
 | New verification examples VE-04.9…VE-04.12; VE-04.4's `now < start` boundary is now the manager's | OP-04 | Executable form of the change |
 | No new state, no new transition, no schema change | BR-09 unchanged | The cutoff is a time condition on an existing edge |
-| *Errata 2026-12-07 (wording only, behaviour unchanged):* the race outcomes "Confirm‖Cancel / Approve‖Cancel → always `CANCELLED`" now hold only for a cancel before `start − 2 h` (item 4 of BR-03 can refuse a player's cancel of a just-confirmed booking inside the cutoff); new VE-03.6b; BR-03 item 3 says venue-scoped as BR-10 already did; BR-09 names the facility-block cancel; §6 "Verified by" lists every VE that exists | OP-03, OP-05, BR-03, BR-09, §6 | Found by an independent review of the submission; the code and tests already behaved this way |
+| *Errata 2026-12-08 (C08 CR-01b; the code's behaviour unchanged, the specified race outcome of OP-03/OP-05 changed by v0.4 and was not stated):* the race outcomes "Confirm‖Cancel / Approve‖Cancel → always `CANCELLED`" now hold only for a cancel before `start − 2 h` (item 4 of BR-03 can refuse a player's cancel of a just-confirmed booking inside the cutoff); new VE-03.6b; BR-03 item 3 says venue-scoped as BR-10 already did; BR-09 names the facility-block cancel; §6 "Verified by" lists every VE that exists | OP-03, OP-05, BR-03, BR-09, §6 | Found by an independent review of the submission; the code and tests already behaved this way |
 
 ## 1. Scope, conventions, vocabulary — *Changed (two terms added)*
 
@@ -198,7 +198,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 **Verification examples:** VE-03.1 – VE-03.7 as in v0.1 (normal court: unchanged results). **New:**
 | ID | Setup → action | Expected |
 |---|---|---|
-| VE-03.6b *(errata 2026-12-07)* | as VE-03.6, but the slot starts in 60 min (inside the 2 h cutoff), repeated 20× | exactly one consistent outcome: Cancel 200 and `CANCELLED`, or Confirm 200, Cancel `CONFLICT` and `CONFIRMED` |
+| VE-03.6b *(CR-01b, 2026-12-08)* | as VE-03.6, but the slot starts in 60 min (inside the 2 h cutoff), repeated 20× | exactly one consistent outcome: Cancel 200 and `CANCELLED`, or Confirm 200, Cancel `CONFLICT` and `CONFIRMED` |
 | VE-03.8 | approval-required court; `PENDING` hold; owner confirms | `PENDING_APPROVAL` (**not** `CONFIRMED`); hold cleared; deadline ≈ now + 24 h; slot still unavailable; every manager has a notification; owner has one |
 | VE-03.8b | the same on a court that does **not** require approval | `CONFIRMED` immediately, exactly as in v0.1 |
 | VE-03.8c *(v0.3)* | as VE-03.8, with a manager of the court's venue, a manager of another venue, and an admin | the venue's manager and the admin are notified; the other venue's manager is not |

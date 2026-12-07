@@ -161,7 +161,7 @@ verifies or releases it:
 cancels keep emptying prime-time courts and refunding the full price. The
 only compensation is manual (managers chasing players), which nobody does today.
 
-**Peer reviewer and challenged assumption.** **PENDING**: a team member other
+**Peer reviewer and challenged assumption.** *(Done 2026-12-07, after implementation: § "Peer review (2026-12-07)" below.)* **PENDING** at the time of writing: a team member other
 than the author reviews this card before C09's implementation is merged.
 Assumptions to challenge:
 - 2 h (A-07);
@@ -229,11 +229,33 @@ Found by a pre-submission review of `v4.2.2`, after CR-01 had shipped in `v4.2.0
   - CR-01a-3: a started booking → 409 for both the owner and the manager.
   - Without the change CR-01a-1 and CR-01a-3 **failed**; with it all **3 passed**.
   CR-01a-2 is the allowed case and passes both ways.
-- *Peer review:* PENDING, together with the card's own (I-1).
+- *Peer review:* PENDING, together with the card's own (I-1). *(The card's review was done 2026-12-07 and covers CR-01 only; CR-01a has no separate review.)*
 - *AC-07 executed (2026-12-05):* in a real browser on `v4.2.3` code, the player's card hides
   Cancel and Reschedule inside the cutoff and gives the reason; outside the cutoff it offers both.
   **PASS** (`docs/logs/ac07-ui-check-2026-12-05.txt`, two screenshots). The manager's view inside
   the cutoff was not checked in the browser.
+
+#### Amendment (2026-12-08): CR-01b — the impact matrix missed the race outcomes (REQ-07)
+
+Found by an independent review of the final submission, after CR-01 had shipped in `v4.2.0`.
+- *Gap.* The matrix listed BR-03, OP-04/REQ-06, §5.2 and A-07, but not REQ-07 and the race
+  outcomes that OP-03 and OP-05 promise: "Confirm‖Cancel and Approve‖Cancel → always `CANCELLED`"
+  (VE-03.6, VE-05.8). With the cutoff that promise no longer holds for a slot starting within
+  2 h: if Confirm (or Approve) takes the row lock first, the booking is `CONFIRMED` and the
+  player's Cancel is then refused by BR-03 item 4.
+- *Consequence.* The **specified** outcome of OP-03/OP-05 changed with v0.4; the code was already
+  consistent with v0.4 (one writer at a time, then BR-03), so nobody could get two outcomes, but
+  the specification promised something the system no longer did. Not observable in the existing
+  tests, which use slots days ahead.
+- *Lesson.* The same as CR-01a, one level up: a new guard on an edge also changes every race in
+  which that edge competes. The matrix should list REQ-07 whenever a guard is added to a
+  transition.
+
+**Change (CR-01b, release `v4.2.6`).** No code change. Specification: OP-03, OP-05 and VE-05.8
+state the race outcome "for a slot starting later than the 2 h cutoff"; inside it the first
+writer wins; new VE-03.6b (`test_ve_03_6b_confirm_racing_cancel_inside_the_cutoff_has_one_consistent_outcome`,
+20 rounds, passes; it would also have passed on `v4.2.0`, because the behaviour did not change).
+*Peer review:* none; recorded here so that it is visible, not as a reviewed decision.
 
 #### Peer review (2026-12-07): CR-01 challenged by Adam Mikoláš — after implementation
 
