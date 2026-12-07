@@ -221,6 +221,21 @@ kroky ani očekávané výsledky A1/A2 se nemění. Text v patičce už neuvád�
 | Rozhodnutí: ponechat / změnit / dál ověřit | *až po provedení* |
 | Omezení | jeden proxy účastník; lokální instance; nic o kapacitě ani dlouhodobém používání |
 
+### Provedené sezení 2026-12-06 — průzkumné, **odchylka od protokolu** (zapsáno 2026-12-07)
+
+Zdroj: dva nezávislé zápisy z hovoru (Adam Vrána, Adam Mikoláš), shodné. Zapsáno tak, jak je
+tým předal; nic nepřidáno. Tabulka „Záznam“ výše (metoda A, úlohy A1/A2) tímto **není**
+vyplněná: plánované sezení metodou A zatím neproběhlo.
+
+| Položka (C12 §3) | Hodnota |
+|---|---|
+| Metoda a otázka | Plánována metoda A (`§ C12` výše). Provedeno bylo **volné průzkumné použití ve více rolích**, nejblíž metodě D bez připraveného příběhu. Otázka zůstává stejná: dosáhne člověk mimo tým zamýšleného cíle (rezervace, potvrzení, zrušení) bez pomoci? **Odchylka nebyla zapsána před provedením**, jak C12 §2 žádá; zapisuje se zde, dodatečně |
+| Provedení | 2026-12-06 23:00 – 2026-12-07 cca 01:10, hlasový hovor na Discordu se sdílením obrazovek. Verze: `main` v době hovoru = `a6422f5` (kód `v4.2.3`; opravy `v4.2.4` přibyly až po začátku sezení, testovány nebyly). Lokální instance u P1, Windows 11, Docker + PostgreSQL 16. Účastníci mimo tým: **P1** a **P2** v roli zákazníka (hráče), **P3** v roli správce sportoviště; všichni studenti jiných týmů, tedy proxy uživatelů. Z týmu Josef Glogar v roli administrátora, Marek Tyl dohled nad sdílenými obrazovkami, Adam Vrána a Adam Mikoláš zápis. Souhlas účastníků ústně |
+| Výsledky | **P1 sám stáhl repozitář a rozběhl aplikaci podle README** (DB v Dockeru, seed, backend, frontend), bez pomoci a bez chyby. P1 a P2 se zaregistrovali, prošli kurty (detail, ceník, otevírací doba) a vytvořili dohromady přes 10 rezervací (hold → potvrzení); rezervace kurtu se schválením čekala ve stavu „čeká na schválení“, dokud ji P3 neschválil, a zákazník změnu viděl; několik rezervací zrušili přes „More actions → Cancel“. Dále týmy a týmový chat, přímé zprávy, chat k rezervaci, hodnocení kurtů, sdílení hry a připojení druhého hráče, notifikace. P3 schvaloval žádosti a procházel rezervace svých kurtů; admin vytvořil kurt a ověřil, že je u zákazníka vidět a jde rezervovat. Zápisy uvádějí u každého úkonu „OK“, žádnou chybu a žádnou pomoc. P1 na závěr: náš projekt je podle něj „brutální“ (názor, ne důkaz). **Readback uloženého stavu: NOT RUN** — stav je doložen jen tím, co účastníci viděli na obrazovce. Časy jednotlivých úkonů, zaváhání a doslovné výroky účastníků o stavu zápis nezachytil. „Testovací e-maily“ ze zápisu: Courtly e-maily neposílá (žádný kód pro odeslání v `backend/src`); P1 zkoušel vlastní dočasný mail sender na svém serveru, mimo produkt, proto se nezapočítává |
+| Zjištění | **Podporuje:** že README stačí člověku mimo tým k samostatnému spuštění na Windows 11 (dosud doloženo jen běhy autorů); že hlavní cesty hráče (Create → Confirm, Cancel) a schvalovací cesta (Confirm na kurtu se schválením → Approve správcem) jsou pro proxy uživatele zvládnutelné bez pomoci, tak jak je viděli na obrazovce. **Nepodporuje ani nevyvrací:** že uložený stav odpovídá tomu, co účastníci viděli (bez readbacku C12 §2 tvrzení o dokončení nepřijímá); jak dlouho úlohy trvaly a kde lidé váhali. Žádný pozorovaný nesoulad |
+| Rozhodnutí | Produkt neměnit kvůli tomuto sezení (nic nezjištěno). **Dál ověřit:** (1) readback uloženého stavu z instance P1, pokud ještě existuje (stavy rezervací a jejich historie); (2) plánované krátké sezení metodou A (úlohy A1/A2 s readbackem, `docs/c12/README.md`), ideálně s člověkem, který aplikaci ještě neviděl, na `v4.2.4` |
+| Omezení | Volný průběh místo připravených úloh; na dálku přes sdílené obrazovky; bez readbacku; zápis hrubý (bez časů, zaváhání a doslovných výroků); účastníci jsou známí člena týmu, možné zkreslení ve prospěch aplikace; kód `v4.2.3`, ne `v4.2.4`; jedna lokální instance, nic o kapacitě, souběhu mezi stroji ani dlouhodobém používání |
+
 ### Pilotní běh protokolu s AI agentem (2026-12-05) — **není to C12**
 
 **Účel:** ověřit před sezením s člověkem, že příprava dat, karta A a readback fungují,

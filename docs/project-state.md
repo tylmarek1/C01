@@ -15,7 +15,7 @@ update this file, the next session will start from a wrong premise.
 
 ## Current phase
 
-**C01–C11: DONE (C07–C08 graded with the final submission; C08 peer review PENDING). C12: prepared, NOT RUN. Final submission: in preparation** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
+**C01–C11: DONE (C07–C08 graded with the final submission; C08 peer review PENDING). C12: exploratory session RUN 2026-12-06 (deviates from the protocol, no readback); planned method-A session NOT RUN. Final submission: in preparation** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
 approved specification baselines v0.1, v0.2 and v0.3 on 2026-10-12, which
 was the last open gate. **C03: DONE**: Part A
 (AS-IS trace) and B–M (drivers → ADR-005 → TO-BE views → outbox implementation
@@ -36,10 +36,10 @@ ours (`v4.1.0`). Both of HAH's verified findings are dispositioned and closed in
 | C06 | **DONE** (assignment: `docs/course/C06.md`). Assessed by HAH on `v4.1.0`; owner disposition (F1, F2 accepted and fixed, F3 rejected candidate) in `docs/evidence-and-evolution.md` § "C06 Internal Evidence Assessment"; fixes in tag `v4.1.1` |
 | C07–C08 | **DONE, refreshed for the final submission** (assignment: `docs/course/C07-C08.md`). Presented 2026-11-01 on `v4.1.0` from files outside the repo (kept unchanged in `docs/cp1-presented-2026-11-01/`; what they got wrong: `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29"). CP1 is graded from the final submission (no defence), so A and C were rebuilt on `v4.2.3` in `docs/cp1-final-2026-12/` (A written, five steps; C the six-slide template). B: the one current register R-01…R-09 + open issues, § "Risk register at `v4.2.3`" |
 | C08 | **DONE except the peer review, which is PENDING** (assignment: `docs/course/C08.md`): CR-01 cancellation cutoff. Change Card `docs/intent-and-change.md` § "C08 / CR-01" (ACCEPT A); TC-C08-01/02 PASS on the before baseline (`docs/evidence-and-evolution.md` § "C08 — Controlled Change evidence"). PR #100 merged by Josef Glogar (non-author) 2026-11-30, without review comments; the Change Card's peer review (C08 DoD) is still PENDING |
-| C09 | **DONE, release decision CONDITIONAL** (assignment: `docs/course/C09.md`): CR-01 in PR #102 (merged by Adam Vrána), release `v4.2.0`. CI green; clean clone on a second machine (Windows) found and fixed two portability defects, then 515 passed. Spec v0.4 approved by all four (2026-12-05). Open: a clean checkout by a member other than the author. Record: `docs/evidence-and-evolution.md` § "C09" and its follow-ups |
+| C09 | **DONE, release decision CONDITIONAL** (assignment: `docs/course/C09.md`): CR-01 in PR #102 (merged by Adam Vrána), release `v4.2.0`. CI green; clean clone on a second machine (Windows) found and fixed two portability defects, then 515 passed. Spec v0.4 approved by all four (2026-12-05). Open: nothing for step 5 — the clean checkout by a member other than the author ran 2026-12-07 (Josef Glogar, macOS, 558 passed). Record: `docs/evidence-and-evolution.md` § "C09" and its follow-ups |
 | C10 | **DONE** (assignment: `docs/course/C10.md`): protocol `docs/operations-trials.md`, executed 2026-11-29, record in `docs/evidence-and-evolution.md` § "C10". The run found that a database outage hung requests with no log line; fixed (connect timeout + logged 503) and re-run. Known remaining gap: `/health` does not check the database (accepted). The graceful-shutdown log, NOT VERIFIED on 2026-11-29, was run on 2026-12-05 with the app now logging its worker start/stop (`docs/logs/c10-restart-windows-2026-12-05.log`, evidence § "Follow-up 2026-12-05 (2) — one clock per comparison, the C10 restart re-run, CI history") |
 | C11 | **DONE** (assignment: `docs/course/C11.md`): `docs/validation-plan.md`, a common base and protocols A–D (merged PR #101) |
-| C12 | **NOT RUN** (assignment: `docs/course/C12.md`): the method choice and protocol amendments are written before execution in `docs/validation-plan.md` § "C12". A pilot run of the protocol with an AI agent (not a C12 participant) on 2026-12-05 showed the kit and readback work (`docs/c12/`). Open: a session with one person outside the team, then the record |
+| C12 | **PARTLY RUN** (assignment: `docs/course/C12.md`): an exploratory session with three people outside the team ran 2026-12-06 on `v4.2.3` code; it deviates from the protocol and has no readback of stored state (`docs/validation-plan.md` § "Provedené sezení 2026-12-06"). Before it: the method choice and protocol amendments are written before execution in `docs/validation-plan.md` § "C12". A pilot run of the protocol with an AI agent (not a C12 participant) on 2026-12-05 showed the kit and readback work (`docs/c12/`). Open: the readback of stored state, or the planned method-A session (A1/A2 with readback) |
 | Final submission | **IN PREPARATION** (assignment: `docs/course/final-submission.md`, 45 points; CP1 and CP2 are graded from it, no further checkpoint or oral defence): `SUBMISSION.md` in the repo root (student IDs filled; the C12 record and the final snapshot tag still to come). Exercise group: C/04 (S. Štolfa, Monday 9:00). **Deadline: Wednesday 2026-12-09 00:00** (LMS assignment "Odevzdání projektu", S. Štolfa's section; read 2026-12-06), one ZIP per team. Open: C12, then the ZIP. Reader's guide to the documentation: `docs/wiki/` |
 | C05 | **DONE** (assignment: `docs/course/C05.md`). Detailed design of the Reservation Lifecycle (C03 R2) in `docs/architecture-and-decisions.md` § "C05 Detailed Design"; tests DD-T1…DD-T9 in `backend/tests/test_lifecycle.py`; evidence (tests, design ↔ code comparison, remaining risk) in `docs/evidence-and-evolution.md` § "C05 DD Verification Evidence". Tag `c05-detailed-design`. No C05 item open |
 
@@ -99,13 +99,14 @@ v0.2") now holds formally, not just behaviourally.
 
 ## Pending / open gates — needs human action, not more code
 
-- **C12 + final submission:** the validation session with a participant outside
-  the team; then the `final-submission` tag and the ZIP (`SUBMISSION.md` §1).
-- **Risks still open:** presented action P3 (P2 in the refreshed report)
-  (reproducible build, Josef Glogar) has no evidence; and the
-  risk treatment that is still NOT VERIFIED (`docs/evidence-and-evolution.md`
-  § "Risk register at `v4.2.3`": R-01, overdue since 2026-11-16, and R-09, C12 without a participant). They are open until a team member
-  does them. A session must not mark them done.
+- **C12:** an exploratory session ran 2026-12-06 (three participants outside the team); the
+  readback of stored state is missing (from P1's instance, or a short method-A session).
+- **Final submission:** the `final-submission` tag and the ZIP (`SUBMISSION.md` §1).
+- **Peer review of CR-01 / CR-01a (I-1):** a challenging comment on PR #100.
+- **Risks:** R-09 actual residual NOT VERIFIED until the readback exists. R-01 and action P2
+  (clean run by another member) were carried out on 2026-12-07 by Josef Glogar
+  (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-07 (3)"). A session must not mark the
+  rest done.
 - R-07 (deadline guard for `PENDING_APPROVAL`) was treated on 2026-12-05: check
   constraint + migration 0007 + tests, residual LOW (1)
   (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-05 — R-07 treated").
