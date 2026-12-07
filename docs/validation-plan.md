@@ -300,7 +300,7 @@ o stavu jsou parafráze facilitátora, ne doslova (označeno).
 | B2, B3 | *parafráze:* B2 musí vidět potvrzenou rezervaci v přehledu; B3 čekal by schválení správcem nebo adminem a v přehledu stav jako „waiting / čeká na potvrzení / approving“ (odpovídá `PENDING_APPROVAL`, štítek „Awaiting approval“) |
 | Zjištění | **Podporuje** tvrzení `SUBMISSION.md` §3 na odevzdávané verzi: člověk, který aplikaci neviděl a není z IT, zajistil kurt a zrušil rezervaci bez pomoci a jeho přesvědčení se v obou úlohách shoduje s uloženým stavem; hledaný neúspěch A1 nenastal. Slepá cesta P1 u zrušení (I-7) se u P6 neobjevila. Očekávání u schvalování (B3) odpovídá návrhu. Názor: aplikace se mu líbí (ne důkaz) |
 | Rozhodnutí | **Ponechat** Create/Confirm/Cancel beze změny; I-7 zůstává UX nálezem (1 ze 3 nových uživatelů: P1, P4, P6) |
-| Omezení | jeden účastník na `v4.2.6`, dítě, ne typický zákazník sportoviště; známý facilitátora; tři výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
+| Omezení | doplňkový účastník (hlavní doklad C12 jsou P1, P4, P5): jeden účastník na `v4.2.6`, dítě, ne typický zákazník sportoviště, souhlas jen jeho vlastní, ne zákonného zástupce; známý facilitátora; tři výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
 
 ### Provedené sezení 2026-12-06 — průzkumné, **odchylka od protokolu** (zapsáno 2026-12-07)
 

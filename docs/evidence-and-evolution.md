@@ -1518,7 +1518,7 @@ Top three by actual residual:
 
 | Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Expected residual | Actual residual | Owner, next step | Acceptance & contingency | Trigger |
 |---|---|---|---|---|---|---|---|---|---|
-| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Clean run by a member other than the author: Josef Glogar, new clone on macOS, 558 passed (§ "Follow-up 2026-12-07 (3)"; commit not sent, the count matches `v4.2.4`). The planned dry run by every member was dropped with the oral defence. Commit share (`git shortlog -sn --no-merges v4.2.4`): Adam Vrána 107, Marek Tyl 35 (two identities), Adam Mikoláš 9, Josef Glogar 0 | L=1, I=2 → LOW (2) | **LOW (2)** | Marek Tyl. None before submission | Acceptance: Adam Vrána. Contingency: README § "Run" is the reproduction path; an outsider also followed it (C12, 2026-12-06) | a member cannot run the suite from the README |
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Clean run by a member other than the author: Josef Glogar, new clone on macOS, 558 passed (§ "Follow-up 2026-12-07 (3)"; commit not sent, the count matches `v4.2.4`). The planned dry run by every member was dropped with the oral defence. Commit share (`git shortlog -sn --no-merges v4.2.4`): Adam Vrána 107, Marek Tyl 35 (two identities), Adam Mikoláš 9, Josef Glogar 0 | L=1, I=2 → LOW (2) | **LOW (2)** *(→ MEDIUM (3) on 2026-12-08, § "Follow-up 2026-12-08")* | Marek Tyl. None before submission | Acceptance: Adam Vrána. Contingency: README § "Run" is the reproduction path; an outsider also followed it (C12, 2026-12-06) | a member cannot run the suite from the README |
 | R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag; tag CI of `v4.2.4` green, 558 passed (run 47719899687) | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red run on a tag is reported as an open issue, never as Verified | any red run is recorded here, not re-run silently |
 | R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | As at `v4.2.3`; it occurred once more in the `v4.2.4` audit and was handled as its contingency says (§ "Release `v4.2.4`") | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red date-dependent test is fixed like F2, never skipped | a failing test with an empty diff; the DST change 2027-03-28 |
 | R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site in `v4.2.4` (§ "Release `v4.2.4`"). DD-T9 keeps the race test | L=1, I=3 → MEDIUM (3), accepted | **MEDIUM (3)**, accepted | Adam Vrána | Acceptance: Adam Vrána. Contingency: the exclusion constraint still guarantees BR-02 | a diff adds a `transition(` call site |
@@ -1665,3 +1665,23 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   2026-12-08"): the screens changed in `v4.2.5`/`v4.2.6` were used by a new user without a problem.
   C12 now has four method-A participants (P1, P4, P6 new to the application; P5 not). Register
   unchanged (R-09 closed).
+
+### Follow-up 2026-12-08 (3) — C10 situation 3 re-run on `v4.2.6`
+
+- **Why.** Situation 3 (database outage during a write) ran on 2026-11-29, before `v4.2.0`; `v4.2.5`
+  changed its error path (catch-all inside CORS, pool timeout → 503). The review asked for a re-run
+  on the submitted code.
+- **What ran.** 2026-12-08 00:56 CET, backend process from `4025479` (code `v4.2.6`), demo player,
+  `POST /reservations` for Badminton Court 1, 2026-12-10 20:00–21:00, protocol of
+  `docs/operations-trials.md` situation 3. Output: `docs/logs/c10-situation3-v4.2.6-2026-12-08.txt`.
+- **Observed vs. expected.** During the outage: **503** `{"detail":"Service temporarily unavailable"}`
+  in 22 ms with `access-control-allow-origin` and `x-request-id`; one `ERROR` line
+  (`reservations.api Database unavailable on POST /reservations: AdminShutdown … request_id=…`,
+  no DSN or password) and the access line with status 503 — **as expected**. After
+  `docker compose start db` the same request created the reservation (`PENDING`); the readback
+  shows exactly one reservation for the slot, created after the restart — nothing was written
+  during the outage.
+- **Deviations, recorded in the log.** The script's state check before the retry failed (wrong
+  JSON key), so the "check before retry" step did not happen as written; the HTTP status line of
+  the retry was cut off by the script (the body and the readback show the created reservation);
+  the log's header and step 1 output were lost by a file truncation and re-entered verbatim.
