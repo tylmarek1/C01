@@ -592,6 +592,8 @@ Date of approval: 2026-12-05
 
 Recorded on 2026-12-05: team member Marek Tyl stated in a Claude Code session that Josef Glogar and Adam Mikoláš had approved v0.4 verbally; their ticks and the date were entered on that statement. No written review comment exists for it.
 
+*Errata 2026-12-08 (CR-01b, the specified race outcome inside the cutoff; code behaviour unchanged):* reviewed and accepted by Adam Vrána on 2026-12-08; not re-approved by the other three members.
+
 The v0.3 record follows unchanged.
 
 v0.2's approval is recorded in `specification-v0.2.md` §11 (approved 2026-10-12). v0.3 becomes **approved by the team** when every member below has reviewed the parts marked **(v0.3)** (the table at the top lists them) and ticks their line; approving the pull request that introduces them counts.
