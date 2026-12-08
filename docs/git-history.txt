@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-08, HEAD ecdcf27)
+# Git history export for a ZIP without .git (generated 2026-12-08, HEAD dbb4f57)
 # HEAD is the commit this file was generated on; the final-submission tag points to a later commit, the merge on main that adds this file.
 
 ## Tags (name, tag object -> commit, subject)
@@ -25,9 +25,9 @@ v4.2.6  1ebd0d9 -> 65ce2fe  Release v4.2.6: booking toast fix, VE-03.6b, final r
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
-ecdcf27 2026-12-08 Vrána  docs: git-history header wording
-94f8c1e 2026-12-08 Vrána  docs: regenerate git history for the final submission
-f74279c 2026-12-08 Vrána  docs: register index ranges (I-10, I-11), C10/C12 wording, git-history header note
+dbb4f57 2026-12-08 Vrána  docs: final wording (clean checkout commit, READY in CP1 README, errata approval)
+d900de0 2026-12-08 Vrána  docs: logged clean checkout of the final-submission tag (562 passed); I-12
+f611852 2026-12-08 Vrána  Merge pull request #130 from tylmarek1/docs/round5
 31e2a15 2026-12-08 Vrána  Merge pull request #129 from tylmarek1/docs/after-final
 c8ac4a7 2026-12-08 Vrána  Merge pull request #128 from tylmarek1/docs/post-submission
 6afad80 2026-12-08 Vrána  Merge pull request #127 from tylmarek1/docs/c12-p6-v426
