@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-07, HEAD 6afad80)
+# Git history export for a ZIP without .git (generated 2026-12-08, HEAD c8ac4a7)
 
 ## Tags (name, tag object -> commit, subject)
 v0.2.0  5451954 -> bfd49ab  v0.2.0 — first tagged release
@@ -24,6 +24,7 @@ v4.2.6  1ebd0d9 -> 65ce2fe  Release v4.2.6: booking toast fix, VE-03.6b, final r
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
+c8ac4a7 2026-12-08 Vrána  Merge pull request #128 from tylmarek1/docs/post-submission
 6afad80 2026-12-08 Vrána  Merge pull request #127 from tylmarek1/docs/c12-p6-v426
 4025479 2026-12-08 Vrána  Merge pull request #126 from tylmarek1/docs/final-submission
 65ce2fe 2026-12-08 Vrána  Merge pull request #125 from tylmarek1/fix/slot-toast-after-confirm

@@ -563,7 +563,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 |---|---|---|
 | A-05 | Approval window is **24 h**, capped at the slot start | Product value, no external source; tunable (`rules.APPROVAL_WINDOW_HOURS`); to be confirmed with the venue. |
 | A-06 | No separation of duties: a manager may decide on their own request | See D-14. |
-| A-07 *(v0.4)* | The cancellation cutoff is **2 h** | Product value, no external source; tunable (`rules.CANCEL_CUTOFF_HOURS`, mirrored in the frontend's `lib/slots.ts`); to be confirmed with a real venue. The reminder (`rules.REMINDER_LEAD`) also fires 2 h before start, i.e. when cancelling ends. |
+| A-07 *(v0.4)* | The cancellation cutoff is **2 h** | Product value, no external source; challenged by the CR-01 peer review (2026-12-07) and kept by the team on 2026-12-08 (`intent-and-change.md` § "Team response to the peer review"), with a trigger to revisit; tunable (`rules.CANCEL_CUTOFF_HOURS`, mirrored in the frontend's `lib/slots.ts`); to be confirmed with a real venue. The reminder (`rules.REMINDER_LEAD`) also fires 2 h before start, i.e. when cancelling ends. |
 
 ### Unknowns
 | ID | Unknown | Resolution |
