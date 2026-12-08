@@ -136,7 +136,7 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Identita release včetně sha256 buildů | [Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (odevzdaná), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
 | Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
 
-**Mezera:** čistý checkout jiným členem provedl Josef Glogar 2026-12-07 (macOS, 558 passed), ale jen jako hlášený běh bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na odevzdávaném tagu, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) zůstává MEDIUM (3).
+**Mezera:** čistý checkout jiným členem provedl Josef Glogar 2026-12-07 (macOS, 558 passed), ale jen jako hlášený běh bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na commitu `f611852` s kódem `v4.2.6`, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) zůstává MEDIUM (3).
 
 ### Technická argumentace a zbývající omezení (3 b.)
 

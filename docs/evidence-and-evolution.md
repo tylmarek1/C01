@@ -1715,11 +1715,11 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   is recorded as retrospective. Findings 1 and 2 are exactly what a review before merge should have
   caught.
 
-### Follow-up 2026-12-08 (6) — logged clean checkout of the `final-submission` tag; I-12
+### Follow-up 2026-12-08 (6) — logged clean checkout of `f611852` (code = `v4.2.6`); I-12
 
 - **What ran.** 2026-12-08 01:50–02:01 CET, Adam Vrána's machine (Linux), through Claude Code at his
   request: `git clone https://github.com/tylmarek1/C01.git`, `git checkout final-submission`
-  (`f611852`, clean tree), then README § "Run" step by step (port 5432 was taken, so the
+  (then at `f611852`, clean tree; the tag was later moved to the commit that records this run, with the same code under `backend/`, `frontend/` and `.github/`), then README § "Run" step by step (port 5432 was taken, so the
   documented `POSTGRES_PORT=55432` variant). Backend `uv run pytest -q`: **562 passed** in 625 s;
   frontend `npm ci`, `npm run build`, `npm run lint`: green (6 known warnings). Full output with
   versions: `docs/logs/clean-checkout-final-submission-2026-12-08.txt`.

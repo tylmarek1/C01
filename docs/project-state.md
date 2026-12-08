@@ -99,7 +99,7 @@ v0.2") now holds formally, not just behaviourally.
 
 ## Pending / open gates — needs human action, not more code
 
-- **Final submission:** the `final-submission` tag and the ZIP (`SUBMISSION.md` §1).
+- **Final submission:** only the LMS upload remains (by a team member); the `final-submission` tag is on the commit containing this file and the ZIP is built from it (`SUBMISSION.md` §1).
 - **A-07** challenged by the CR-01 peer review (2026-12-07), answered 2026-12-08: 2 h kept with a trigger; follow-ups I-10 (reminder before the cutoff) and I-11 (venue contact in the cutoff message) after submission.
 - **Risks:** none NOT VERIFIED. R-09 closed by the C12 sessions of 2026-12-07; R-01 MEDIUM (3) (a reported clean run, knowledge still concentrated); highest is R-05 MEDIUM (4); new R-10 LOW (2), accepted (`docs/evidence-and-evolution.md` § "Risk register at `v4.2.4`" + § "Follow-up 2026-12-08").
 - R-07 (deadline guard for `PENDING_APPROVAL`) was treated on 2026-12-05: check
@@ -165,7 +165,7 @@ points to it. Newest sections:
 - "Follow-up 2026-12-06 (2)": G-01 closure recorded;
 - "Follow-up 2026-12-07": every function documented, the code audit; "Release `v4.2.4`";
 - "Follow-up 2026-12-07 (2)"…"(6)": C12 sessions, clean checkout, CR-01 peer review; "Release `v4.2.5`";
-- "Release `v4.2.6`" and "Follow-up 2026-12-08": the independent review, the team walk-through on `v4.2.5`, register changes; "Follow-up 2026-12-08 (2)": C12 with P6 on `v4.2.6`; "(3)": C10 situation 3 re-run on `v4.2.6`; "(4)": A-07 answered, release READY; "(5)": retrospective code review of PR #102; "(6)": logged clean checkout of the `final-submission` tag (562 passed), I-12.
+- "Release `v4.2.6`" and "Follow-up 2026-12-08": the independent review, the team walk-through on `v4.2.5`, register changes; "Follow-up 2026-12-08 (2)": C12 with P6 on `v4.2.6`; "(3)": C10 situation 3 re-run on `v4.2.6`; "(4)": A-07 answered, release READY; "(5)": retrospective code review of PR #102; "(6)": logged clean checkout of `f611852` (code = `v4.2.6`, 562 passed), I-12.
 
 Earlier sections cover C01 … C10 in course order. The C08 Change Card and its amendment
 CR-01a are in `docs/intent-and-change.md`.
