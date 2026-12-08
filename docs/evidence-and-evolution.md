@@ -1706,6 +1706,9 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   after green CI **without a review**. Adam Vrána reviewed its source diff on 2026-12-08, after merge
   and release: `docs/logs/pr102-retrospective-review-2026-12-08.md`. Not posted on GitHub at the time
   of writing.
+  *Later the same day:* posted on PR #102 as a review comment by Adam Vrána on 2026-12-08 07:30 UTC
+  (https://github.com/tylmarek1/C01/pull/102#pullrequestreview-6236047363), same text as the file.
+  It remains a retrospective review; it does not change that the PR merged without one.
 - **Result.** The cutoff boundary (`now >= start - CANCEL_CUTOFF` refused), the manager exemption via
   `manages_venue`, the frontend mirror and the C10 outage handler match BR-03 v0.4 and the Change
   Card. Findings: the reschedule bypass (later CR-01a, `v4.2.3`), the race outcome inside the cutoff
