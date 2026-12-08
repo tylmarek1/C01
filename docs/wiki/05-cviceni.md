@@ -71,7 +71,7 @@ každého cvičení (DONE / PENDING / NOT RUN) vede jen [`project-state.md`](../
 ## C07–C08 (CP1) — Technical review, rizika, status report
 
 - **Verze pro hodnocení (na `v4.2.3`):** [`cp1-final-2026-12/`](../cp1-final-2026-12/): A písemné
-  review, C šest slidů. B je jediný aktuální [registr rizik](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register).
+  review, C šest slidů. B = [registr na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register), ke kterému jsou A a C psané; aktuální je [registr na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register).
 - **Originály z prezentace 2026-11-01 (beze změny):** [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/).
 - **Co v nich nesedělo:** [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register).
 - **Historie registru:** [Risk Assessment](../evidence-and-evolution.md#risk-assessment) →

@@ -127,7 +127,7 @@ baseline: a paid booking cancelled 1 h before start → `CANCELLED`, full refund
 **Impact analysis method / evidence reviewed.** Started from AC-02 and
 followed the rule to everything that enforces, stores, uses, configures,
 verifies or releases it:
-- *Owner of the decision:* the Reservation Lifecycle's `check_cancellable` (C05 D7, `lifecycle.py:230`).
+- *Owner of the decision:* the Reservation Lifecycle's `check_cancellable` (C05 D7, `lifecycle.py:230`; line numbers at `v4.1.2`).
 - *Callers:* the Cancel endpoint `POST /reservations/{id}/cancel` (`api/reservations.py:600`) is the only one (`grep check_cancellable`).
 - *Other writers of `CANCELLED`:* `facility_blocks.py:70` (a manager action, §9); `waitlist.py:211` changes a *waitlist entry*, not a reservation.
 - *Consumers of a cancel:* `payments.REFUNDED_ON` (refund), `offer_next` (waitlist), the notification, the audit event, the frontend `canCancel` (`reservation-card.tsx:564`, `admin/ReservationsTab.tsx:65`).
