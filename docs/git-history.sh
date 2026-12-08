@@ -7,6 +7,7 @@ set -eu
 release="${1:?usage: sh docs/git-history.sh <release-tag>}"
 
 echo "# Git history export for a ZIP without .git (generated $(date -u +%Y-%m-%d), HEAD $(git rev-parse --short HEAD))"
+echo "# HEAD is the commit this file was generated on; the final-submission tag points to the merge commit that adds it (the last line of the commit list below is its parent)."
 echo
 echo "## Tags (name, tag object -> commit, subject)"
 git tag -l --sort=creatordate \

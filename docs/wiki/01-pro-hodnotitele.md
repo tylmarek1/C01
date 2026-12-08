@@ -63,7 +63,7 @@ Shrnutí na jedné stránce: [Architektura](03-architektura.md).
 | Co ukazujeme | Kde |
 |---|---|
 | CP1 A — Technical Design Review, pět kroků, linie Confirm + BR-02, na `v4.2.3` | [`cp1-final-2026-12/A-technical-design-review.md`](../cp1-final-2026-12/A-technical-design-review.md) |
-| CP1 B — registr rizik: k datu A a C [na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register); aktuální [na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) (R-01…R-10, I-1…I-9) |
+| CP1 B — registr rizik: k datu A a C [na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register); aktuální [na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) (R-01…R-10, I-1…I-11) |
 | CP1 C — status report, šest slidů šablony kurzu, na `v4.2.3` | [`cp1-final-2026-12/C-status-report.pptx`](../cp1-final-2026-12/C-status-report.pptx) |
 | Originály prezentované 2026-11-01 (beze změny, jak žádá §4 zadání) | [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/) |
 | Co v prezentaci 2026-11-01 nesedělo a jak jsme to opravili | [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) |
