@@ -63,7 +63,7 @@ Shrnutí na jedné stránce: [Architektura](03-architektura.md).
 | Co ukazujeme | Kde |
 |---|---|
 | CP1 A — Technical Design Review, pět kroků, linie Confirm + BR-02, na `v4.2.3` | [`cp1-final-2026-12/A-technical-design-review.md`](../cp1-final-2026-12/A-technical-design-review.md) |
-| CP1 B — registr rizik: k datu A a C [na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register); aktuální [na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) (R-01…R-10, I-1…I-11) |
+| CP1 B — registr rizik: k datu A a C [na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register); aktuální [na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) (R-01…R-10, I-1…I-12) |
 | CP1 C — status report, šest slidů šablony kurzu, na `v4.2.3` | [`cp1-final-2026-12/C-status-report.pptx`](../cp1-final-2026-12/C-status-report.pptx) |
 | Originály prezentované 2026-11-01 (beze změny, jak žádá §4 zadání) | [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/) |
 | Co v prezentaci 2026-11-01 nesedělo a jak jsme to opravili | [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) |
@@ -136,7 +136,7 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Identita release včetně sha256 buildů | [Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (odevzdaná), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
 | Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
 
-**Mezera:** čistý checkout jiným členem provedl Josef Glogar 2026-12-07 (macOS, 558 passed), ale jen jako hlášený běh bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); R-01 proto zůstává MEDIUM (3).
+**Mezera:** čistý checkout jiným členem provedl Josef Glogar 2026-12-07 (macOS, 558 passed), ale jen jako hlášený běh bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na odevzdávaném tagu, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) zůstává MEDIUM (3).
 
 ### Technická argumentace a zbývající omezení (3 b.)
 

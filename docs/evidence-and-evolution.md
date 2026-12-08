@@ -1714,3 +1714,24 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 - **What it does not change.** C09 asks for the review before the merge; this one came after it and
   is recorded as retrospective. Findings 1 and 2 are exactly what a review before merge should have
   caught.
+
+### Follow-up 2026-12-08 (6) — logged clean checkout of the `final-submission` tag; I-12
+
+- **What ran.** 2026-12-08 01:50–02:01 CET, Adam Vrána's machine (Linux), through Claude Code at his
+  request: `git clone https://github.com/tylmarek1/C01.git`, `git checkout final-submission`
+  (`f611852`, clean tree), then README § "Run" step by step (port 5432 was taken, so the
+  documented `POSTGRES_PORT=55432` variant). Backend `uv run pytest -q`: **562 passed** in 625 s;
+  frontend `npm ci`, `npm run build`, `npm run lint`: green (6 known warnings). Full output with
+  versions: `docs/logs/clean-checkout-final-submission-2026-12-08.txt`.
+- **What it closes.** C09 step 5 asks for a clean run by a member other than the author of the
+  change. Adam Vrána is not the author of CR-01 (PR #102, Marek Tyl); unlike Josef Glogar's reported
+  run (§ "Follow-up 2026-12-07 (3)"), this one has the commit, the commands and the output.
+- **What it does not change.** R-01 is about knowledge concentrated in one member, and Adam Vrána
+  is that member (most commits); a run by him does not spread knowledge. R-01 stays MEDIUM (3).
+- **I-12 (new, found by this run):** `npm audit --omit=dev` reports two advisories in runtime
+  dependencies, `react-router` 7.x (high: a DoS in server-side rendering and a prototype pollution
+  in the vendored turbo-stream deserializer used by framework-mode data loading) and
+  `react-router-dom` (moderate, through it). Courtly uses React Router as a client-side SPA router
+  without SSR or framework-mode loaders, so neither path is used; the upgrade is a follow-up after
+  submission (a dependency change now would leave the submitted `v4.2.6` unvalidated). The other
+  17 advisories are in dev-only tooling.

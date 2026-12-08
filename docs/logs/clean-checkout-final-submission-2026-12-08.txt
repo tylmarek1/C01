@@ -1,0 +1,23 @@
+# Clean checkout by Adam Vrána (not the author of CR-01 / PR #102), run through Claude Code on his machine
+# 2026-12-08 01:50:22 CET; Linux 7.3.3-300.fc45.x86_64; git clone https://github.com/tylmarek1/C01.git && git checkout final-submission
+# commit: f611852 (final-submission); git status: 0 changed files
+# Docker version 29.10.0, build fdd4b8e; uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
+
+$ POSTGRES_PORT=55432 docker compose up -d --wait db   (port 5432 is taken by the dev database; README § "Port 5432 already taken")
+ Container cleanclone-db-1 Waiting 
+ Container cleanclone-db-1 Healthy 
+
+$ cd backend && DATABASE_URL=...:55432/reservations uv run pytest -q
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+562 passed, 2 warnings in 624.90s (0:10:24)
+# backend finished 02:00:58
+
+$ cd frontend && npm ci && npm run build && npm run lint
+npm ci: added 431 packages, and audited 432 packages in 3s (npm audit reports 19 advisories in dependencies; not part of this check)
+npm run build: ✓ built in 652ms
+npm run lint: exit 0, 6 warnings (the known react(only-export-components)), 0 errors
+# frontend finished 01:50:42
+
+# afterwards: docker compose down -v in the clone (its own containers and volume, project 'cleanclone')
