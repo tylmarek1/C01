@@ -28,7 +28,7 @@ nerozešla se zdrojem.
 | Rozhodnutí D-xx, předpoklady A-xx, neznámé U-xx, co je mimo baseline | [§8](../specification.md#8-decisions-assumptions-unknowns), [§9](../specification.md#9-outside-this-baseline) |
 | Schválení baseline týmem | §11 každé verze specifikace |
 
-**Mezera:** souhlas Josefa Glogara a Adama Mikoláše s v0.4 je jen slovní (otevřený bod I-2 v
+**Mezera:** souhlas Josefa Glogara s v0.4 je jen slovní; Adam Mikoláš ho 2026-12-08 potvrdil písemně v PR #100 (bod I-2 v
 [registru](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register)).
 
 ### Architecture & Detailed Design (5 b.)

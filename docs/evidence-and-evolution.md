@@ -1738,3 +1738,12 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   without SSR or framework-mode loaders, so neither path is used; the upgrade is a follow-up after
   submission (a dependency change now would leave the submitted `v4.2.6` unvalidated). The other
   17 advisories are in dev-only tooling.
+
+### Follow-up 2026-12-08 (7) — written approval of spec v0.4; PR #102 review posted
+
+- **I-2 narrowed.** Adam Mikoláš approved spec v0.4 including the CR-01b errata in a comment on
+  PR #100 from his own account (M1ko20, 2026-12-08 07:30 UTC,
+  https://github.com/tylmarek1/C01/pull/100#issuecomment-7509612900). Josef Glogar was asked for
+  the same and had not commented when this was written, so his approval stays verbal and I-2 stays
+  open for him only (`specification.md` §11).
+- The retrospective review of PR #102 (follow-up (5)) is posted on GitHub; see the note there.
