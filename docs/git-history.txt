@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-08, HEAD 31b7d27)
+# Git history export for a ZIP without .git (generated 2026-12-08, HEAD 31cdcbe)
 # HEAD is the commit this file was generated on; the final-submission tag points to a later commit, the merge on main that adds this file.
 
 ## Tags (name, tag object -> commit, subject)
@@ -26,6 +26,8 @@ final-submission  b9dc719 -> d544774  Final submission (SWI, VTG Courts): releas
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
+31cdcbe 2026-12-08 Vrána  docs: record Josef Glogar's written approval of spec v0.4 (I-2 closed)
+afe3c07 2026-12-08 Vrána  docs: regenerate git history
 31b7d27 2026-12-08 Vrána  docs: record Adam Mikoláš's written approval of spec v0.4 (I-2 narrowed)
 b146acc 2026-12-08 Vrána  Merge pull request #132 from tylmarek1/docs/pr102-review-posted
 d544774 2026-12-08 Vrána  Merge pull request #131 from tylmarek1/docs/clean-checkout-log
