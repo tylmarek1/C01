@@ -733,8 +733,16 @@ def test_ve_03_6b_confirm_racing_cancel_inside_the_cutoff_has_one_consistent_out
 
         final = status_of(session_factory, reservation_id)
         if codes["cancel"] == 200:
+            # Cancel won the lock: Confirm then hits a CANCELLED row (409).
+            # Confirm 200 + Cancel 200 would mean the cutoff was bypassed.
+            assert codes["confirm"] == 409, (round_number, codes)
             assert final == ReservationStatus.CANCELLED, (round_number, codes)
-            assert codes["confirm"] in (200, 409), (round_number, codes)
+            assert (
+                event_types(session_factory, reservation_id).count(
+                    ReservationEventType.CANCELLED
+                )
+                == 1
+            ), (round_number, codes)
         else:
             assert codes == {"confirm": 200, "cancel": 409}, (round_number, codes)
             assert final == ReservationStatus.CONFIRMED, (round_number, codes)

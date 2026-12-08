@@ -72,10 +72,16 @@ každého cvičení (DONE / PENDING / NOT RUN) vede jen [`project-state.md`](../
 
 - **Verze pro hodnocení (na `v4.2.3`):** [`cp1-final-2026-12/`](../cp1-final-2026-12/): A písemné
   review, C šest slidů. B = [registr na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register), ke kterému jsou A a C psané; aktuální je [registr na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register).
-- **Originály z prezentace 2026-11-01 (beze změny):** [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/).
+- **Prezentované originály s datem reportu 2026-11-01 (datum obhajoby není zaznamenané; beze změny):** [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/).
 - **Co v nich nesedělo:** [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register).
 - **Historie registru:** [Risk Assessment](../evidence-and-evolution.md#risk-assessment) →
-  [Follow-up 2026-11-02](../evidence-and-evolution.md#follow-up-2026-11-02--risk-treatments-carried-out-reporting-baseline-v412) → registr na `v4.2.3`.
+  [Follow-up 2026-11-02](../evidence-and-evolution.md#follow-up-2026-11-02--risk-treatments-carried-out-reporting-baseline-v412) →
+  [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) (R-07, R-08) →
+  [registr na `v4.2.2`](../evidence-and-evolution.md#risk-register-at-v422-2026-12-05--the-one-current-register) →
+  [`v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register) →
+  [`v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) +
+  [Follow-up 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) a
+  [(10)](../evidence-and-evolution.md#follow-up-2026-12-08-10--logged-clean-checkout-by-josef-glogar-r-01).
 
 ## C08 — Řízená změna
 
@@ -90,7 +96,7 @@ každého cvičení (DONE / PENDING / NOT RUN) vede jen [`project-state.md`](../
 - **Kroky 0–7:** [C09](../evidence-and-evolution.md#c09--cr-01-implemented-integration-ci-and-release-candidate).
 - **Clean checkout na druhém stroji:** [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--clean-checkout-on-a-second-machine-c09-step-5).
 - **Release:** [Follow-up 2026-11-30 — `v4.2.0`](../evidence-and-evolution.md#follow-up-2026-11-30--review-merge-and-release-v420-c09-step-7),
-  dále [`v4.2.1`](../evidence-and-evolution.md#release-v421-2026-12-05), [`v4.2.2`](../evidence-and-evolution.md#release-v422-2026-12-05), [`v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07) (opravy z auditu kódu), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07) (opravy ze simulace souběžných uživatelů v prohlížeči); [`CHANGELOG.md`](../../CHANGELOG.md).
+  dále [`v4.2.1`](../evidence-and-evolution.md#release-v421-2026-12-05), [`v4.2.2`](../evidence-and-evolution.md#release-v422-2026-12-05), [`v4.2.3`](../evidence-and-evolution.md#release-v423-2026-12-05), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07) (opravy z auditu kódu), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07) (opravy ze simulace souběžných uživatelů v prohlížeči), [`v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (odevzdaná; oprava rezervační stránky, VE-03.6b); [`CHANGELOG.md`](../../CHANGELOG.md).
 - **CI:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), výpisy [`docs/logs/ci-runs-summary.md`](../logs/ci-runs-summary.md).
 - **Clean checkout jiným členem než autorem:** Josef Glogar, macOS, 558 passed na `v4.2.4` ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s logem znovu 2026-12-08 na `v4.2.6`, 562 passed ([log](../logs/clean-checkout-josef-2026-12-08.txt), [Follow-up 2026-12-08 (10)](../evidence-and-evolution.md#follow-up-2026-12-08-10--logged-clean-checkout-by-josef-glogar-r-01)).
 

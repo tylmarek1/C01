@@ -1,6 +1,6 @@
 [project]
 name = "reservations"
-version = "0.5.6"
+version = "0.5.7"
 description = "Sports court reservation system (SWI project)"
 readme = "README.md"
 authors = [

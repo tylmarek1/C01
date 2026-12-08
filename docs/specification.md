@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Status** | **v0.4: approved by the team on 2026-12-05** (§11; two of the four approvals verbal, recorded on a member's statement). v0.3 was approved on 2026-10-12 and is frozen in `specification-v0.3.md` |
+| **Status** | **v0.4: approved by the team on 2026-12-05** (§11; two of the four approvals given verbally on 2026-12-05 and confirmed in writing on PR #100 on 2026-12-08). v0.3 was approved on 2026-10-12 and is frozen in `specification-v0.3.md` |
 | **Version** | v0.4 = v0.3 (`specification-v0.3.md`, frozen; = v0.2 + venue-scoped managers) + C08 change CR-01 "cancellation cutoff" (2026-11-29, `intent-and-change.md` § "C08 / CR-01") |
 | **Scope** | OP-01 Create, OP-02 Check Availability, OP-03 Confirm, OP-04 Cancel (v0.1) + OP-05 Approve, OP-06 Reject (new) |
 | **Reasoning behind the change** | `change-c02-impact.md` — written *before* this file; its §4 is the consolidated "Dopad změny C02" block |
 | **Ground truth for "what runs"** | `backend/src/reservations/` — this document is the *requirement* |
 
-Every part below is marked **Unchanged**, **Changed** or **New** relative to v0.1, so what did *not* move is as explicit as what did. Unchanged parts are repeated in full so this file can be read on its own. What v0.3 changed on top of v0.2 is marked **(v0.3)** and listed here:
+Every part of §1–§5 below is marked **Unchanged**, **Changed** or **New** relative to v0.1, so what did *not* move is as explicit as what did. Unchanged parts are repeated in full so this file can be read on its own. What v0.3 changed on top of v0.2 is marked **(v0.3)** and listed here:
 
 | v0.3 change | Where | Why |
 |---|---|---|
@@ -26,6 +26,7 @@ What v0.4 changed on top of v0.3 is marked **(v0.4)** and listed here (C08 CR-01
 | New verification examples VE-04.9…VE-04.12; VE-04.4's `now < start` boundary is now the manager's | OP-04 | Executable form of the change |
 | No new state, no new transition, no schema change | BR-09 unchanged | The cutoff is a time condition on an existing edge |
 | *Errata 2026-12-08 (C08 CR-01b; the code's behaviour unchanged, the specified race outcome of OP-03/OP-05 changed by v0.4 and was not stated):* the race outcomes "Confirm‖Cancel / Approve‖Cancel → always `CANCELLED`" now hold only for a cancel before `start − 2 h` (item 4 of BR-03 can refuse a player's cancel of a just-confirmed booking inside the cutoff); new VE-03.6b; BR-03 item 3 says venue-scoped as BR-10 already did; BR-09 names the facility-block cancel; §6 "Verified by" lists every VE that exists | OP-03, OP-05, BR-03, BR-09, §6 | Found by an independent review of the submission; the code and tests already behaved this way |
+| *Errata 2026-12-08 (2), code behaviour unchanged:* a facility block cancels every blocking state (`PENDING`, `PENDING_APPROVAL`, `CONFIRMED`, `CHECKED_IN`; `api/facility_blocks.py`), so BR-09 and §5.2 now name it on the `PENDING` and `PENDING_APPROVAL` → `CANCELLED` edges too; the Admin is shown as a scope of the Venue Manager in §5.1 and BR-07; §7 rechecked for v0.4 | BR-07, BR-09, §5.1, §5.2, §7, §9 | Found by an independent review; the earlier errata named the facility-block cancel only for `CONFIRMED` and `CHECKED_IN` |
 
 ## 1. Scope, conventions, vocabulary — *Changed (two terms added)*
 
@@ -98,7 +99,7 @@ Cancelling a reservation in any other state is an explicit rejection (`CONFLICT`
 A `PENDING` reservation has a hold deadline `created_at + 5 min`. A hold is **expired** iff `hold_deadline < now`. An expired hold cannot be confirmed; the system moves it to `EXPIRED` no later than one background cycle (currently 30 s) after the deadline (A-01, A-02). A hold ends when the reservation leaves `PENDING`.
 
 ### BR-07 — Per-user limits (preconditions of Create) — *Changed (counted set +1)*
-- **Active limit:** a `PLAYER` may own at most **3** reservations in blocking states — now including `PENDING_APPROVAL` — at once (Venue Manager: 1000).
+- **Active limit:** a `PLAYER` may own at most **3** reservations in blocking states — now including `PENDING_APPROVAL` — at once (Venue Manager and Admin: 1000).
 - **No-show pause:** ≥ 3 `NO_SHOW` reservations starting within the last 30 days block new reservations.
 
 ### BR-08 — Facility blocks — *Unchanged*
@@ -112,11 +113,11 @@ The only legal transitions are those below and in the diagram of §5.2; any othe
 | — | `PENDING` | OP-01 Create | BR-01, 04, 05, 07, 08; no overlap (BR-02) |
 | `PENDING` | `CONFIRMED` | OP-03 Confirm | hold not expired; court active; **court does not require approval (BR-11)** |
 | `PENDING` | **`PENDING_APPROVAL`** | OP-03 Confirm | hold not expired; court active; **court requires approval** |
-| `PENDING` | `CANCELLED` | OP-04 Cancel | BR-03 |
+| `PENDING` | `CANCELLED` | OP-04 Cancel; or a facility block over the slot (§9) | BR-03 for OP-04; none for a facility block (a manager/admin action, §9) |
 | `PENDING` | `EXPIRED` | system, BR-06 | `hold_deadline < now` |
 | **`PENDING_APPROVAL`** | `CONFIRMED` | **OP-05 Approve** | Venue Manager; `approval_deadline ≥ now`; court active |
 | **`PENDING_APPROVAL`** | `REJECTED` | **OP-06 Reject** | Venue Manager; `approval_deadline ≥ now` |
-| **`PENDING_APPROVAL`** | `CANCELLED` | OP-04 Cancel | BR-03 |
+| **`PENDING_APPROVAL`** | `CANCELLED` | OP-04 Cancel; or a facility block over the slot (§9) | BR-03 for OP-04; none for a facility block (a manager/admin action, §9) |
 | **`PENDING_APPROVAL`** | `EXPIRED` | system, BR-12 | `approval_deadline < now` |
 | `CONFIRMED` | `CANCELLED` | OP-04 Cancel; or a facility block over the slot (§9) | BR-03 for OP-04; none for a facility block (a manager/admin action, §9) |
 | `CONFIRMED` | `CHECKED_IN` / `NO_SHOW` | outside baseline (§9) | — |
@@ -193,7 +194,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 
 **Main success scenario:** 1. Player asks to confirm X. 2. System loads X and serialises against other changes to X. 3. System checks ownership, that X is `PENDING`, hold valid, court active. 4. System reads the court's `requires_approval`. 5a. *(normal)* System sets `CONFIRMED`. 5b. *(approval-required)* System sets `PENDING_APPROVAL`, computes the approval deadline, notifies the managers. 6. System records event and notifications and returns the reservation with its new state.
 
-**Alternative / failure outcomes** (state unchanged): as v0.1 — unknown reservation `NOT_FOUND`, not owner/manager `FORBIDDEN`, no token `UNAUTHENTICATED`, not `PENDING` `CONFLICT` (repeat is not idempotent, D-06), hold expired `CONFLICT`, court deactivated `CONFLICT`; Confirm cannot fail on overlap (D-08). Races as v0.1 (Confirm‖Cancel → always `CANCELLED` when the slot starts later than `start − 2 h` from now; inside that cutoff the first writer wins: Cancel first → `CANCELLED`, Confirm first → `CONFIRMED` and the player's Cancel is refused by BR-03 item 4, VE-03.6b; Confirm vs hold expiry → the deadline decides).
+**Alternative / failure outcomes** (state unchanged): as v0.1 — unknown reservation `NOT_FOUND`, not owner/manager `FORBIDDEN`, no token `UNAUTHENTICATED`, not `PENDING` `CONFLICT` (repeat is not idempotent, D-06), hold expired `CONFLICT`, court deactivated `CONFLICT`; Confirm cannot fail on overlap (D-08). Races as v0.1 (Confirm‖Cancel → always `CANCELLED` while `now < start − 2 h` (outside the cutoff); inside that cutoff the first writer wins: Cancel first → `CANCELLED`, Confirm first → `CONFIRMED` and the player's Cancel is refused by BR-03 item 4, VE-03.6b; Confirm vs hold expiry → the deadline decides).
 
 **Verification examples:** VE-03.1 – VE-03.7 as in v0.1 (normal court: unchanged results). **New:**
 | ID | Setup → action | Expected |
@@ -246,7 +247,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 
 **Main success scenario:** 1. Manager opens the pending requests and asks to approve X. 2. System checks the caller manages the court's venue or is an Admin (v0.3). 3. System loads X and serialises against other changes to X. 4. System checks state, deadline, court active. 5. System sets `CONFIRMED`, clears the deadline, records event and notification. 6. System returns `CONFIRMED`.
 
-**Alternative / failure outcomes** (state unchanged): no token `UNAUTHENTICATED`; caller not a Venue Manager of the court's venue — including the reservation's owner, and a manager of another venue (v0.3) — `FORBIDDEN`; unknown `NOT_FOUND`; not `PENDING_APPROVAL` (already decided, cancelled, a mere `PENDING` hold, …) `CONFLICT`; approval deadline passed `CONFLICT` (the reservation stays `PENDING_APPROVAL` until the system expires it, then `EXPIRED`); court deactivated `CONFLICT`. **Approve races Cancel/Reject/expiry:** one order wins, the other is `CONFLICT` (Approve‖Reject: exactly one succeeds; Approve‖Cancel: final state `CANCELLED`, as for Confirm‖Cancel — for a slot starting later than the 2 h cutoff; inside it the first writer wins by the same argument as VE-03.6b; not separately tested for Approve).
+**Alternative / failure outcomes** (state unchanged): no token `UNAUTHENTICATED`; caller not a Venue Manager of the court's venue — including the reservation's owner, and a manager of another venue (v0.3) — `FORBIDDEN`; unknown `NOT_FOUND`; not `PENDING_APPROVAL` (already decided, cancelled, a mere `PENDING` hold, …) `CONFLICT`; approval deadline passed `CONFLICT` (the reservation stays `PENDING_APPROVAL` until the system expires it, then `EXPIRED`); court deactivated `CONFLICT`. **Approve races Cancel/Reject/expiry:** one order wins, the other is `CONFLICT` (Approve‖Reject: exactly one succeeds; Approve‖Cancel: final state `CANCELLED`, as for Confirm‖Cancel — while `now < start − 2 h`; inside it the first writer wins by the same argument as VE-03.6b; not separately tested for Approve).
 
 **Verification examples**
 | ID | Setup → action | Expected |
@@ -260,7 +261,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 | VE-05.6 | manager approves and manager rejects concurrently, repeated 20× | exactly one succeeds; final state is `CONFIRMED` or `REJECTED` accordingly; never both |
 | VE-05.7 | approval-required court's `CONFIRMED` reservation cannot be rescheduled; a normal court's can; a `PENDING` hold on it can | `CONFLICT` / success / success (REQ-11) |
 | VE-05.7b | a reschedule sent while a Confirm/Approve of the same reservation is in flight | it waits for that decision and is evaluated against its result (a request submitted meanwhile can no longer be moved) |
-| VE-05.8 | approve and the owner's cancel concurrently, repeated 20× | the cancel always succeeds and the final state is always `CANCELLED` (same rule as Confirm‖Cancel; the slot starts later than the 2 h cutoff — inside it the first writer wins by the same argument as VE-03.6b, not separately tested for Approve) |
+| VE-05.8 | approve and the owner's cancel concurrently, repeated 20× | the cancel always succeeds and the final state is always `CANCELLED` (same rule as Confirm‖Cancel; here `now < start − 2 h` — inside it the first writer wins by the same argument as VE-03.6b, not separately tested for Approve) |
 | VE-05.9 *(v0.3)* | a manager of another venue approves | `FORBIDDEN`; still `PENDING_APPROVAL` |
 | VE-05.10 *(v0.3)* | a manager of another venue approves **their own** request at this venue | `FORBIDDEN` — owning the request doesn't make them an approver here |
 
@@ -347,6 +348,8 @@ flowchart LR
 
 Orange use cases are new in v0.2. **No new actor** — the Venue Manager is the approver — and **no external actor**: notifications remain in-app. (Outside this baseline the in-app notifications are also sent as browser Web Push through an outbox, ADR-005; the push service is not an actor of these use cases.) Hold and approval expiry are system-triggered behaviour and appear in the activity diagrams, not as an actor goal.
 
+**(v0.3)** An Admin acts as a Venue Manager of every venue (§1, BR-10) and performs the same use cases as the Venue Manager; it is a scope of that actor, not a separate actor with its own goals.
+
 ### 5.2 State diagram — *Changed*
 
 ```mermaid
@@ -354,15 +357,15 @@ stateDiagram-v2
     [*] --> PENDING : create [valid slot, no overlap, limits ok]
     PENDING --> CONFIRMED : confirm [hold valid, court active, no approval needed]
     PENDING --> PENDING_APPROVAL : confirm [hold valid, court active, approval required]
-    PENDING --> CANCELLED : cancel [now before start]
+    PENDING --> CANCELLED : cancel [now before start]; or facility block (manager)
     PENDING --> EXPIRED : hold deadline passed (system)
 
     PENDING_APPROVAL --> CONFIRMED : approve [manager, deadline not passed, court active]
     PENDING_APPROVAL --> REJECTED : reject [manager, deadline not passed]
-    PENDING_APPROVAL --> CANCELLED : cancel [now before start]
+    PENDING_APPROVAL --> CANCELLED : cancel [now before start]; or facility block (manager)
     PENDING_APPROVAL --> EXPIRED : approval deadline passed (system)
 
-    CONFIRMED --> CANCELLED : cancel [now before start; player: before start - 2 h]
+    CONFIRMED --> CANCELLED : cancel [now before start; player: before start - 2 h]; or facility block (manager)
 
     CONFIRMED --> CHECKED_IN : check-in
     CONFIRMED --> NO_SHOW : slot ended, never checked in (system)
@@ -529,8 +532,9 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | Check | Result |
 |---|---|
 | Create vs. Confirm | Create still allocates via a hold; Confirm branches per court. Consistent. |
-| Availability vs. Confirm | Both use BR-02's set, now with `PENDING_APPROVAL`. **Found while extending it:** the constraint's `WHERE`, the "active statuses" tuple and the availability check are separate definitions (AD-2). All three updated and covered by VE-02.7. |
-| Cancel vs. state diagram | Text and diagram both allow `PENDING`, `PENDING_APPROVAL`, `CONFIRMED` → `CANCELLED` before start, and nothing else. Consistent. |
+| Availability vs. Confirm | Both use BR-02's set, now with `PENDING_APPROVAL`. **Found while extending it:** the constraint's `WHERE`, the "active statuses" tuple and the availability check are separate definitions (AD-2). All three updated and covered by VE-02.7; the per-user limit (BR-07), the fourth place AD-2 names, is covered by VE-01.10. |
+| Cancel vs. state diagram | Text and diagram both allow `PENDING`, `PENDING_APPROVAL`, `CONFIRMED` → `CANCELLED` before start (for a player's `CONFIRMED`: before `start − 2 h`, v0.4), and nothing else by OP-04; a facility block (§9) is the only other way in. Consistent. |
+| *(v0.4, added 2026-12-08)* Cancel cutoff vs. state diagram / REQ-07 | The §5.2 `CONFIRMED` → `CANCELLED` guard and BR-03 item 4 agree. The race outcome inside the cutoff was not checked when v0.4 was written; found 2026-12-08 (CR-01b, VE-03.6b). |
 | Interval semantics | BR-01 unchanged; approval adds no new time semantics except BR-12's `min(...)`. |
 | Use case diagram vs. text | Every OP-01…06 has an actor and a goal in §5.1; every goal has an OP. No orphan. |
 | State diagram vs. text | Every transition in §5.2 appears in BR-09 and in exactly one operation or system rule (BR-06, BR-12). |
@@ -574,7 +578,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | U-04 | Should moving a `CONFIRMED` booking on an approval court trigger re-approval instead of being refused? | Open; refusing is the safe minimum (D-15). |
 
 ## 9. Outside this baseline
-As in v0.1: check-in/completion/no-show; facility blocks (they also cancel `PENDING_APPROVAL` requests they overlap); waitlist (offered after a Cancel, Reject or either expiry; **on an approval-required court an accepted offer becomes `PENDING_APPROVAL`, REQ-11**); rescheduling (**refused for a `CONFIRMED` reservation on an approval-required court, REQ-11**); recurring series (each occurrence is confirmed individually, so each is approved individually); guests, join requests, cost split; reviews, favourites, achievements; calendar export; admin reports; the day-view availability read model (G-01, closed: it now shows facility blocks); the community layer (chat, teams, follows and player profiles, the activity feed, skill ratings, challenges and the leaderboard) and Web Push subscriptions; the UI and i18n. The UI change for C02 (badges, the manager's approval queue, the court flag) is implemented but not specified here. **v0.3:** court pricing (rates by weekday and time, the price quoted when booking — ADR-009) is outside the baseline like the cost split it feeds. So are payments (ADR-010): paying never changes a reservation's state, and a released reservation's online payment is refunded.
+As in v0.1: check-in/completion/no-show; facility blocks (they also cancel `PENDING` holds and `PENDING_APPROVAL` requests they overlap); waitlist (offered after a Cancel, Reject or either expiry; **on an approval-required court an accepted offer becomes `PENDING_APPROVAL`, REQ-11**); rescheduling (**refused for a `CONFIRMED` reservation on an approval-required court, REQ-11**); recurring series (each occurrence is confirmed individually, so each is approved individually); guests, join requests, cost split; reviews, favourites, achievements; calendar export; admin reports; the day-view availability read model (G-01, closed: it now shows facility blocks); the community layer (chat, teams, follows and player profiles, the activity feed, skill ratings, challenges and the leaderboard) and Web Push subscriptions; the UI and i18n. The UI change for C02 (badges, the manager's approval queue, the court flag) is implemented but not specified here. **v0.3:** court pricing (rates by weekday and time, the price quoted when booking — ADR-009) is outside the baseline like the cost split it feeds. So are payments (ADR-010): paying never changes a reservation's state, and a released reservation's online payment is refunded.
 
 ## 10. Verification traceability
 Every `VE-*` is executable: VE-01…VE-04 in `backend/tests/test_spec_baseline.py` (v0.1, still green under v0.2; including VE-03.6b, CR-01b, 2026-12-08), VE-01.10, VE-02.7, VE-03.8, 03.8b, 03.9, 03.10, VE-04.8 and VE-05…VE-08 in `backend/tests/test_approval_api.py`, including the v0.3 examples VE-03.8c, VE-05.9, VE-05.10 and VE-06.6; the v0.3 opening-hours examples VE-01.11, VE-01.12 and VE-02.8 are in `backend/tests/test_opening_hours_api.py`; the v0.4 examples VE-04.9…VE-04.12 are in `backend/tests/test_cancel_cutoff_api.py`. Tests carry the VE id as the start of their name. Two further tests in `test_approval_api.py` are guards rather than examples: the exclusion constraint must block exactly the states in `ACTIVE_RESERVATION_STATUSES` (mechanising known pitfall #4 / driver AD-2), and a `PENDING_APPROVAL` reservation must be `TENTATIVE` in the calendar export. The live run of the operations is recorded in `evidence-and-evolution.md`.

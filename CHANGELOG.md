@@ -9,6 +9,22 @@ when the team cuts a release; each release has a git tag of the same name
 
 ## [Unreleased]
 
+## [4.2.7] - 2026-12-08
+
+Backend 0.5.6 -> 0.5.7 (docstrings and tests only; **no behaviour change**), frontend stays 4.2.4,
+schema head stays `0007`. Corrections from the final independent review of the submission.
+
+### Changed
+
+- Docstrings now match the code: `confirm_reservation` (on an approval court the owner is also
+  notified, and admins with the venue's managers), `check_court_availability` (error codes, no
+  authentication), `lifecycle.transition` (the waitlist-accept call site creates the row in the
+  same transaction instead of locking it).
+- Tests: VE-03.6b now rejects a Confirm 200 + Cancel 200 outcome inside the cutoff (the oracle in
+  the spec errata CR-01b); TC-C08-02 asserts the payment's 201 exactly; new
+  `test_ve_04_11_a_manager_of_another_venue_is_bound_like_a_player` (the manager exemption of
+  BR-03 item 4 is per venue).
+
 ## [4.2.6] - 2026-12-08
 
 Frontend 4.2.3 -> 4.2.4, backend 0.5.5 -> 0.5.6 (docstrings, comments and one test only; no behaviour change); schema head stays `0007`.
@@ -144,7 +160,7 @@ failed before it.
 ## [4.2.3] - 2026-12-05
 
 Backend 0.5.2 -> 0.5.3, frontend 4.2.0 -> 4.2.1; schema head stays `0007`.
-The release the final submission is built on.
+Planned on 2026-12-05 as the release for the final submission; the submitted release is 4.2.6.
 
 ### Fixed
 

@@ -246,7 +246,8 @@ path. A2 row 6a, the A6 "Web Push services" row, A7's "Notification
 integration" block and the A8 question describe code that was replaced
 in K below. In the TO-BE design, `notify()` makes no network call, and
 Web Push is sent by `push_delivery.py`. Every other Part A item still
-matches the code.
+matches the code. *(Correction 2026-12-08: as of 2026-10-05; for the C05 renames and
+line numbers see the Amendment (2026-10-19) under G3.)*
 
 ### B. Architectural drivers
 
@@ -718,6 +719,10 @@ There is no repository interface: the design deliberately keeps
 SQLAlchemy sessions (ADR-000). The `PushSubscription` lookup is internal
 to `PushDispatcher`.
 
+*(Correction 2026-12-08: the table above omits H1's `authenticate` message. Its owner:
+`authenticate` → owner Identity (`deps.get_current_user` → `security.decode_access_token`,
+ADR-003); left out of H2 as outside the Confirm focus.)*
+
 ### I. Cross-view check (done before the code change)
 
 | Check | Result | Issue found → resolution |
@@ -725,7 +730,7 @@ to `PushDispatcher`.
 | C02 ↔ G2 | OK | OP-03's "owner / every manager notified" maps to the in-app `Notification`, which is still written in the business transaction, so the postcondition holds at commit. Push is an extra channel that v0.2 does not specify. The Part A mute/`ADMIN` gaps are spec questions, not architecture, and are left for the spec owners. |
 | C2 ↔ G2 | **fixed** | AS-IS, R7 (record) and R8 (deliver) had one shared owner, `notify()`. Split into Notification Inbox & Outbox and Push Delivery Integration. R2: both the API branch and the Lifecycle guard looked like deciders (Part A A5). Resolved by defining the Lifecycle as decision owner and the API as requester (G3). No code change was needed, because the guard already rejects a wrong request. |
 | G2 ↔ H1 | **fixed** | The first draft drew the dispatch loop inside Push Delivery Integration. `backend/CLAUDE.md` makes `worker.py` the only place for time-driven work, so the loop belongs to the Scheduler: a Scheduler → Push Delivery arrow was added in G2, and H1 uses it. |
-| H1 ↔ H2 | OK | Each H1 message has an owning class (table above). |
+| H1 ↔ H2 | OK | Each H1 message has an owning class (table above). *(Correction 2026-12-08: except `authenticate`, which the table omitted; its owner is Identity, see the correction below H2.)* |
 | statechart ↔ G3/H1 | **found, not in this slice** | `api/waitlist.py:115-122` constructs a reservation directly in `CONFIRMED`/`PENDING_APPROVAL` without going through the Lifecycle. This contradicts G3 and `backend/CLAUDE.md`'s rule. Waitlist is outside baseline v0.2 (§9) and outside OP-03, so it is recorded as a remaining risk (AD-4) rather than changed here. Confirm itself conforms. |
 | G2 ↔ G4 | **fixed** | AS-IS `worker.run_forever` called the synchronous `tick()` directly on the event loop, so a long tick (or its pushes) stalled every API request. With push work moving to the scheduler, both loops now run their work via `asyncio.to_thread` (G4). |
 | ADR ↔ G2/G4 | OK | No Inbox → Web Push arrow (G2). The dispatcher is a separate loop thread (G4). The rule is enforced by L2. |
@@ -986,7 +991,7 @@ R6), and overlap (PostgreSQL, R3).
 | D1 | `ALLOWED_TRANSITIONS` — data table `from → {to}` | Immutable module data, a 1:1 copy of the BR-09 table / §5.2 statechart | A table and not `if` branches: the spec states the rule as a table, and the check is a lookup. |
 | D2 | `GUARDS` — data table `(from, to) → (Guard, …)`, ordered; each `Guard` a pure function | Immutable module data. Reads `reservation.hold_expires_at`, `.approval_expires_at`, `court.active`, `court.requires_approval`, plus `now` and `approval_decision` | One row per guarded BR-09 edge, so a guard change touches one row (see "Variation points"). A guard can be tested on its own. |
 | D1+D2 | `check_transition()` — the **policy** operation | None of its own; it only reads | Pure: no session, no writes. Callers can ask before acting, and unit tests need no database. |
-| D3 | `Rejection` (enumeration) + `TransitionRejected` (exception, 409) | `reason`, `detail` | One failure type for the whole unit. A subclass of `HTTPException` because every rule check in this backend fails that way (`rules.py`, `booking_validation.py`). A second error mechanism for one module would be a third convention. |
+| D3 | `Rejection` (enumeration) + `TransitionRejected` (exception, 409) | `reason`, `detail` | One failure type for the whole unit. A subclass of `HTTPException` because every rule check in this backend fails that way (`rules.py`, `booking_validation.py`). *(Correction 2026-12-08: only `booking_validation.py` raises `HTTPException`; `rules.py` only holds the rule constants, also at tag `c05-detailed-design`.)* A second error mechanism for one module would be a third convention. |
 | D4–D6 | `transition()` — the **command** | Writes `reservation.status`, `.hold_expires_at`, `.approval_expires_at`; adds a `ReservationEvent`; calls `payments.release_for` | All effects of one decision in one function, so they happen together or not at all. This is the only writer of `status` (`tests/test_architecture.py`). |
 | D7 | `check_cancellable()` | Reads `status`, `start_time`, `now` | Called by the Cancel operation; not a guard on the `→ CANCELLED` edges (see D7). |
 | clock | `now` parameter (default: the system clock) | One instant per decision | The deadline rules are about an instant. The worker passes the instant its sweep selected with. Tests pass a fixed one. |
@@ -1168,6 +1173,7 @@ sequenceDiagram
 - **Side effects:**
   - Only on the session: nothing is flushed or committed here.
   - A paid payment of a reservation entering `CANCELLED`/`REJECTED`/`EXPIRED` becomes `REFUND_PENDING`.
+  - *(Correction 2026-12-08: `transition()` never commits, but on entering `CANCELLED`/`REJECTED`/`EXPIRED`, `payments.release_for` runs `SELECT … FOR UPDATE` on the payments, which autoflushes the pending changes in the caller's transaction. A `PAID` payment becomes `REFUND_PENDING`, and a `PENDING` one becomes `FAILED`.)*
 - **Failure behaviour:** it calls `check_transition` first, so a refusal leaves the reservation and the session untouched (all-or-nothing within the call). The caller's transaction is then discarded, by the request ending or by the worker sub-task's session.
 
 **`check_cancellable`**

@@ -5,7 +5,7 @@
 | **Status** | **Approved by the team** on 2026-10-12 — recorded in §11 |
 | **Scope** | The four minimal operations: Create, Check Availability, Confirm, Cancel Reservation |
 | **Domain** | Sports courts of one venue (tennis, volleyball, badminton) — see `intent-and-change.md` |
-| **Successor** | `specification.md` (v0.2, approval process). This file is the frozen v0.1 baseline and is not edited after approval. |
+| **Successor** | `specification.md` (v0.2, approval process). *(Correction 2026-12-08: v0.2 is now frozen in `specification-v0.2.md`; the living specification is `specification.md`, currently v0.4.)* This file is the frozen v0.1 baseline and is not edited after approval. |
 | **Ground truth for "what runs"** | `backend/src/reservations/` — this document is the *requirement*; where the two disagreed, §7 and `evidence-and-evolution.md` say which side was wrong |
 
 ## 1. Scope, conventions, vocabulary

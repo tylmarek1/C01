@@ -60,6 +60,7 @@ The frame above stays valid as the *decisions* of C01. C02 refined it, in detail
 - `DRAFT` became `PENDING`, a 5-minute **hold that already blocks the court** (decision D-01); the common rule therefore covers `PENDING`, `CONFIRMED` (and `CHECKED_IN`, and later `PENDING_APPROVAL`) reservations, not only `CONFIRMED`.
 - The **Unknown** — "is confirmation automatic, or does it need venue-manager approval?" — is answered: **per court**. A court with `requires_approval` turns the player's Confirm into a request that a venue manager approves or rejects; it may also expire (`PENDING_APPROVAL`, `REJECTED`, `EXPIRED`).
 - The **Notification Service** boundary is still not implemented; notifications are in-app only.
+- *(Correction 2026-12-08: since v0.3 (venue-scoped managers, 2026-10-08) courts belong to one of several venues, not a single venue; a venue manager acts only for assigned venues and a new Admin role acts for all — ADR-008, `specification.md` §1.)*
 
 ---
 
@@ -239,6 +240,8 @@ Found by a pre-submission review of `v4.2.2`, after CR-01 had shipped in `v4.2.0
   the cutoff was not checked in the browser.
 
 #### Team response to the peer review (2026-12-08): A-07 kept at 2 h
+
+*(The review this answers is § "Peer review (2026-12-07)" at the end of this card.)*
 
 Answered by Adam Vrána (team member, the one who submits) as a comment on PR #100
 (<https://github.com/tylmarek1/C01/pull/100#issuecomment-7500501816>), 2026-12-08:

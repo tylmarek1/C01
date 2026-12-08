@@ -146,23 +146,23 @@ Zdokumentováno **145 z 145** (100 %).
 
 | `GET` | `/courts/{court_id}/availability/check` | [`check_court_availability`](../../backend/src/reservations/api/courts.py#L355) | OP-02 — is this court free for exactly this interval? Public and read-only; a snapshot, so only Create actually guarantees the slot. |
 
-| `POST` | `/courts` | [`create_court`](../../backend/src/reservations/api/courts.py#L393) | Create a court in a venue the caller manages (ADR-008). |
+| `POST` | `/courts` | [`create_court`](../../backend/src/reservations/api/courts.py#L399) | Create a court in a venue the caller manages (ADR-008). |
 
-| `PATCH` | `/courts/{court_id}` | [`update_court`](../../backend/src/reservations/api/courts.py#L424) | Partially update a court (only the fields sent are changed), including `active` to retire or restore it. Manager of the court's venue or admin; 403 otherwise, 404 if the court doesn't exist. |
+| `PATCH` | `/courts/{court_id}` | [`update_court`](../../backend/src/reservations/api/courts.py#L430) | Partially update a court (only the fields sent are changed), including `active` to retire or restore it. Manager of the court's venue or admin; 403 otherwise, 404 if the court doesn't exist. |
 
-| `POST` | `/courts/{court_id}/image` | [`upload_court_image`](../../backend/src/reservations/api/courts.py#L444) | Replace the court's main (cover) image. The upload is validated and re-compressed by `images.compress_and_store_court_image` (400 if it isn't an acceptable image). Manager of the court's venue or admin; 403 otherwise, 404 if the court doesn't exist. |
+| `POST` | `/courts/{court_id}/image` | [`upload_court_image`](../../backend/src/reservations/api/courts.py#L450) | Replace the court's main (cover) image. The upload is validated and re-compressed by `images.compress_and_store_court_image` (400 if it isn't an acceptable image). Manager of the court's venue or admin; 403 otherwise, 404 if the court doesn't exist. |
 
-| `POST` | `/courts/{court_id}/images` | [`add_court_gallery_image`](../../backend/src/reservations/api/courts.py#L467) | Append a photo to the court's gallery (201), returning the court with its updated gallery. Manager of the court's venue or admin (403 otherwise), 404 if the court doesn't exist; 400 once the gallery already has `MAX_GALLERY_IMAGES` photos or if the upload isn't an acceptable image. |
+| `POST` | `/courts/{court_id}/images` | [`add_court_gallery_image`](../../backend/src/reservations/api/courts.py#L473) | Append a photo to the court's gallery (201), returning the court with its updated gallery. Manager of the court's venue or admin (403 otherwise), 404 if the court doesn't exist; 400 once the gallery already has `MAX_GALLERY_IMAGES` photos or if the upload isn't an acceptable image. |
 
-| `DELETE` | `/courts/{court_id}/images/{image_id}` | [`delete_court_gallery_image`](../../backend/src/reservations/api/courts.py#L501) | Remove one gallery photo and return the court with its remaining gallery. Manager of the court's venue or admin (403 otherwise); 404 if the court or the image (on this court) isn't found. The stored file is not deleted. |
+| `DELETE` | `/courts/{court_id}/images/{image_id}` | [`delete_court_gallery_image`](../../backend/src/reservations/api/courts.py#L507) | Remove one gallery photo and return the court with its remaining gallery. Manager of the court's venue or admin (403 otherwise); 404 if the court or the image (on this court) isn't found. The stored file is not deleted. |
 
-| `DELETE` | `/courts/{court_id}` | [`delete_court`](../../backend/src/reservations/api/courts.py#L524) | Permanently remove a court — distinct from deactivating one (`active=False`), which is what retires a court that has actually been used. Only ever allowed for a court with no reservation history, so this can't destroy real booking history; the deactivate flag is the tool for that case. |
+| `DELETE` | `/courts/{court_id}` | [`delete_court`](../../backend/src/reservations/api/courts.py#L530) | Permanently remove a court — distinct from deactivating one (`active=False`), which is what retires a court that has actually been used. Only ever allowed for a court with no reservation history, so this can't destroy real booking history; the deactivate flag is the tool for that case. |
 
-| `GET` | `/courts/{court_id}/price-rules` | [`get_price_rules`](../../backend/src/reservations/api/courts.py#L600) | The court's time-of-week rates (ADR-009); outside them its `price_per_hour` applies. |
+| `GET` | `/courts/{court_id}/price-rules` | [`get_price_rules`](../../backend/src/reservations/api/courts.py#L606) | The court's time-of-week rates (ADR-009); outside them its `price_per_hour` applies. |
 
-| `PUT` | `/courts/{court_id}/price-rules` | [`replace_price_rules`](../../backend/src/reservations/api/courts.py#L610) | Replaces every rule of the court. Prices already quoted to existing reservations don't change (`Reservation.price_total`). |
+| `PUT` | `/courts/{court_id}/price-rules` | [`replace_price_rules`](../../backend/src/reservations/api/courts.py#L616) | Replaces every rule of the court. Prices already quoted to existing reservations don't change (`Reservation.price_total`). |
 
-| `GET` | `/courts/{court_id}/quote` | [`quote_court_price`](../../backend/src/reservations/api/courts.py#L663) | What a booking of exactly this slot would cost right now. |
+| `GET` | `/courts/{court_id}/quote` | [`quote_court_price`](../../backend/src/reservations/api/courts.py#L669) | What a booking of exactly this slot would cost right now. |
 
 
 ## api/facility_blocks.py
@@ -299,35 +299,35 @@ Zdokumentováno **145 z 145** (100 %).
 
 | `POST` | `/reservations/{reservation_id}/confirm` | [`confirm_reservation`](../../backend/src/reservations/api/reservations.py#L565) | OP-03 Confirm — the player's confirmation of a `PENDING` hold. |
 
-| `POST` | `/reservations/{reservation_id}/approve` | [`approve_reservation`](../../backend/src/reservations/api/reservations.py#L616) | OP-05 Approve — a venue manager accepts a `PENDING_APPROVAL` request. |
+| `POST` | `/reservations/{reservation_id}/approve` | [`approve_reservation`](../../backend/src/reservations/api/reservations.py#L618) | OP-05 Approve — a venue manager accepts a `PENDING_APPROVAL` request. |
 
-| `POST` | `/reservations/{reservation_id}/reject` | [`reject_reservation`](../../backend/src/reservations/api/reservations.py#L656) | OP-06 Reject — a venue manager declines a `PENDING_APPROVAL` request; the slot is released. |
+| `POST` | `/reservations/{reservation_id}/reject` | [`reject_reservation`](../../backend/src/reservations/api/reservations.py#L658) | OP-06 Reject — a venue manager declines a `PENDING_APPROVAL` request; the slot is released. |
 
-| `POST` | `/reservations/{reservation_id}/check-in` | [`check_in_reservation`](../../backend/src/reservations/api/reservations.py#L702) | Mark a `CONFIRMED` reservation as `CHECKED_IN` (the player has arrived). |
+| `POST` | `/reservations/{reservation_id}/check-in` | [`check_in_reservation`](../../backend/src/reservations/api/reservations.py#L704) | Mark a `CONFIRMED` reservation as `CHECKED_IN` (the player has arrived). |
 
-| `POST` | `/reservations/{reservation_id}/cancel` | [`cancel_reservation`](../../backend/src/reservations/api/reservations.py#L722) | OP-04 Cancel — withdraw a `PENDING` hold, a `PENDING_APPROVAL` request or a `CONFIRMED` booking. |
+| `POST` | `/reservations/{reservation_id}/cancel` | [`cancel_reservation`](../../backend/src/reservations/api/reservations.py#L724) | OP-04 Cancel — withdraw a `PENDING` hold, a `PENDING_APPROVAL` request or a `CONFIRMED` booking. |
 
-| `PATCH` | `/reservations/{reservation_id}/reschedule` | [`reschedule_reservation`](../../backend/src/reservations/api/reservations.py#L777) | Move a `PENDING` or `CONFIRMED` reservation to a different time on the same court. |
+| `PATCH` | `/reservations/{reservation_id}/reschedule` | [`reschedule_reservation`](../../backend/src/reservations/api/reservations.py#L779) | Move a `PENDING` or `CONFIRMED` reservation to a different time on the same court. |
 
-| `GET` | `/reservations/{reservation_id}/guests` | [`list_guests`](../../backend/src/reservations/api/reservations.py#L880) | Guests on a reservation in invitation order. Owner or a manager of the court's venue; 403 otherwise, 404 if missing. |
+| `GET` | `/reservations/{reservation_id}/guests` | [`list_guests`](../../backend/src/reservations/api/reservations.py#L882) | Guests on a reservation in invitation order. Owner or a manager of the court's venue; 403 otherwise, 404 if missing. |
 
-| `POST` | `/reservations/{reservation_id}/guests` | [`invite_guest`](../../backend/src/reservations/api/reservations.py#L900) | Add a registered user (by `user_id` or `email`) as a guest on a reservation. |
+| `POST` | `/reservations/{reservation_id}/guests` | [`invite_guest`](../../backend/src/reservations/api/reservations.py#L902) | Add a registered user (by `user_id` or `email`) as a guest on a reservation. |
 
-| `DELETE` | `/reservations/{reservation_id}/guests/{user_id}` | [`remove_guest`](../../backend/src/reservations/api/reservations.py#L977) | Remove a guest from a reservation (204). Owner or a manager of the court's venue (403 otherwise); 404 if the reservation or the guest isn't found. |
+| `DELETE` | `/reservations/{reservation_id}/guests/{user_id}` | [`remove_guest`](../../backend/src/reservations/api/reservations.py#L979) | Remove a guest from a reservation (204). Owner or a manager of the court's venue (403 otherwise); 404 if the reservation or the guest isn't found. |
 
-| `PATCH` | `/reservations/{reservation_id}/open` | [`set_open_to_join`](../../backend/src/reservations/api/reservations.py#L999) | Open or close a `CONFIRMED` reservation for "find a partner" join requests. |
+| `PATCH` | `/reservations/{reservation_id}/open` | [`set_open_to_join`](../../backend/src/reservations/api/reservations.py#L1001) | Open or close a `CONFIRMED` reservation for "find a partner" join requests. |
 
-| `GET` | `/reservations/{reservation_id}/join-requests` | [`list_join_requests`](../../backend/src/reservations/api/reservations.py#L1037) | Join requests received for a reservation, oldest first. Owner or a manager of the court's venue; 403 otherwise, 404 if missing. |
+| `GET` | `/reservations/{reservation_id}/join-requests` | [`list_join_requests`](../../backend/src/reservations/api/reservations.py#L1039) | Join requests received for a reservation, oldest first. Owner or a manager of the court's venue; 403 otherwise, 404 if missing. |
 
-| `POST` | `/reservations/{reservation_id}/join-requests` | [`request_to_join`](../../backend/src/reservations/api/reservations.py#L1057) | Ask to join another player's open game as a guest. |
+| `POST` | `/reservations/{reservation_id}/join-requests` | [`request_to_join`](../../backend/src/reservations/api/reservations.py#L1059) | Ask to join another player's open game as a guest. |
 
-| `POST` | `/reservations/{reservation_id}/join-requests/{request_id}/accept` | [`accept_join_request`](../../backend/src/reservations/api/reservations.py#L1126) | Accept a pending join request: the requester becomes a guest. |
+| `POST` | `/reservations/{reservation_id}/join-requests/{request_id}/accept` | [`accept_join_request`](../../backend/src/reservations/api/reservations.py#L1128) | Accept a pending join request: the requester becomes a guest. |
 
-| `POST` | `/reservations/{reservation_id}/join-requests/{request_id}/decline` | [`decline_join_request`](../../backend/src/reservations/api/reservations.py#L1195) | Decline a pending join request and notify the requester. |
+| `POST` | `/reservations/{reservation_id}/join-requests/{request_id}/decline` | [`decline_join_request`](../../backend/src/reservations/api/reservations.py#L1197) | Decline a pending join request and notify the requester. |
 
-| `GET` | `/reservations/{reservation_id}/ics` | [`download_reservation_ics`](../../backend/src/reservations/api/reservations.py#L1230) | Download one reservation as an .ics calendar file (attachment). Owner or a manager of the court's venue; 403 otherwise, 404 if missing. |
+| `GET` | `/reservations/{reservation_id}/ics` | [`download_reservation_ics`](../../backend/src/reservations/api/reservations.py#L1232) | Download one reservation as an .ics calendar file (attachment). Owner or a manager of the court's venue; 403 otherwise, 404 if missing. |
 
-| `GET` | `/reservations/{reservation_id}/split` | [`split_reservation_cost`](../../backend/src/reservations/api/reservations.py#L1247) | A calculator only — nothing is charged. Splits the reservation's `price_total` (the price frozen when it was booked, ADR-009) evenly across the booker and their guests. |
+| `GET` | `/reservations/{reservation_id}/split` | [`split_reservation_cost`](../../backend/src/reservations/api/reservations.py#L1249) | A calculator only — nothing is charged. Splits the reservation's `price_total` (the price frozen when it was booked, ADR-009) evenly across the booker and their guests. |
 
 
 ## api/reviews.py
