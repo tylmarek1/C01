@@ -1746,3 +1746,9 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   08:09 UTC, https://github.com/tylmarek1/C01/pull/100#issuecomment-7510486383) each approved spec v0.4 including the CR-01b errata in a comment on PR #100 from
   their own accounts, replacing the verbal approvals recorded on 2026-12-05 (`specification.md` §11).
 - The retrospective review of PR #102 (follow-up (5)) is posted on GitHub; see the note there.
+
+### Follow-up 2026-12-08 (8) — P6: guardian consent
+
+- Adam Vrána (facilitator of the P6 session) stated in a Claude Code session on 2026-12-08 that
+  P6's parent gave full verbal consent to the participation and the anonymous record. Recorded on
+  that statement; there is no written consent. Nothing identifying about P6 is in the repository.
