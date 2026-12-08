@@ -97,6 +97,7 @@ proto vycházejí jen z repozitáře, mají jeden registr a u každého tvrzení
 | Architektonická pravidla hlídaná testem (stav mění jen Lifecycle, push jen z outboxu, brána plateb) | [`test_architecture.py`](../../backend/tests/test_architecture.py) |
 | Množina blokujících stavů v DB odpovídá kódu | `test_the_exclusion_constraint_blocks_exactly_the_active_statuses` v [`test_approval_api.py`](../../backend/tests/test_approval_api.py) |
 | Pozdější změny návrhu jako dodatky, ne přepis | Amendments na konci [C05](../architecture-and-decisions.md#c05-detailed-design) |
+| Schválení specifikace v0.4 a errata CR-01b: co je doloženo písemně a co ne | [`specification.md` §11](../specification.md#11-approval) |
 
 ### Verifikace, validace a rizika (5 b.)
 

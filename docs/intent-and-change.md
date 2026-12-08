@@ -174,6 +174,9 @@ decision, and it leaves payments (ADR-010) alone. B is rejected because it
 moves risk into refunds without stopping the cancel. D is deferred until a
 venue asks for a different value (trigger: such a request). The decision is
 final only after the peer review above.
+*(Note added 2026-12-08: confirmed after the peer review of 2026-12-07 and the team response of
+2026-12-08, § "Peer review (2026-12-07)" and § "Team response to the peer review (2026-12-08)";
+the text above is unchanged.)*
 
 **If ACCEPT: smallest change and acceptance tests to perform in C09.**
 - *Delta:* `rules.CANCEL_CUTOFF`; `check_cancellable(..., by_manager)` + `Rejection.CANCEL_CUTOFF_PASSED`; the Cancel endpoint passes `manages_venue`; frontend `canCancel` + hint (cs/en); spec v0.4 (BR-03, OP-04, VE-04.9…12, A-07); C05 D7 amendment; `CHANGELOG.md` + version.
