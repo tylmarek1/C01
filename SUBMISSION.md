@@ -17,7 +17,7 @@ Klikací průvodce po týchž artefaktech podle kritérií hodnocení: `docs/wik
 
 ## 2. Product status / Stav produktu
 
-Specifikace: `docs/specification.md` (baseline v0.4, §11: schválili všichni čtyři; dva souhlasy jsou slovní, zapsané na vyjádření člena). Ověření = automatické testy s ID ze specifikace (VE-xx) a z DD (DD-Txx), které běží v CI (celá sada: **562 passed** na tagu `v4.2.6`, CI run 47942686737 (PR run 47941637298 také 562), `docs/logs/ci-runs-summary.md`; `v4.2.5`: 561 passed, run 47925846362; většina testů pokrývá funkce mimo baseline; výpisy běhů `docs/logs/ci-runs-summary.md`), plus živé běhy v `docs/evidence-and-evolution.md`.
+Specifikace: `docs/specification.md` (baseline v0.4, §11: schválili všichni čtyři; původně slovní souhlasy Adama Mikoláše a Josefa Glogara potvrzeny písemně v PR #100 dne 2026-12-08). Ověření = automatické testy s ID ze specifikace (VE-xx) a z DD (DD-Txx), které běží v CI (celá sada: **562 passed** na tagu `v4.2.6`, CI run 47942686737 (PR run 47941637298 také 562), `docs/logs/ci-runs-summary.md`; `v4.2.5`: 561 passed, run 47925846362; většina testů pokrývá funkce mimo baseline; výpisy běhů `docs/logs/ci-runs-summary.md`), plus živé běhy v `docs/evidence-and-evolution.md`.
 
 | Function / rule | Specified | Designed | Implemented | Verified | Evidence or known gap |
 |---|---|---|---|---|---|

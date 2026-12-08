@@ -592,7 +592,9 @@ Date of approval: 2026-12-05
 
 Recorded on 2026-12-05: team member Marek Tyl stated in a Claude Code session that Josef Glogar and Adam Mikoláš had approved v0.4 verbally; their ticks and the date were entered on that statement. No written review comment exists for it.
 
-*Errata 2026-12-08 (CR-01b, the specified race outcome inside the cutoff; code behaviour unchanged):* reviewed and accepted by Adam Vrána on 2026-12-08; not re-approved by the other three members.
+*Errata 2026-12-08 (CR-01b, the specified race outcome inside the cutoff; code behaviour unchanged):* reviewed and accepted by Adam Vrána on 2026-12-08.
+
+*Written approval 2026-12-08:* Adam Mikoláš approved v0.4 including the CR-01b errata in writing on PR #100 (comment by M1ko20, 2026-12-08 07:30 UTC, https://github.com/tylmarek1/C01/pull/100#issuecomment-7509612900). Josef Glogar approved the same in writing on PR #100 (comment by Pepanoss, 2026-12-08 08:09 UTC, https://github.com/tylmarek1/C01/pull/100#issuecomment-7510486383). The 2026-12-05 verbal approvals are thereby confirmed in writing; Marek Tyl (author of v0.4) has not separately re-approved the errata.
 
 The v0.3 record follows unchanged.
 
