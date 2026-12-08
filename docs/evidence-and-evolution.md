@@ -1765,3 +1765,16 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 - **Effect on the register.** The weakness "all C12 participants are acquaintances" (proxy bias) is
   reduced: one participant of five is a stranger to the team. Limits: one person, statements in the
   facilitator's paraphrase.
+
+### Follow-up 2026-12-08 (10) — logged clean checkout by Josef Glogar; R-01
+
+- **What.** Josef Glogar (not the author of CR-01) cloned the repository fresh on his Mac, checked
+  out `final-submission` (then `cedf11a`, code `v4.2.6`) and ran the commands from the README with
+  output captured by `tee`. He sent the file to Adam Vrána; it is committed unchanged as
+  `docs/logs/clean-checkout-josef-2026-12-08.txt` (commit, last lines of pytest and of the build).
+- **Result.** `562 passed, 2 warnings in 1066.16s`; frontend build passed. The bundle name in his
+  output (`index-CkzVziaK.js`, 473.04 kB) is identical to a local build of the same code on
+  Adam Vrána's Linux machine the same day, so it is the same source.
+- **Register.** I-3 (clean checkout by another member without a log) closed. **R-01** (knowledge
+  concentrated in one member) **MEDIUM (3) → LOW (2)**: two members other than the author have now
+  built and tested the project from a clean clone with logs, on Linux and macOS.
