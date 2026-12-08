@@ -40,7 +40,7 @@ Definice platí v cílovém dokumentu. Tato stránka ho jen ukazuje.
 |---|---|---|
 | **F1–F3** | nálezy týmu HAH v C06 (F1 Approve bez kontroly stavu, F2 test závislý na UTC posunu, F3 zamítnutý kandidát) | [C06](../evidence-and-evolution.md#c06-internal-evidence-assessment) |
 | **R-01…R-10** | rizika projektu s pravděpodobností L a dopadem I (L × I: 1–2 LOW, 3–4 MEDIUM, 6–9 HIGH) | [registr na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) a [změny 2026-12-08 (R-10, I-8, I-9)](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) |
-| **I-1…I-6** | otevřené body: věci, které se už staly (nejsou to rizika) | tamtéž, pod tabulkou |
+| **I-1…I-11** | otevřené body: věci, které se už staly (nejsou to rizika); I-8…I-11 přibyly 2026-12-08 | tamtéž, pod tabulkou |
 | **P1–P4** | akce ve status reportu. Originál z 2026-11-01 a obnovená verze mají **jiné** P1–P4 | originál: [Follow-up 2026-11-29](../evidence-and-evolution.md#the-presented-action-plan-slide-05-due-2026-11-15); obnovená: slide 05 v [`C-status-report.pptx`](../cp1-final-2026-12/C-status-report.pptx) |
 | **CR-01** | řízená změna C08: hráč nesmí zrušit potvrzenou rezervaci méně než 2 h před začátkem | [Change Card](../intent-and-change.md#c08--cr-01--controlled-change-card-cancellation-cutoff) |
 | **CR-01a** | dodatek: totéž platí i pro přesun rezervace (matice dopadů ho přehlédla) | [dodatek](../intent-and-change.md#amendment-2026-12-05-cr-01a--the-impact-matrix-missed-reschedule) |
