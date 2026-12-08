@@ -1,0 +1,9 @@
+# release build of 0eb7da9 (v4.2.7), SOURCE_DATE_EPOCH=1796729067
+# uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
+c8b4e1f8e93932b70b3c2bc5316e9a5f9b64f8e62c4541c91445a47f46ecb961  dist/reservations-0.5.7-py3-none-any.whl
+dc79d6a6d29947448557ec25c40766e81e38205532eb88d8c091294c604f6ab0  frontend/dist (75 files, sha256 of the sorted file list)
+# second run, separate directory
+# release build of 0eb7da9 (v4.2.7), SOURCE_DATE_EPOCH=1796729067
+# uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
+c8b4e1f8e93932b70b3c2bc5316e9a5f9b64f8e62c4541c91445a47f46ecb961  dist/reservations-0.5.7-py3-none-any.whl
+dc79d6a6d29947448557ec25c40766e81e38205532eb88d8c091294c604f6ab0  frontend/dist (75 files, sha256 of the sorted file list)

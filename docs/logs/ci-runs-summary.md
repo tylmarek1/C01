@@ -294,3 +294,23 @@ frontend | ✓ built in 690ms
 frontend | Found 6 warnings and 0 errors.
 docs | gen-code-reference.py --check: job success (no output on success)
 ```
+
+## 48048483109 — PR #139 at b021775 (release 4.2.7 changes)
+
+`b021775 fix/final-review-round pull_request success 2026-12-08T11:18:39Z`
+
+```
+backend | 563 passed, 2 warnings in 294.76s (0:04:54)
+frontend | ✓ built in 451ms
+frontend | Found 6 warnings and 0 errors.
+```
+
+## 48049505026 — tag v4.2.7
+
+`0eb7da9 v4.2.7 push success 2026-12-08T11:24:48Z`
+
+```
+backend | 563 passed, 2 warnings in 328.51s (0:05:28)
+frontend | ✓ built in 541ms
+frontend | Found 6 warnings and 0 errors.
+```

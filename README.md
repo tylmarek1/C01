@@ -228,7 +228,7 @@ POST /reservations {court_id, start_time, end_time} (bearer token)
 | C09 | CR-01 implemented, spec v0.4, `CHANGELOG.md` | `backend/tests/test_cancel_cutoff_api.py` (VE-04.9…12); § "C09" and its follow-ups | `v4.2.0` |
 | C10 | `docs/operations-trials.md` (protocol, outcomes written before the run) | § "C10 — Operational situations and logs (executed)" | PR #103 |
 | C11 | `docs/validation-plan.md` (methods A–D) | — (plans only) | PR #101 |
-| C12 | `docs/validation-plan.md` § "C12" (method, protocol amendments, the method-A sessions of 2026-12-07 on `v4.2.4` with P1, P4, P5 and of 2026-12-08 on the submitted `v4.2.6` with P6 and P7 (P7 a stranger to the team)), `docs/c12/` (kit, checklist) | the "Záznam" table and `docs/logs/c12-*-2026-12-0[78]*` (readback: A1 `CONFIRMED`, A2 `CANCELLED`); the exploratory session 2026-12-06 (no readback); the AI pilot (not C12) and `docs/logs/c12-pilot-readback-2026-12-05.txt` | see `SUBMISSION.md` |
+| C12 | `docs/validation-plan.md` § "C12" (method, protocol amendments, the method-A sessions of 2026-12-07 on `v4.2.4` with P1, P4, P5 and of 2026-12-08 on `v4.2.6` (behaviour identical to the submitted `v4.2.7`) with P6 and P7 (P7 a stranger to the team)), `docs/c12/` (kit, checklist) | the "Záznam" table and `docs/logs/c12-*-2026-12-0[78]*` (readback: A1 `CONFIRMED`, A2 `CANCELLED`); the exploratory session 2026-12-06 (no readback); the AI pilot (not C12) and `docs/logs/c12-pilot-readback-2026-12-05.txt` | see `SUBMISSION.md` |
 | Final submission | `SUBMISSION.md` (index of all of the above) | | see `SUBMISSION.md` §1 |
 
 The latest release tag (see `CHANGELOG.md`) marks one baseline of docs,

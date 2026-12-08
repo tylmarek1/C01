@@ -84,13 +84,12 @@ Jsou to vývojové hodnoty, ne skutečná hesla.
 
 ```bash
 git describe --tags                               # odevzdávaná verze, viz SUBMISSION.md §1
-sh docs/release-build.sh v4.2.6 /tmp/courtly-rel   # sestaví z tagu backend wheel + frontend dist a vypíše sha256
+sh docs/release-build.sh v4.2.7 /tmp/courtly-rel   # sestaví z tagu backend wheel + frontend dist a vypíše sha256
 ```
 
 Skript staví z obsahu tagu v gitu, ne z pracovní kopie, takže potřebuje klon s `.git` (ze ZIPu bez
-`.git` nepůjde). Backend wheel je doložené reprodukovatelný bajt po bajtu na jednom stroji (dva běhy na `v4.2.3` i na `v4.2.6`); na jiném stroji neověřeno.
+`.git` nepůjde). Backend wheel je doložené reprodukovatelný bajt po bajtu na jednom stroji (dva běhy na `v4.2.3`, `v4.2.6` i `v4.2.7`); na jiném stroji neověřeno.
 Reprodukovatelnost frontendu `dist/` evidence netvrdí. Hashe:
-[Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) a
-[`docs/logs/release-build-v4.2.6.txt`](../logs/release-build-v4.2.6.txt) (hashe jsou pro commit kandidáta
-`bfed292`; tag ukazuje na merge commit se stejným obsahem `backend/` a `frontend/`); předchozí release
-[`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07) a [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07).
+[Release `v4.2.7`](../evidence-and-evolution.md#release-v427-2026-12-08) a
+[`docs/logs/release-build-v4.2.7.txt`](../logs/release-build-v4.2.7.txt) (build přímo z tagu `v4.2.7`, commit `0eb7da9`); předchozí release
+[`v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (hashe pro commit kandidáta `bfed292`), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07) a [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07).

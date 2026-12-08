@@ -15,7 +15,7 @@ update this file, the next session will start from a wrong premise.
 
 ## Current phase
 
-**C01–C11: DONE (C07–C08 graded with the final submission; C08 peer review done 2026-12-07, after implementation). C12: DONE — method-A sessions with readback 2026-12-07 (P1, P4, P5 on `v4.2.4`) and 2026-12-08 (P6 and P7 on `v4.2.6`, P7 a stranger to the team; A1, A2 successful), after an exploratory session 2026-12-06 without readback. Final submission: READY — tag `final-submission` on release `v4.2.6` + docs, ZIP per `SUBMISSION.md` §1; upload to LMS by the team** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
+**C01–C11: DONE (C07–C08 graded with the final submission; C08 peer review done 2026-12-07, after implementation). C12: DONE — method-A sessions with readback 2026-12-07 (P1, P4, P5 on `v4.2.4`) and 2026-12-08 (P6 and P7 on `v4.2.6`, P7 a stranger to the team; A1, A2 successful), after an exploratory session 2026-12-06 without readback. Final submission: READY — tag `final-submission` on release `v4.2.7` (behaviour identical to `v4.2.6`) + docs, ZIP per `SUBMISSION.md` §1; upload to LMS by the team** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
 approved specification baselines v0.1, v0.2 and v0.3 on 2026-10-12, which
 was the last open gate. **C03: DONE**: Part A
 (AS-IS trace) and B–M (drivers → ADR-005 → TO-BE views → outbox implementation
@@ -134,11 +134,11 @@ where, so a session doesn't have to search for them.
 
 ## Latest verification
 
-- **Latest:** release `v4.2.6` (2026-12-08). `cd backend && uv run pytest -q` against real
+- **Latest:** release `v4.2.7` (2026-12-08; docstrings and tests only, behaviour identical to `v4.2.6`). `cd backend && uv run pytest -q` against real
   PostgreSQL 16 runs in CI on every PR, push to `main` and tag
   (`.github/workflows/ci.yml`; summaries kept in `docs/logs/ci-runs-summary.md`). The count and
-  the run ids are in `docs/evidence-and-evolution.md` § "Release `v4.2.6`" and `docs/logs/ci-runs-summary.md`.
-  `v4.2.6`: **562 passed** (tag run 47942686737, PR run 47941637298; + VE-03.6b); `v4.2.5`: 561 passed (tag run 47925846362, PR run 47924737044; locally 561 passed on Linux); `v4.2.4`: 558 passed (tag run 47719899687, PR run 47718827563; locally 558 passed on Linux); `v4.2.3`: 526 passed (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
+  the run ids are in `docs/evidence-and-evolution.md` § "Release `v4.2.7`" and `docs/logs/ci-runs-summary.md`.
+  `v4.2.7`: **563 passed** (tag run 48049505026, PR run 48048483109); `v4.2.6`: 562 passed (tag run 47942686737, PR run 47941637298; + VE-03.6b); `v4.2.5`: 561 passed (tag run 47925846362, PR run 47924737044; locally 561 passed on Linux); `v4.2.4`: 558 passed (tag run 47719899687, PR run 47718827563; locally 558 passed on Linux); `v4.2.3`: 526 passed (tag run 47529237420); `v4.2.2`: 523 passed (tag run 47526898147). The frontend `npm ci && npm run build && npm run lint`
   runs in the same CI. Lint shows only the known `only-export-components` warnings.
 - Locally on Windows (Docker PostgreSQL on port 55432): `docs/logs/pytest-local-windows-2026-12-05.txt`.
 - History of the counts, each true only for its tag and date:
@@ -172,7 +172,7 @@ CR-01a are in `docs/intent-and-change.md`.
 
 ## Latest relevant commit
 
-Release **v4.2.6** (2026-12-08): frontend 4.2.4, backend 0.5.6 (the misleading "no longer available" toast after confirming, VE-03.6b, spec errata; § "Release `v4.2.6`"). Before it, release **v4.2.5** (2026-12-07): backend 0.5.5, frontend 4.2.3 (defects from a multi-agent browser simulation: chat WebSocket exhausting the DB pool, CORS-less 500s, sign-out on an outage), schema `0007` (`docs/evidence-and-evolution.md` § "Release `v4.2.5`"). Before it, release **v4.2.4** (2026-12-07): backend 0.5.4, frontend 4.2.2 (defects from the code audit, every function documented), schema `0007`. Before that, release **v4.2.3** (2026-12-05): backend 0.5.3, frontend 4.2.1 (C08 CR-01a: reschedule bound by the cancellation cutoff). Before that, release **v4.2.2** (2026-12-05): backend 0.5.2 (one clock per comparison, the audit-listener fix, worker start/stop log). Before that, release **v4.2.1** (2026-12-05): backend 0.5.1 (R-07 guard, schema `0007`). Before that, release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
+Release **v4.2.7** (2026-12-08): backend 0.5.7, frontend 4.2.4 (docstrings and tests corrected after the final independent review; no behaviour change; § "Release `v4.2.7`"). Before it, release **v4.2.6** (2026-12-08): frontend 4.2.4, backend 0.5.6 (the misleading "no longer available" toast after confirming, VE-03.6b, spec errata; § "Release `v4.2.6`"). Before it, release **v4.2.5** (2026-12-07): backend 0.5.5, frontend 4.2.3 (defects from a multi-agent browser simulation: chat WebSocket exhausting the DB pool, CORS-less 500s, sign-out on an outage), schema `0007` (`docs/evidence-and-evolution.md` § "Release `v4.2.5`"). Before it, release **v4.2.4** (2026-12-07): backend 0.5.4, frontend 4.2.2 (defects from the code audit, every function documented), schema `0007`. Before that, release **v4.2.3** (2026-12-05): backend 0.5.3, frontend 4.2.1 (C08 CR-01a: reschedule bound by the cancellation cutoff). Before that, release **v4.2.2** (2026-12-05): backend 0.5.2 (one clock per comparison, the audit-listener fix, worker start/stop log). Before that, release **v4.2.1** (2026-12-05): backend 0.5.1 (R-07 guard, schema `0007`). Before that, release **v4.2.0** (2026-12-05): frontend 4.2.0, backend 0.5.0, tag `v4.2.0`
 (the C09 release of C08 CR-01, plus the C10 database-outage fix; see
 `CHANGELOG.md`). Before it, release **v4.1.2** (2026-11-02) was the C07–C08
 reporting baseline. `v4.1.1` holds the C06 fixes. The C06 assessed baseline was `v4.1.0` (`4a23dc1`).

@@ -1839,3 +1839,18 @@ which still had R-01 at MEDIUM (3).
 `v4.2.2`; I-5 open (accepted); I-6 open (recorded, not treated); I-7 open (UX, no change before
 submission); I-8 closed in `v4.2.5`; I-9 closed in `v4.2.6`; I-10, I-11 open (follow-ups after
 submission, (4)); I-12 open (dependency upgrade after submission, (6)).
+
+### Release `v4.2.7` (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Versions | backend 0.5.6 → **0.5.7** (docstrings and tests only; **no behaviour change**); frontend stays **4.2.4** |
+| Runtime | Python 3.12 (`uv`), PostgreSQL 16; Node 22 in CI, Node 24.18 for the release build (`docs/logs/release-build-v4.2.7.txt`) |
+| Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged |
+| Locked dependencies | sha256 as stored in git: `backend/uv.lock` `ddf26d84886c0b48…` (only the project's own version field changed), `frontend/package-lock.json` `47dc01de54ee3bec…` (unchanged) |
+| Built artifacts | `sh docs/release-build.sh v4.2.7 <dir>` (`0eb7da9`), two runs in fresh directories (`docs/logs/release-build-v4.2.7.txt`). Backend wheel `reservations-0.5.7-py3-none-any.whl` sha256 `c8b4e1f8e93932b70b3c2bc5316e9a5f9b64f8e62c4541c91445a47f46ecb961`, identical in both runs. Frontend `dist/` file-list hash `dc79d6a6…` (75 files), identical in both runs **and identical to `v4.2.6`**, so the frontend did not change |
+| Changes | From the final independent review (10 graders): docstrings of `confirm_reservation`, `check_court_availability` and `lifecycle.transition` corrected to match the code; VE-03.6b now rejects Confirm 200 + Cancel 200 inside the cutoff (the CR-01b oracle); TC-C08-02 asserts 201 exactly; new `test_ve_04_11_a_manager_of_another_venue_is_bound_like_a_player`. Documentation corrections in the same PR #139 (spec v0.4 consistency, append-only correction notes, SUBMISSION, wiki, CP1 package) |
+| Verification | Locally: the three changed test files, 10 passed. Full suite in CI: PR #139 run 48048483109 on `b021775` **563 passed**; tag `v4.2.7` run 48049505026 on `0eb7da9` **563 passed**; frontend build + lint green in both (`docs/logs/ci-runs-summary.md`) |
+| Validity of earlier evidence | Runtime behaviour equals `v4.2.6`: `backend/src` changed only in three docstrings, `frontend/` and `.github/` are unchanged (`git diff v4.2.6 v4.2.7 -- backend/src frontend .github`), the frontend build hash is identical. The C12 sessions P6/P7, C10 situation 3 and the clean checkouts on `v4.2.6` code therefore hold for `v4.2.7` behaviour |
+| Rollback | revert to `v4.2.6`: code only, no schema or data change |
+| Decision | **READY** for the scope of `SUBMISSION.md` §2 (A-07 answered, § "Follow-up 2026-12-08 (4)"); decided by Adam Vrána, 2026-12-08 |
