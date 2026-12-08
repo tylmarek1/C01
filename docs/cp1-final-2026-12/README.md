@@ -2,8 +2,9 @@
 
 CP1 is graded from the final submission, with no further defence
 (`docs/course/final-submission.md` §3). So parts A and C are rebuilt here from the
-repository on the release the submission is built on. The originals presented on
-2026-11-01 (baseline `v4.1.0`) stay unchanged in `docs/cp1-presented-2026-11-01/`, because
+repository on release `v4.2.3`, the current release on 2026-12-05 (the submission itself is
+`v4.2.6`; see § "Stav po 2026-12-07" below). The originals presented at the CP1 defence
+(report date 2026-11-01, the defence date is not recorded; baseline `v4.1.0`) stay unchanged in `docs/cp1-presented-2026-11-01/`, because
 §4 of the assignment asks for the original C07 status report. What those originals got
 wrong is analysed in `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29 — what the
 CP1 defence actually showed".

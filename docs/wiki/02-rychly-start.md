@@ -10,7 +10,7 @@ ho potřebuje někdo, kdo chce **ověřit** odevzdání, ne vyvíjet.
 
 - Docker s Compose (PostgreSQL 16; testy běží proti skutečné databázi, ne proti mocku)
 - [uv](https://docs.astral.sh/uv/) (sám nainstaluje Python 3.12)
-- Node.js 20+ a npm
+- Node.js 20.19+ nebo 22.12+ a npm
 
 ## 1. Testy (asi 5 minut)
 
@@ -88,7 +88,7 @@ sh docs/release-build.sh v4.2.6 /tmp/courtly-rel   # sestaví z tagu backend whe
 ```
 
 Skript staví z obsahu tagu v gitu, ne z pracovní kopie, takže potřebuje klon s `.git` (ze ZIPu bez
-`.git` nepůjde). Backend wheel je doložené reprodukovatelný bajt po bajtu (dva běhy na `v4.2.3` i na `v4.2.6`).
+`.git` nepůjde). Backend wheel je doložené reprodukovatelný bajt po bajtu na jednom stroji (dva běhy na `v4.2.3` i na `v4.2.6`); na jiném stroji neověřeno.
 Reprodukovatelnost frontendu `dist/` evidence netvrdí. Hashe:
 [Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) a
 [`docs/logs/release-build-v4.2.6.txt`](../logs/release-build-v4.2.6.txt) (hashe jsou pro commit kandidáta

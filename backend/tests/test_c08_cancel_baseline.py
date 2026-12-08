@@ -148,7 +148,7 @@ def test_tc_c08_02_paid_cancel_one_hour_before_start_is_refused(
     paid = client.post(
         f"/reservations/{b1}/payments", json={"decline": False}, headers=bearer(a_token)
     )
-    assert paid.status_code in (200, 201)
+    assert paid.status_code == 201
 
     # 2. Independent read: B1 CONFIRMED, one PAID payment.
     assert status_of(session_factory, b1) == ReservationStatus.CONFIRMED

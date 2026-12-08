@@ -317,7 +317,9 @@ def transition(
     FOR UPDATE`, e.g. `_get_owned_reservation(..., lock=True)` in
     `api/reservations.py`, or a `.with_for_update()`-selected row as in
     `worker.py`/`facility_blocks.py`) before calling this. Every call site
-    in this codebase does; a new one that doesn't would silently reopen the
+    in this codebase either does, or (waitlist accept in `api/waitlist.py`)
+    created the row in the same uncommitted transaction, so no other
+    transaction can see it; a new one that does neither would silently reopen the
     race two concurrent transitions on the same reservation would otherwise
     hit — this function only checks the state-machine edge, not isolation.
 

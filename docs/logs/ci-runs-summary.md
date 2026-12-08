@@ -2,6 +2,8 @@
 
 Exported 2026-12-05 (runs up to the v4.2.3 tag), appended 2026-12-07/08 up to the v4.2.6 tag with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
 
+*(Note 2026-12-08: from 47718827563 on, the frontend and docs lines condense the job output (build time, lint count, docs-job result) rather than quoting log lines verbatim; the backend pytest lines are verbatim. The blocks under "Appended 2026-12-08" at the end were fetched the same way and are verbatim except the docs line, since `gen-code-reference.py --check` prints nothing on success.)*
+
 ## 41367706826 — first CI run (PR #96, R-02 treatment)
 
 `9dd250d chore/cp1-risk-treatments pull_request success 2026-11-02T00:32:36Z`
@@ -22,7 +24,7 @@ frontend | added 431 packages, and audited 432 packages in 8s
 frontend | ✓ built in 657ms
 ```
 
-## 46301567301 — C09 PR #102 at 86184cb (the one red run)
+## 46301567301 — C09 PR #102 at 86184cb (first of the two red runs; second: 47525017906)
 
 `86184cb feat/c09-cancel-cutoff pull_request failure 2026-11-29T19:33:30Z`
 
@@ -188,6 +190,8 @@ backend | 526 passed, 2 warnings in 299.53s (0:04:59)
 
 ## 47718827563 — PR #116 at 4f661be (code-audit fixes, release candidate v4.2.4)
 
+`4f661be fix/audit-findings pull_request success 2026-12-06T23:52:55Z`
+
 ```
 backend | 558 passed, 2 warnings in 234.54s (0:03:54)
 frontend | build + lint green; docs job (gen-code-reference.py --check) green
@@ -214,6 +218,8 @@ frontend | ✓ built in 672ms; lint: Found 6 warnings and 0 errors
 ```
 
 ## 47924737044 — PR #122 at e2c2dfe (concurrent-session fixes, release candidate v4.2.5)
+
+`e2c2dfe fix/c12-sim-findings pull_request success 2026-12-07T21:36:04Z`
 
 ```
 backend | 561 passed, 2 warnings in 301.63s (0:05:01)
@@ -249,4 +255,42 @@ docs | gen-code-reference.py --check green
 backend | 562 passed, 2 warnings in 346.26s (0:05:46)
 frontend | ✓ built in 494ms; lint: Found 6 warnings and 0 errors (only-export-components)
 docs | gen-code-reference.py --check green
+```
+
+## Appended 2026-12-08 — C08/C09 runs and the final-submission commit
+
+Fetched 2026-12-08 with `gh run view <id> --log`.
+
+## 46300237471 — C08 before baseline 8ee64a2 (PR #100)
+
+`8ee64a2 docs/c08-controlled-change pull_request success 2026-11-29T19:19:27Z`
+
+```
+backend | 500 passed, 2 warnings in 217.27s (0:03:37)
+frontend | added 431 packages, and audited 432 packages in 7s
+frontend | ✓ built in 624ms
+frontend | Found 6 warnings and 0 errors.
+```
+
+## 46300982046 — C09 PR #102 at d5ae3b7
+
+`d5ae3b7 feat/c09-cancel-cutoff pull_request success 2026-11-29T19:27:18Z`
+
+```
+frontend | added 431 packages, and audited 432 packages in 7s
+frontend | ✓ built in 660ms
+frontend | Found 6 warnings and 0 errors.
+backend | 515 passed, 2 warnings in 293.81s (0:04:53)
+```
+
+## 48031258796 — main at 79f1759 (after PR #138)
+
+`79f1759 main push success 2026-12-08T09:37:09Z`
+
+```
+backend | 562 passed, 2 warnings in 321.60s (0:05:21)
+frontend | added 431 packages, and audited 432 packages in 6s
+frontend | ✓ built in 690ms
+frontend | Found 6 warnings and 0 errors.
+docs | gen-code-reference.py --check: job success (no output on success)
 ```

@@ -38,7 +38,7 @@ nerozešla se zdrojem.
 | AS-IS trace Confirm Reservation (historický stav před změnou) | [C03 Part A](../architecture-and-decisions.md#c03-part-a--as-is-trace-confirm-reservation) |
 | Drivery DR-1…4, dvě alternativy, porovnání, rozhodnutí | [C03 B–E](../architecture-and-decisions.md#b-architectural-drivers), [ADR-005](../architecture-and-decisions.md#adr-005-deliver-web-push-through-a-transactional-outbox-drained-by-a-background-dispatcher) |
 | TO-BE pohledy: kontext, statický, vlastnictví přechodů, runtime/nasazení | [G1](../architecture-and-decisions.md#g1-system-context), [G2](../architecture-and-decisions.md#g2-to-be-static-architecture), [G3](../architecture-and-decisions.md#g3-transition-ownership-v02-statechart-52), [G4](../architecture-and-decisions.md#g4-runtime--deployment-mapping) |
-| Návrhová sekvence a diagram tříd | [H1](../architecture-and-decisions.md#h1-design-sequence-confirm-reservation-to-be), [H2](../architecture-and-decisions.md#h2-focused-design-class-diagram) |
+| Návrhová sekvence a diagram tříd | [H1](../architecture-and-decisions.md#h1-design-sequence-confirm-reservation-to-be), [H2](../architecture-and-decisions.md#h2-focused-design-class-diagram) (H2 je historický pohled C03 s `_check_guards`; aktuální: C05 § [Focused structural view](../architecture-and-decisions.md#focused-structural-view) + dodatky) |
 | Detailní návrh Reservation Lifecycle: kontrakt, algoritmus, rozhodovací tabulka | [C05 Detailed Design](../architecture-and-decisions.md#c05-detailed-design) |
 | Testy odvozené z DD a porovnání návrh ↔ kód | [C05 DD Verification Evidence](../evidence-and-evolution.md#c05-dd-verification-evidence), [`test_lifecycle.py`](../../backend/tests/test_lifecycle.py) |
 | Ostatní rozhodnutí (DB constraint, JWT, migrace, logy, platby …) | [ADR-000…010](../architecture-and-decisions.md#decisions) |
@@ -65,11 +65,12 @@ Shrnutí na jedné stránce: [Architektura](03-architektura.md).
 | CP1 A — Technical Design Review, pět kroků, linie Confirm + BR-02, na `v4.2.3` | [`cp1-final-2026-12/A-technical-design-review.md`](../cp1-final-2026-12/A-technical-design-review.md) |
 | CP1 B — registr rizik: k datu A a C [na `v4.2.3`](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register); aktuální [na `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) (R-01…R-10, I-1…I-12) |
 | CP1 C — status report, šest slidů šablony kurzu, na `v4.2.3` | [`cp1-final-2026-12/C-status-report.pptx`](../cp1-final-2026-12/C-status-report.pptx) |
-| Originály prezentované 2026-11-01 (beze změny, jak žádá §4 zadání) | [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/) |
-| Co v prezentaci 2026-11-01 nesedělo a jak jsme to opravili | [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) |
+| Prezentované originály s datem reportu 2026-11-01 (datum obhajoby není zaznamenané; beze změny, jak žádá §4 zadání) | [`cp1-presented-2026-11-01/`](../cp1-presented-2026-11-01/) |
+| Co v prezentaci (report z 2026-11-01) nesedělo a jak jsme to opravili | [Follow-up 2026-11-29](../evidence-and-evolution.md#follow-up-2026-11-29--what-the-cp1-defence-actually-showed-and-one-register) |
 | C06: náš posudek cizího týmu; posudek týmu HAH na nás a naše dispozice F1–F3 | [`c06-assessment-of-danielkodrla-swi/`](../c06-assessment-of-danielkodrla-swi/), [C06 Internal Evidence Assessment](../evidence-and-evolution.md#c06-internal-evidence-assessment) |
 
-**Poučení z prezentace 2026-11-01.** Prezentace byla na `v4.1.0`, den před opravou F1/F2. Slidy
+**Poučení z prezentace CP1.** Prezentované materiály popisují `v4.1.0` (datum reportu 2026-11-01),
+tedy stav před opravou F1/F2 ve `v4.1.1`; datum obhajoby není zaznamenané. Slidy
 zamlčely jeden padající test, zlehčily dvě chyby na „občasné“, uvedly datum CP2 bez zdroje a
 tým měl dva různé registry rizik. Všechno je rozepsané v odkazovaném Follow-upu. Obnovené A a C
 proto vycházejí jen z repozitáře, mají jeden registr a u každého tvrzení důkaz.
@@ -139,13 +140,13 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Identita release včetně sha256 buildů | [Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (odevzdaná), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
 | Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
 
-**Uzavřeno 2026-12-08:** Josef Glogar zopakoval čistý checkout s logem na macOS, commit `cedf11a` (kód `v4.2.6`), 562 passed, frontend build prošel ([log](../logs/clean-checkout-josef-2026-12-08.txt)). Dříve: běh 2026-12-07 (558 passed) jen nahlášený bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na commitu `f611852` s kódem `v4.2.6`, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) LOW (2) na základě Josefova logovaného běhu (běh Adama Vrány, hlavního autora, R-01 nesnižuje), viz [Follow-up 2026-12-08 (10)](../evidence-and-evolution.md#follow-up-2026-12-08-10--logged-clean-checkout-by-josef-glogar-r-01).
+**Uzavřeno 2026-12-08:** Josef Glogar zopakoval čistý checkout, commit `cedf11a` (kód `v4.2.6`), 562 passed, frontend build prošel ([výtah z výstupu](../logs/clean-checkout-josef-2026-12-08.txt): commit + poslední řádky pytest a buildu; platforma macOS podle jeho sdělení, v souboru není). Dříve: běh 2026-12-07 (558 passed) jen nahlášený bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na commitu `f611852` s kódem `v4.2.6`, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) LOW (2) na základě Josefova logovaného běhu (běh Adama Vrány, hlavního autora, R-01 nesnižuje), viz [Follow-up 2026-12-08 (10)](../evidence-and-evolution.md#follow-up-2026-12-08-10--logged-clean-checkout-by-josef-glogar-r-01).
 
 ### Technická argumentace a zbývající omezení (3 b.)
 
 | Co ukazujeme | Kde |
 |---|---|
 | Závěrečné technické zhodnocení a rozhodnutí o release | [`SUBMISSION.md` §5](../../SUBMISSION.md#5-final-engineering-conclusion--závěrečné-technické-zhodnocení) |
-| Každé ADR má zamítnutou alternativu, přijaté negativní důsledky a podmínky znovuotevření | [ADR-005](../architecture-and-decisions.md#adr-005-deliver-web-push-through-a-transactional-outbox-drained-by-a-background-dispatcher) jako vzor |
-| Zbývající riziko návrhu po C05 | [Remaining design risk](../evidence-and-evolution.md#remaining-design-risk) |
+| ADR-005 má zamítnutou alternativu, přijaté negativní důsledky a podmínky znovuotevření (vzor); ADR-006–010 uvádějí zvažované alternativy a důsledky; ADR-000–004 (C01) jen kontext, rozhodnutí a důsledky | [ADR-005](../architecture-and-decisions.md#adr-005-deliver-web-push-through-a-transactional-outbox-drained-by-a-background-dispatcher) jako vzor |
+| Zbývající riziko návrhu po C05 | [Remaining design risk](../evidence-and-evolution.md#remaining-design-risk) (historický seznam k C05; bod 2 uzavřen R-07 ve `v4.2.1`, bod 1 je aktuální riziko R-04) |
 | Přijaté mezery (`/health` nekontroluje DB, push se zpožděním) | registr: I-5, R-08 |

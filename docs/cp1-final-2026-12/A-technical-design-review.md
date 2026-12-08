@@ -2,8 +2,8 @@
 
 Zadání: `docs/course/C07-C08.md` § A (5 kroků). CP1 se hodnotí z finálního odevzdání,
 ústní obhajoba už nebude (`docs/course/final-submission.md` §3). Proto je část A tady
-napsaná jako jedna argumentační linie s odkazy na důkazy v repozitáři. Originál ukázaný
-2026-11-01 (jen krok 5, baseline `v4.1.0`) zůstává beze změny v `docs/cp1-presented-2026-11-01/`.
+napsaná jako jedna argumentační linie s odkazy na důkazy v repozitáři. Originál s datem
+reportu 2026-11-01 (datum obhajoby není zaznamenané; jen krok 5, baseline `v4.1.0`) zůstává beze změny v `docs/cp1-presented-2026-11-01/`.
 
 **Linie:** Confirm Reservation (OP-03) + BR-02, tedy stejná funkce, jakou deklaruje
 `SUBMISSION.md` §3. Přijatý rozsah se měří proti specifikaci v0.2 (`docs/specification-v0.2.md` OP-03,
@@ -84,8 +84,9 @@ Výsledek na kódu `v4.2.3` je **143 passed** (od `v4.2.6` filtr `ve_03` zachyt�
 - **Proč nevzniknou dvě potvrzení téhož slotu:** potvrdit lze jen vlastní `PENDING` hold a hold už
   slot blokuje, takže dva holdy na tentýž interval nemohou existovat (spec v0.1 D-01, D-08;
   souběžné Create má právě jednoho vítěze, `test_ve_01_9_concurrent_creates_of_the_same_slot_yield_exactly_one_winner`).
-  Dvojí Confirm téže rezervace serializuje zámek řádku a druhý dostane `CONFLICT` (VE-03.2,
-  D-06). Kdyby přesto nějaká cesta překryv vytvořila, odmítne ho exclusion constraint a
+  Dvojí Confirm téže rezervace serializuje zámek řádku a druhý dostane `CONFLICT` (opakovaný
+  Confirm: VE-03.2, D-06; zámek řádku ověřují souběhové testy VE-03.6, VE-03.6b a DD-T9;
+  souběžný dvojí Confirm samostatně testován není). Kdyby přesto nějaká cesta překryv vytvořila, odmítne ho exclusion constraint a
   `confirm_reservation` vrátí 409 (`except IntegrityError` v `api/reservations.py`).
 - **Pojistka v DB (R-07, `v4.2.1`):** check constraint
   `reservation_pending_approval_has_deadline` odmítne žádost bez termínu, i kdyby nějaká
@@ -128,8 +129,10 @@ Výsledek na kódu `v4.2.3` je **143 passed** (od `v4.2.6` filtr `ve_03` zachyt�
   VE-05.3 na oba druhy kurtu, přidali případ do DD-T4 a amendment DD (§ „Amendment
   (2026-11-02)“). Uzavřeno ve `v4.1.1` (PR #95).
 - **F2** (test závislý na zimním času) je uzavřený ve stejném release. **F3** zamítl sám
-  posuzovatel.
+  posuzovatel. Budoucí riziko z F3 (žádost bez termínu) jsme vedli jako R-07 a ošetřili check
+  constraintem `reservation_pending_approval_has_deadline` ve `v4.2.1` (§ „Follow-up 2026-12-05 —
+  R-07 treated“).
 - **Navazující akce:** podobné mezery spec ↔ kód hledal sweep předpokladů OP-01…OP-06
   (riziko R-05, 2026-11-02). Rozšířil 4 testy na oba druhy kurtu a nový defekt nenašel.
-- **Co prezentace 2026-11-01 uvedla jinak:** nálezy jako „čeká na opravu“ a „občasné“
+- **Co prezentace (report z 2026-11-01) uvedla jinak:** nálezy jako „čeká na opravu“ a „občasné“
   selhání. Rozbor je v § „Follow-up 2026-11-29 — what the CP1 defence actually showed“.

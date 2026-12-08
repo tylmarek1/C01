@@ -87,7 +87,8 @@ víc lidí.
 
 | Otázka / sonda | Doslovný výrok | Plynoucí očekávání | Readback (jen sonda) |
 |---|---|---|---|
-| 1–5 | *nezjištěno* | *nezjištěno* | — |
+| 2, 3 | viz § „C12 — výběr metody a úpravy protokolu“: položeny po A1/A2 u P1, P4–P7 (u P1, P6, P7 jen parafráze) | viz tamtéž | — |
+| 1, 4, 5 | *nezjištěno* (metoda B jako celek neprovedena) | — | — |
 | Sonda TC2 | *nezjištěno* | *nezjištěno* | **NOT RUN** |
 
 ## C — Scénářové akceptační posouzení
@@ -300,7 +301,7 @@ o stavu jsou parafráze facilitátora, ne doslova (označeno).
 | B2, B3 | *parafráze:* B2 musí vidět potvrzenou rezervaci v přehledu; B3 čekal by schválení správcem nebo adminem a v přehledu stav jako „waiting / čeká na potvrzení / approving“ (odpovídá `PENDING_APPROVAL`, štítek „Awaiting approval“) |
 | Zjištění | **Podporuje** tvrzení `SUBMISSION.md` §3 na odevzdávané verzi: člověk, který aplikaci neviděl a není z IT, zajistil kurt a zrušil rezervaci bez pomoci a jeho přesvědčení se v obou úlohách shoduje s uloženým stavem; hledaný neúspěch A1 nenastal. Slepá cesta P1 u zrušení (I-7) se u P6 neobjevila. Očekávání u schvalování (B3) odpovídá návrhu. Názor: aplikace se mu líbí (ne důkaz) |
 | Rozhodnutí | **Ponechat** Create/Confirm/Cancel beze změny; I-7 zůstává UX nálezem (1 ze 3 nových uživatelů: P1, P4, P6; později i P7) |
-| Omezení | doplňkový účastník (hlavní doklad C12 jsou P1, P4, P5; *po sezení s P7 2026-12-08: P1, P4, P5 a P7*): jeden účastník na `v4.2.6`, dítě, ne typický zákazník sportoviště, souhlas zákonného zástupce jen ústní, oznámený facilitátorem (bez písemného záznamu); známý facilitátora; tři výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
+| Omezení | doplňkový účastník (hlavní doklad C12 jsou P1, P4, P5; *po sezení s P7 2026-12-08: P1, P4, P5 a P7*; P5 aplikaci znal, takže u něj se počítá jen shoda přesvědčení s uloženým stavem, ne objevitelnost — o tu se opírají P1, P4 a P7): jeden účastník na `v4.2.6`, dítě, ne typický zákazník sportoviště, souhlas zákonného zástupce jen ústní, oznámený facilitátorem (bez písemného záznamu); známý facilitátora; tři výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
 
 **Sezení metodou A na `v4.2.6`, 2026-12-08 (P7), stejný protokol:**
 

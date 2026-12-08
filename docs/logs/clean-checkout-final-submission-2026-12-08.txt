@@ -2,6 +2,8 @@
 # 2026-12-08 01:50:22 CET; Linux 7.3.3-300.fc45.x86_64; git clone https://github.com/tylmarek1/C01.git && git checkout final-submission
 # commit: f611852 (final-submission); git status: 0 changed files
 # note added 2026-12-08: at the time of this run commit f611852 carried the final-submission tag; the final tag was later re-created on a docs-only descendant (same backend/, frontend/, .github/).
+# correction added 2026-12-08 (to the note above, recorded output unchanged): "docs-only descendant (same backend/, frontend/, .github/)" is not exact. Between f611852 and that descendant (79f1759), backend/src, frontend/ and .github/ are identical; backend/tests differ only by two added test docstrings (abb87a0: test_approval_api.py, test_spec_baseline.py).
+# note added 2026-12-08: the steps below are listed by component, not by time. Per the recorded times (backend: 624.9 s ending 02:00:58, so started about 01:50:33; frontend finished 01:50:42), the frontend steps finished while the backend suite was still running.
 # Docker version 29.10.0, build fdd4b8e; uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
 
 $ POSTGRES_PORT=55432 docker compose up -d --wait db   (port 5432 is taken by the dev database; README § "Port 5432 already taken")

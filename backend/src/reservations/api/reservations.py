@@ -573,7 +573,9 @@ def confirm_reservation(
     On a normal court the reservation becomes `CONFIRMED` and the owner is
     notified. On an approval-required court (BR-11) Confirm is a submission:
     the reservation becomes `PENDING_APPROVAL` with an approval deadline
-    (BR-12) and the venue's managers are notified instead.
+    (BR-12); the owner gets an "Approval requested" notification and the
+    managers of the court's venue and every admin an "Approval needed" one
+    (`approval_service.submit_for_approval`).
 
     The row is locked first (REQ-07). The lifecycle guards return 409 when the
     hold has expired (BR-06), the court is inactive, or the reservation isn't

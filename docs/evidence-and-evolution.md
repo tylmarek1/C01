@@ -51,7 +51,7 @@ Decision / what changes because of the result:
 | Baseline | Document | Status |
 |---|---|---|
 | **v0.1** — Create, Check Availability, Confirm, Cancel | [`specification-v0.1.md`](specification-v0.1.md) (frozen) | **Prepared for team approval** — the approval tick-boxes in its §11 are for the team; nothing here claims they were ticked |
-| **v0.2** — v0.1 + approval process (Approve, Reject, expiry) | [`specification.md`](specification.md) | Prepared for team approval, same rule |
+| **v0.2** — v0.1 + approval process (Approve, Reject, expiry) | [`specification.md`](specification.md) *(Correction 2026-12-08: `specification.md` is now v0.4; v0.2 is frozen as [`specification-v0.2.md`](specification-v0.2.md).)* | Prepared for team approval, same rule |
 
 Both went through the nine-question acceptance review (§6 of each), the consistency review (§7), and carry an explicit decision register (D-01…D-20), assumptions (A-01…A-06) and unknowns.
 
@@ -357,6 +357,8 @@ Planned DD vs. the code at the start (`main` at `49a7143`):
 | Failure type independent of FastAPI | not adopted: the draft DD considered a framework-free exception plus a mapping in `main.py` | — | **update DD**: `TransitionRejected` subclasses `HTTPException`, the convention of `rules.py`/`booking_validation.py`; a second error mechanism for one module was not worth it |
 | A hold ends when the reservation leaves `PENDING` (BR-06) | PARTLY: the column is cleared on entering `CONFIRMED`/`PENDING_APPROVAL` but kept on `CANCELLED`/`EXPIRED` | — | keep code, documented under "left to code": outside `PENDING` the value is history, not a hold in effect |
 
+*(Correction 2026-12-08: "the convention of `rules.py`/`booking_validation.py`" is inexact. Only `booking_validation.py` raises `HTTPException`; `rules.py` only holds the rule constants, also at tag `c05-detailed-design`. The same wording in the DD row D3 has a correction note; in the `TransitionRejected` docstring in `lifecycle.py` it was corrected on 2026-12-08.)*
+
 ### Resolution
 
 - **Code was wrong, fixed (4):**
@@ -445,6 +447,10 @@ candidates: F1 and F2 verified, F3 rejected by HAH itself.
   passing). DD-T4 has a unit case: a live hold → `CONFIRMED` passes without a decision and is
   `NOT_AWAITING_APPROVAL` with one. DD-T3 no longer passes a decision to
   Confirm, which the new rule correctly refused. Full suite: see "Verification run" below.
+  *(Correction 2026-12-08: VE-05.3 asserts the 409 and the unchanged state only. "No event, no
+  notification" follows from the refusal before any write (`check_transition` runs first, and
+  `approve_reservation` calls `notify` only after `transition` returns; all-or-nothing is DD-T7);
+  it is not asserted in VE-05.3.)*
 
 **F2 — the venue-local-time regression test was seasonal**
 
@@ -485,6 +491,8 @@ Verification Evidence" → "Remaining design risk".
 | F1 | ACCEPTED — change required | reproduced on `v4.1.0`: VE-05.3 `[False-PENDING]` 200 ≠ 409 | Lifecycle refuses a decision outside `PENDING_APPROVAL`; VE-05.3 on both court kinds; DD-T4 case; DD amendment | Adam Vrána | closed in `v4.1.1` |
 | F2 | ACCEPTED — change required | reproduced on `v4.1.0`: `422 == 201` in CET, passes in CEST | test derives UTC from local time and checks both sides of the opening | Adam Vrána | closed in `v4.1.1` |
 | F3 | ACCEPTED — no immediate change (rejected candidate) | single caller sets the deadline (HAH's own check) | none. The risk stays recorded under C05 "Remaining design risk" | — | no change |
+
+*(Correction 2026-12-08: F3's owner is the disposition owner named at the top of this section, not "—". The future risk F3 describes was later presented as R-03 and registered as R-07 (§ "Follow-up 2026-11-29"), and treated in `v4.2.1` by the check constraint `reservation_pending_approval_has_deadline` (§ "Follow-up 2026-12-05 — R-07 treated").)*
 
 ### Actions / justified no-change decisions
 
@@ -1726,7 +1734,7 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 
 - **What ran.** 2026-12-08 01:50–02:01 CET, Adam Vrána's machine (Linux), through Claude Code at his
   request: `git clone https://github.com/tylmarek1/C01.git`, `git checkout final-submission`
-  (then at `f611852`, clean tree; the tag was later moved to the commit that records this run, with the same code under `backend/`, `frontend/` and `.github/`), then README § "Run" step by step (port 5432 was taken, so the
+  (then at `f611852`, clean tree; the tag was later moved to the commit that records this run, with the same code under `backend/`, `frontend/` and `.github/` *(Correction 2026-12-08: the tag was later moved again, to `79f1759`; against `f611852`, `backend/src`, `frontend/` and `.github/` are unchanged, and `backend/tests` gains only two test docstrings (`abb87a0`))*), then README § "Run" step by step (port 5432 was taken, so the
   documented `POSTGRES_PORT=55432` variant). Backend `uv run pytest -q`: **562 passed** in 625 s;
   frontend `npm ci`, `npm run build`, `npm run lint`: green (6 known warnings). Full output with
   versions: `docs/logs/clean-checkout-final-submission-2026-12-08.txt`.
@@ -1786,3 +1794,48 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   main contributor (see (6)). It removes the "no log" reason for MEDIUM; the concentration of
   knowledge itself is tracked in I-6. L=1, I=2 rests on a second member being able to build, test
   and run the project from the README alone.*
+  *(Correction 2026-12-08: the log itself contains only the commit (`cedf11a`) and the last lines of
+  pytest and of `vite build`. The OS (macOS), the clone, the commands, `tee`, `npm ci` and lint are
+  his report, not in the log. The comparison of the bundle name with a local build on another
+  machine was not logged; no file in the repository records that local build.)*
+
+### Follow-up 2026-12-08 (11) — corrections after the final review of the submission
+
+The entries above stay as written; corrections next to them are marked "Correction 2026-12-08".
+One more, for a record outside this file:
+
+- **C08 Change Card, Impact Matrix row "Spec/BR/state"** (`docs/intent-and-change.md`, "spec v0.4,
+  reviewed before code"): not followed. Spec v0.4 was committed in `d5ae3b7` (2026-11-29 20:27),
+  three minutes after the implementation `a2ebae0` (authored 20:24); it was approved by the team on
+  2026-12-05 (two of the four approvals verbal) and the verbal ones were confirmed in writing on
+  2026-12-08 (PR #100, § "Follow-up 2026-12-08 (7)", `specification.md` §11).
+- **CI of `79f1759`** (main after PR #138): run 48031258796, success, backend 562 passed, frontend
+  build and lint green, docs job green; excerpt in `docs/logs/ci-runs-summary.md`.
+
+### Risk register at `final-submission` (2026-12-08) — consolidation, no new facts
+
+The register at `v4.2.4` with every change recorded on 2026-12-08 applied (§ "Follow-up
+2026-12-08", "(4)", "(6)", "(7)", "(10)"). Category, strategy, owner, contingency and trigger are
+as in the `v4.2.4` table unless the row says otherwise.
+
+| Risk | Actual residual | Source of the value |
+|---|---|---|
+| R-01 one member holds most knowledge | **LOW (2)** = L=1, I=2 | § "Follow-up 2026-12-08 (10)" and its correction (MEDIUM (3) earlier the same day) |
+| R-02 regression on a reported tag | **LOW (2)** | tag CI of `v4.2.6`, run 47942686737, 562 passed |
+| R-03 clock-dependent tests | **LOW (2)** | `v4.2.4` table |
+| R-04 `transition()` relies on the caller's lock | **MEDIUM (3)**, accepted | `v4.2.4` table |
+| R-05 spec ↔ code gaps | **MEDIUM (4)** = L=2, I=2 | § "Follow-up 2026-12-08" |
+| R-06 push service during a demo | **LOW (2)**, accepted | `v4.2.4` table |
+| R-07 approval request without a deadline | **LOW (1)** | `v4.2.4` table |
+| R-08 late push behind `SKIP LOCKED` | **LOW (2)**, accepted | `v4.2.4` table |
+| R-09 C12 cannot be run in time | **CLOSED** | `v4.2.4` table |
+| R-10 BR-07/BR-08 checked without a lock at Create | **LOW (2)**, accepted (initial L=1, I=2, ACCEPT; full row in § "Follow-up 2026-12-08") | § "Follow-up 2026-12-08" |
+
+Top three by actual residual: R-05 MEDIUM (4); R-04 MEDIUM (3), accepted; then the LOW (2) ties
+(R-01, R-02, R-03, R-06, R-08, R-10). This replaces the top three in § "Follow-up 2026-12-08",
+which still had R-01 at MEDIUM (3).
+
+**Open issues:** I-1 closed 2026-12-07; I-2 closed 2026-12-08 ((7)); I-3 closed; I-4 closed in
+`v4.2.2`; I-5 open (accepted); I-6 open (recorded, not treated); I-7 open (UX, no change before
+submission); I-8 closed in `v4.2.5`; I-9 closed in `v4.2.6`; I-10, I-11 open (follow-ups after
+submission, (4)); I-12 open (dependency upgrade after submission, (6)).

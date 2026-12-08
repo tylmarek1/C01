@@ -3,8 +3,9 @@
 # endings, no working-copy changes) and prints their sha256. Used for the
 # "Built artifacts" row of each release record in docs/evidence-and-evolution.md.
 #   sh docs/release-build.sh <commit-or-tag> <empty-work-dir>
-# Needs uv and Node/npm. SOURCE_DATE_EPOCH = the commit time, so the backend
-# wheel is byte-reproducible; the frontend dist/ is not (see § "Release v4.2.2").
+# Needs uv and Node/npm. SOURCE_DATE_EPOCH = the commit time (the backend wheel
+# was byte-identical across runs and commit times, see § "Release v4.2.6"); the
+# frontend dist/ is not claimed reproducible (see § "Release v4.2.2").
 set -eu
 rev="${1:?commit or tag}"; work="${2:?empty work directory}"
 mkdir -p "$work"

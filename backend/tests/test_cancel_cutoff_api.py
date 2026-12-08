@@ -19,6 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
+from support import make_venue, make_venue_manager
 from test_c08_cancel_baseline import blocking_overlaps, payment_statuses
 from test_spec_baseline import (
     add_reservation,
@@ -38,6 +39,7 @@ from reservations.models import (
     Reservation,
     ReservationEvent,
     ReservationStatus,
+    User,
     UserRole,
 )
 from reservations.payment_gateway import MockGateway
@@ -188,6 +190,31 @@ def test_ve_04_11_a_venue_manager_can_still_cancel_inside_the_cutoff(
     assert payment_statuses(session_factory, reservation_id) == [
         PaymentStatus.REFUND_PENDING
     ]
+
+
+def test_ve_04_11_a_manager_of_another_venue_is_bound_like_a_player(
+    session_factory: sessionmaker,
+) -> None:
+    """The exemption is per venue (BR-03 item 4): a VENUE_MANAGER cancelling
+    their own CONFIRMED booking at a venue they don't manage is refused
+    inside the cutoff, and nothing changes."""
+    client = TestClient(app)
+    owner_id, owner_token = make_user(session_factory, "outsider@example.com")
+    with session_factory() as session:
+        make_venue_manager(
+            session, session.get(User, owner_id), make_venue(session, "Elsewhere")
+        )
+        session.commit()
+    court_id = make_court(session_factory)
+    reservation_id, start, end = paid_confirmed_booking(
+        session_factory, client, owner_id, owner_token, court_id, timedelta(hours=1)
+    )
+
+    assert cancel(client, owner_token, reservation_id).status_code == 409
+
+    assert status_of(session_factory, reservation_id) == ReservationStatus.CONFIRMED
+    assert blocking_overlaps(session_factory, court_id, start, end) == 1
+    assert payment_statuses(session_factory, reservation_id) == [PaymentStatus.PAID]
 
 
 # ----------------------------------------------------------------- VE-04.12

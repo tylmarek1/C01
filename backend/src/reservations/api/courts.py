@@ -358,7 +358,13 @@ def check_court_availability(
     db: Session = Depends(get_db),
 ) -> AvailabilityVerdict:
     """OP-02 — is this court free for exactly this interval? Public and
-    read-only; a snapshot, so only Create actually guarantees the slot."""
+    read-only; a snapshot, so only Create actually guarantees the slot.
+
+    No authentication. 404 if the court doesn't exist or is inactive; 422 for
+    an invalid slot shape (BR-01, BR-04 — `AvailabilityCheckQuery`) or an
+    interval outside the venue's opening hours. Otherwise returns `available`
+    with `reason` RESERVATION_OVERLAP or FACILITY_BLOCK when taken (REQ-03).
+    """
     court = _get_court(db, court_id)
     if not court.active:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Court not found")

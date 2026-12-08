@@ -1,5 +1,8 @@
 # CP1 (C07–C08) as presented, 2026-11-01
 
+*(Note 2026-12-08: 2026-11-01 is the report date on the status report; the date of the defence
+itself is not recorded, see `docs/evidence-and-evolution.md` § "Follow-up 2026-11-29".)*
+
 The original files the team presented at the CP1 defence, kept **unchanged** because
 the final submission asks for the original C07 status report (`docs/course/final-submission.md` §4).
 They were outside the repository until 2026-11-30.
