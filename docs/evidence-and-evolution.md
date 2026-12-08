@@ -1752,3 +1752,16 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 - Adam Vrána (facilitator of the P6 session) stated in a Claude Code session on 2026-12-08 that
   P6's parent gave full verbal consent to the participation and the anonymous record. Recorded on
   that statement; there is no written consent. Nothing identifying about P6 is in the repository.
+
+### Follow-up 2026-12-08 (9) — C12 method-A session with a stranger on `v4.2.6` (P7)
+
+- **What.** A method-A session with P7, a university student of another programme who does not take
+  SWI, had never seen Courtly and did not know anyone in the team (approached by Adam Vrána in
+  person, first meeting). Commit `9d45f82` (code `v4.2.6`), clean DB, kit `prepare 7`, D = 2026-12-10.
+  Record: `validation-plan.md` § "Sezení metodou A na `v4.2.6`, 2026-12-08 (P7)"; logs
+  `docs/logs/c12-*-2026-12-08-p7.*`.
+- **Result.** A1 and A2 succeeded without help; the readback at 09:54 shows Tennis Court 1
+  `CONFIRMED` and Volleyball Court `CANCELLED` with the slot free, matching what P7 said.
+- **Effect on the register.** The weakness "all C12 participants are acquaintances" (proxy bias) is
+  reduced: one participant of five is a stranger to the team. Limits: one person, statements in the
+  facilitator's paraphrase.
