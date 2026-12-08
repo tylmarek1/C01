@@ -198,6 +198,7 @@ uv run pytest -v                                    # wipes the database it poin
 uv run python -m reservations.seed                  # after the drop/create cycle for the new columns
 uv run fastapi dev src/reservations/main.py         # Swagger at /docs; demo logins are printed by the seed
 ```
+*(Correction 2026-12-08: since then the tests use their own `<db>_test` database (`backend/tests/conftest.py`, `_test_database_url`); the dev database is not wiped.)*
 
 ## C03 — Architecture Evidence
 
@@ -358,6 +359,7 @@ Planned DD vs. the code at the start (`main` at `49a7143`):
 | A hold ends when the reservation leaves `PENDING` (BR-06) | PARTLY: the column is cleared on entering `CONFIRMED`/`PENDING_APPROVAL` but kept on `CANCELLED`/`EXPIRED` | — | keep code, documented under "left to code": outside `PENDING` the value is history, not a hold in effect |
 
 *(Correction 2026-12-08: "the convention of `rules.py`/`booking_validation.py`" is inexact. Only `booking_validation.py` raises `HTTPException`; `rules.py` only holds the rule constants, also at tag `c05-detailed-design`. The same wording in the DD row D3 has a correction note; in the `TransitionRejected` docstring in `lifecycle.py` it was corrected on 2026-12-08.)*
+*(Correction 2026-12-08, to the note above: the `TransitionRejected` docstring in `lifecycle.py` was **not** corrected; at `v4.2.7` it still names `rules.py`. `v4.2.7` changed only the docstrings of `confirm_reservation`, `check_court_availability` and `lifecycle.transition`.)*
 
 ### Resolution
 
@@ -1148,7 +1150,7 @@ submission is built on it.
 | Versions | backend 0.5.1 → **0.5.2**; frontend stays **4.2.0** (no frontend change since `v4.2.0`) |
 | Schema | Alembic head **`0007_pending_approval_deadline`**, unchanged (the new Python-side default needs no migration) |
 | Locked dependencies | sha256 as stored in git: `backend/uv.lock` `0739c051c852e40f…`, `frontend/package-lock.json` `49f874a97c853ebd…` (unchanged since `v4.2.0`); full hashes in `docs/git-history.txt` once regenerated for the tag |
-| Built artifacts | Built on Windows 11 from `git -c core.autocrlf=false archive` (LF, as in git) with `SOURCE_DATE_EPOCH` = that commit's time: the backend from `9de0b7a`, the frontend from `70025c8` (no frontend change after it; both trees are identical in the tag); uv 0.11.24, Node 22.16.0 / npm 10.9.2. **Backend wheel** `reservations-0.5.2-py3-none-any.whl` sha256 `329590eebfe83da2f6b92c629a8a4aad544341883d27cafc4c80816330e45280`; two builds gave the same bytes (the hash depends on `SOURCE_DATE_EPOCH`). **Frontend `dist/`** (76 files): `find . -type f \| sort \| xargs sha256sum \| sha256sum` = `53861371709e1a75…` for this build, but a second build from the same sources gave `d9bb375724a996a1…`. **The frontend build is not byte-reproducible**: the generated CSS lists Tailwind's custom-property defaults (`--tw-*: initial`) in a different order from run to run, and its hash cascades into the chunk names; the JS chunks compared differed only in those imported names. Identity for the frontend is therefore the source commit + `package-lock.json`, not a dist hash |
+| Built artifacts | Built on Windows 11 from `git -c core.autocrlf=false archive` (LF, as in git) with `SOURCE_DATE_EPOCH` = that commit's time: the backend from `9de0b7a`, the frontend from `70025c8` (no frontend change after it; both trees are identical in the tag); uv 0.11.24, Node 22.16.0 / npm 10.9.2. **Backend wheel** `reservations-0.5.2-py3-none-any.whl` sha256 `329590eebfe83da2f6b92c629a8a4aad544341883d27cafc4c80816330e45280`; two builds gave the same bytes (the hash depends on `SOURCE_DATE_EPOCH`). *(Correction 2026-12-08: the dependence on `SOURCE_DATE_EPOCH` was assumed, not observed; § "Release `v4.2.6`" records a build with a different commit time that gave the same wheel hash.)* **Frontend `dist/`** (76 files): `find . -type f \| sort \| xargs sha256sum \| sha256sum` = `53861371709e1a75…` for this build, but a second build from the same sources gave `d9bb375724a996a1…`. **The frontend build is not byte-reproducible**: the generated CSS lists Tailwind's custom-property defaults (`--tw-*: initial`) in a different order from run to run, and its hash cascades into the chunk names; the JS chunks compared differed only in those imported names. Identity for the frontend is therefore the source commit + `package-lock.json`, not a dist hash |
 | Runtime | Python 3.12 (`uv`), Node 22 (CI), PostgreSQL 16 |
 | Non-secret config | unchanged |
 | Verification | local, Windows: full suite 520 passed before the regression tests were added and **523 passed** on `9de0b7a` (`docs/logs/pytest-local-windows-2026-12-05.txt`); the Confirm thread 143 passed with them (`docs/logs/cp1-confirm-thread-2026-12-05.txt`). CI on the release PR #108: run 47525844032 on `9de0b7a`, backend **523 passed** on PostgreSQL 16, frontend build + lint green (the first push, run 47525017906, hit the audit-listener defect: `1 failed, 521 passed`) |
@@ -1798,6 +1800,11 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   pytest and of `vite build`. The OS (macOS), the clone, the commands, `tee`, `npm ci` and lint are
   his report, not in the log. The comparison of the bundle name with a local build on another
   machine was not logged; no file in the repository records that local build.)*
+  *(Correction 2026-12-08: the log shows build and test only; no seed, app start or `/health`
+  check is in either logged clean checkout ((6) and this one). The application was started from the
+  README on Windows 11 by a C12 participant (§ "Follow-up 2026-12-07 (2)"), without a log. LOW (2)
+  for R-01 therefore covers reproducibility of build and test by another member; the concentration
+  of knowledge itself stays open under I-6.)*
 
 ### Follow-up 2026-12-08 (11) — corrections after the final review of the submission
 
@@ -1835,6 +1842,10 @@ Top three by actual residual: R-05 MEDIUM (4); R-04 MEDIUM (3), accepted; then t
 (R-01, R-02, R-03, R-06, R-08, R-10). This replaces the top three in § "Follow-up 2026-12-08",
 which still had R-01 at MEDIUM (3).
 
+*(Correction 2026-12-08: R-02 also holds on the submitted tag `v4.2.7`, run 48049505026, 563 passed
+(`docs/logs/ci-runs-summary.md`); value unchanged LOW (2). R-01's LOW (2) is narrowed by the
+correction under § "Follow-up 2026-12-08 (10)".)*
+
 **Open issues:** I-1 closed 2026-12-07; I-2 closed 2026-12-08 ((7)); I-3 closed; I-4 closed in
 `v4.2.2`; I-5 open (accepted); I-6 open (recorded, not treated); I-7 open (UX, no change before
 submission); I-8 closed in `v4.2.5`; I-9 closed in `v4.2.6`; I-10, I-11 open (follow-ups after
@@ -1854,3 +1865,10 @@ submission, (4)); I-12 open (dependency upgrade after submission, (6)).
 | Validity of earlier evidence | Runtime behaviour equals `v4.2.6`: `backend/src` changed only in three docstrings, `frontend/` and `.github/` are unchanged (`git diff v4.2.6 v4.2.7 -- backend/src frontend .github`), the frontend build hash is identical. The C12 sessions P6/P7, C10 situation 3 and the clean checkouts on `v4.2.6` code therefore hold for `v4.2.7` behaviour |
 | Rollback | revert to `v4.2.6`: code only, no schema or data change |
 | Decision | **READY** for the scope of `SUBMISSION.md` §2 (A-07 answered, § "Follow-up 2026-12-08 (4)"); decided by Adam Vrána, 2026-12-08 |
+
+*(Correction 2026-12-08: the entries above that call `v4.2.6` "the submitted" version — (2), (4)
+and (6) — were written before `v4.2.7`. The submitted version is `v4.2.7`; those sessions and runs
+were validated on `v4.2.6`, whose behaviour is identical (row "Validity of earlier evidence"). The
+frontend "file-list hash" / "list hash" in the `v4.2.6` and `v4.2.7` rows is a sha256 over the
+sorted per-file sha256sums, i.e. a content hash (`docs/release-build.sh`), not a hash of file names.
+R-02 source for the submitted tag: run 48049505026, 563 passed; value unchanged LOW (2).)*

@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-08, HEAD 0eb7da9)
+# Git history export for a ZIP without .git (generated 2026-12-08, HEAD 5a36e83)
 # HEAD is the commit this file was generated on; the final-submission tag points to a later commit, the merge on main that adds this file.
 
 ## Tags (name, tag object -> commit, subject)
@@ -26,6 +26,8 @@ ddf26d84886c0b48728e9495a7dc1a35b525d3ceaf00f04bfe760c0f5055a34b  backend/uv.loc
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
+5a36e83 2026-12-08 Vrána  docs: second final-review round (v4.2.7 as submitted everywhere, spec §8/BR-07/BR-08 caveats, VE-01.2b, register pointer)
+f2e4461 2026-12-08 Vrána  Merge pull request #140 from tylmarek1/docs/release-4.2.7-record
 0eb7da9 2026-12-08 Vrána  Merge pull request #139 from tylmarek1/fix/final-review-round
 79f1759 2026-12-08 Vrána  Merge pull request #138 from tylmarek1/docs/final-grader-fixes
 8f27ad4 2026-12-08 Vrána  Merge pull request #137 from tylmarek1/docs/final-consistency

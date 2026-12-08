@@ -3,6 +3,7 @@
 # commit: f611852 (final-submission); git status: 0 changed files
 # note added 2026-12-08: at the time of this run commit f611852 carried the final-submission tag; the final tag was later re-created on a docs-only descendant (same backend/, frontend/, .github/).
 # correction added 2026-12-08 (to the note above, recorded output unchanged): "docs-only descendant (same backend/, frontend/, .github/)" is not exact. Between f611852 and that descendant (79f1759), backend/src, frontend/ and .github/ are identical; backend/tests differ only by two added test docstrings (abb87a0: test_approval_api.py, test_spec_baseline.py).
+# correction added 2026-12-08 (after release v4.2.7, recorded output unchanged): the final-submission tag now points to f2e4461 (v4.2.7 + docs). Against f611852, backend/src differs only by three docstrings, backend/tests by the v4.2.7 test changes, backend/pyproject.toml and backend/uv.lock by the version field; frontend/ and .github/ are identical. This run therefore covers v4.2.6 behaviour (= v4.2.7 behaviour), not the v4.2.7 test count (563).
 # note added 2026-12-08: the steps below are listed by component, not by time. Per the recorded times (backend: 624.9 s ending 02:00:58, so started about 01:50:33; frontend finished 01:50:42), the frontend steps finished while the backend suite was still running.
 # Docker version 29.10.0, build fdd4b8e; uv 0.13.7 (x86_64-unknown-linux-gnu); node v24.18.0; npm 11.16.0
 

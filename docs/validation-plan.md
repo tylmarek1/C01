@@ -271,7 +271,7 @@ Oba aplikaci chválili (názor, ne důkaz). **Rozhodnutí:** beze změny; I-7 z�
 od facilitátora.
 
 **Po sezení se aplikace změnila** (C12 „Hotovo“: identifikovat testovanou verzi a co zůstává
-neověřeno). Testováno bylo `d23d625` (kód `v4.2.4`); odevzdává se `v4.2.6`. `v4.2.5` změnila
+neověřeno). Testováno bylo `d23d625` (kód `v4.2.4`); odevzdává se `v4.2.7` (chování shodné s `v4.2.6`; po `v4.2.6` přibyly jen docstringy a testy). *(Oprava 2026-12-08: původně zde stálo „odevzdává se `v4.2.6`“, napsáno před vydáním `v4.2.7`.)* `v4.2.5` změnila
 `BookCourtPage.tsx` (kontrola `?start=`), `confirm-dialog.tsx` (dialog zrušení), `auth-context.tsx`,
 `protected-route.tsx` a stránky přihlášení, tedy obrazovky úloh A1/A2. Tým úlohy A1/A2 na `v4.2.5`
 prošel sám (kontrola, ne validace): obě prošly, ale po potvrzení se objevila zavádějící hláška
@@ -327,6 +327,16 @@ o stavu jsou parafráze facilitátora (kromě „zrušeno“).
 | Zjištění | **Podporuje** tvrzení `SUBMISSION.md` §3 na odevzdávané verzi i u člověka, který není známý týmu: zajistil kurt a zrušil rezervaci bez pomoci a jeho přesvědčení se v obou úlohách shoduje s uloženým stavem; hledaný neúspěch A1 nenastal. Slepá cesta P1 u zrušení (I-7) se neobjevila |
 | Rozhodnutí | **Ponechat** Create/Confirm/Cancel beze změny; I-7 zůstává UX nálezem (1 ze 4 nových uživatelů: P1, P4, P6, P7) |
 | Omezení | jeden cizí účastník; student VŠ, ne typický zákazník sportoviště; výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
+
+*(Oprava 2026-12-08, záznamy výše beze změny:)* (1) **Odchylka u readbacku A2:** protokol žádá
+readback až po 6 minutách od konce úlohy, readback A2 ale proběhl stejným dotazem jako A1, tedy
+3–5 min po konci A2 (P1 21:54 → 21:57, P5 22:29 → 22:34, P4 22:40 → 22:44, P6 00:40 → 00:43,
+P7 09:50 → 09:54). Výsledek to nemění: pravidlo má odhalit vypršelý hold v A1 (readbacky A1 jsou
+všechny ≥ 6 min po A1) a cílový stav A2 `CANCELLED` je konečný. (2) **Verze pro P6/P7** (`v4.2.6`,
+commity `4025479` a `9d45f82`, `git diff v4.2.6 <commit> -- backend/src frontend/src` je prázdný)
+byla určena při sezení a zapsána až po něm, ne jako „Úprava … zapsaná před sezením“ jako dřívější
+změny verze; kroky ani kritéria úspěchu se nezměnily. „Odevzdávaná verze“ u P6/P7 platila v době
+sezení; odevzdává se `v4.2.7`, chováním shodná s `v4.2.6` (po ní jen docstringy a testy).
 
 ### Provedené sezení 2026-12-06 — průzkumné, **odchylka od protokolu** (zapsáno 2026-12-07)
 

@@ -27,6 +27,7 @@ What v0.4 changed on top of v0.3 is marked **(v0.4)** and listed here (C08 CR-01
 | No new state, no new transition, no schema change | BR-09 unchanged | The cutoff is a time condition on an existing edge |
 | *Errata 2026-12-08 (C08 CR-01b; the code's behaviour unchanged, the specified race outcome of OP-03/OP-05 changed by v0.4 and was not stated):* the race outcomes "Confirm‖Cancel / Approve‖Cancel → always `CANCELLED`" now hold only for a cancel before `start − 2 h` (item 4 of BR-03 can refuse a player's cancel of a just-confirmed booking inside the cutoff); new VE-03.6b; BR-03 item 3 says venue-scoped as BR-10 already did; BR-09 names the facility-block cancel; §6 "Verified by" lists every VE that exists | OP-03, OP-05, BR-03, BR-09, §6 | Found by an independent review of the submission; the code and tests already behaved this way |
 | *Errata 2026-12-08 (2), code behaviour unchanged:* a facility block cancels every blocking state (`PENDING`, `PENDING_APPROVAL`, `CONFIRMED`, `CHECKED_IN`; `api/facility_blocks.py`), so BR-09 and §5.2 now name it on the `PENDING` and `PENDING_APPROVAL` → `CANCELLED` edges too; the Admin is shown as a scope of the Venue Manager in §5.1 and BR-07; §7 rechecked for v0.4 | BR-07, BR-09, §5.1, §5.2, §7, §9 | Found by an independent review; the earlier errata named the facility-block cancel only for `CONFIRMED` and `CHECKED_IN` |
+| *Errata 2026-12-08 (3), code behaviour unchanged:* VE-01.2b (naive start/end → `INVALID_INPUT`) listed in OP-01 and §10 (the test existed since C02); the BR-07/BR-08 checks at Create named as not guaranteed under concurrent Create (accepted risk R-10); §5.3 notes that X is loaded before the venue check; §7's state-diagram check, §8's decision/assumption headings (D-04, D-09, A-04) and OP-01's status marker corrected | OP-01, BR-07, BR-08, §5.3, §6, §7, §8, §10 | Found by an independent review; text only |
 
 ## 1. Scope, conventions, vocabulary — *Changed (two terms added)*
 
@@ -101,9 +102,10 @@ A `PENDING` reservation has a hold deadline `created_at + 5 min`. A hold is **ex
 ### BR-07 — Per-user limits (preconditions of Create) — *Changed (counted set +1)*
 - **Active limit:** a `PLAYER` may own at most **3** reservations in blocking states — now including `PENDING_APPROVAL` — at once (Venue Manager and Admin: 1000).
 - **No-show pause:** ≥ 3 `NO_SHOW` reservations starting within the last 30 days block new reservations.
+- *Known deviation (risk R-10, accepted, `evidence-and-evolution.md` § "Follow-up 2026-12-08"):* the active limit is evaluated at Create without a lock, so two concurrent Creates by one player on different courts can together exceed the limit; BR-02 is unaffected (enforced by the database).
 
 ### BR-08 — Facility blocks — *Unchanged*
-A Venue Manager can close a court for an interval; a new reservation overlapping a block is rejected and availability reports it unavailable. (A block also cancels overlapping reservations — §9.)
+A Venue Manager can close a court for an interval; a new reservation overlapping a block is rejected and availability reports it unavailable. (A block also cancels overlapping reservations — §9.) *Known deviation (risk R-10, accepted, `evidence-and-evolution.md` § "Follow-up 2026-12-08"):* this check is evaluated at Create without a lock, so a Create racing a new block can produce a reservation inside it; BR-02 is unaffected (enforced by the database).
 
 ### BR-09 — Lifecycle (allowed transitions, single definition) — *Changed*
 The only legal transitions are those below and in the diagram of §5.2; any other is `CONFLICT`. `CANCELLED`, `EXPIRED`, **`REJECTED`**, `COMPLETED`, `NO_SHOW` are **absorbing**: once entered, the state never changes.
@@ -135,7 +137,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 
 ## 4. Operations
 
-### OP-01 — Create Reservation — *Unchanged (text and behaviour); one counted set widened by BR-07*
+### OP-01 — Create Reservation — *Unchanged in v0.2 except BR-07's counted set; changed in v0.3 (opening hours per venue, closed weekday; VE-01.11, VE-01.12)*
 
 **Goal / user value:** A player takes a slot on a court immediately and privately; the slot is held while they finish confirming.
 **Trigger:** An authenticated User submits court, `start_time`, `end_time`. Interface: `POST /reservations`.
@@ -153,7 +155,7 @@ When a reservation enters `PENDING_APPROVAL` it gets `approval_deadline = min(su
 
 **Alternative / failure outcomes** (all *rejected*): no/invalid token → `UNAUTHENTICATED`; unknown or inactive court → `NOT_FOUND`; `start ≥ end`, naive times, duration not 60/90/120, start not on `:00`/`:30`, outside the venue's opening hours or on a day it is closed (v0.3) → `INVALID_INPUT`; outside the booking window, overlapping a facility block or a blocking reservation, or over the BR-07 limits → `CONFLICT`.
 
-**Verification examples:** VE-01.1 – VE-01.9 as in v0.1 (executable in `test_spec_baseline.py`). One added consequence of BR-07's widened set: **VE-01.10** — a player with 2 `CONFIRMED` reservations and 1 `PENDING_APPROVAL` request cannot create a 4th → `CONFLICT`. **v0.3:** **VE-01.11** — the venue opens 09:00–17:00: 08:00–09:00 and 16:30–17:30 → `INVALID_INPUT`, 09:00–10:00 → created. **VE-01.12** — the venue is closed that weekday → `INVALID_INPUT`.
+**Verification examples:** VE-01.1 – VE-01.9 as in v0.1 (executable in `test_spec_baseline.py`); **VE-01.2b** — a naive (offset-less) start or end → `INVALID_INPUT`, zero reservations, not a server error (BR-01; the test exists since C02, the id was not listed before 2026-12-08). One added consequence of BR-07's widened set: **VE-01.10** — a player with 2 `CONFIRMED` reservations and 1 `PENDING_APPROVAL` request cannot create a 4th → `CONFLICT`. **v0.3:** **VE-01.11** — the venue opens 09:00–17:00: 08:00–09:00 and 16:30–17:30 → `INVALID_INPUT`, 09:00–10:00 → created. **VE-01.12** — the venue is closed that weekday → `INVALID_INPUT`.
 
 **Rationale:** as v0.1 (D-01). **Assumption / TBD:** A-01.
 
@@ -388,6 +390,8 @@ Orange states are new in v0.2; dashed states are fulfilment, outside this baseli
 
 ### 5.3 Activity diagrams
 
+*(Errata 2026-12-08 (3).)* The order of the authorisation, existence and lock nodes is illustrative where the check needs X: for OP-03, OP-04 and the venue scope of OP-05/OP-06 (and step 2 of their main scenarios), X is loaded and locked first, because the court's venue is only known from X; only the role check (Venue Manager or Admin) of OP-05/OP-06 runs before X is loaded. Which rejection is reported when several apply is unspecified (§1).
+
 **OP-01 Create Reservation** — *Unchanged*
 ```mermaid
 flowchart TD
@@ -513,7 +517,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 
 | REQ | Meaning made precise | Need — why | Observable? | Verified by | State / time | Concurrency | Uncertainty |
 |---|---|---|---|---|---|---|---|
-| **REQ-01** Create | "Valid" = BR-01/04/05; "blocking" = BR-02 | Book without phoning the venue | Outcome as reservations existing/not; hold length is the only number | VE-01.1 – 01.12 | `now` (BR-05), existing reservations | → REQ-02 | A-01 |
+| **REQ-01** Create | "Valid" = BR-01/04/05; "blocking" = BR-02 | Book without phoning the venue | Outcome as reservations existing/not; hold length is the only number | VE-01.1 – 01.12 (incl. 01.2b) | `now` (BR-05), existing reservations | → REQ-02 (overlap only); the BR-07 limit and the BR-08 block are checked without a lock and are not guaranteed under concurrent Create (accepted risk R-10) | A-01 |
 | **REQ-02** Create races | "At most one" among overlapping intervals of one court | Friday-18:00 rush (Project Frame Q) | Count of successes only; the mechanism is ADR-001 | VE-01.9 | arrival order irrelevant | *is* the requirement | — |
 | **REQ-03** Availability | Overlap with a blocking reservation or facility block; user rules excluded | See what is free before booking | Verdict + cause, no state change | VE-02.1 – 02.8 | snapshot; touching = free | may be stale by Create — stated | — |
 | **REQ-04** Confirm *(changed)* | Preconditions enumerated; result depends on the court | Player commitment; the change: some courts need a decision | Result state per court type | VE-03.1 – 03.10 | hold deadline (strict `<`) | serialised, REQ-07 | A-01 |
@@ -537,7 +541,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | *(v0.4, added 2026-12-08)* Cancel cutoff vs. state diagram / REQ-07 | The §5.2 `CONFIRMED` → `CANCELLED` guard and BR-03 item 4 agree. The race outcome inside the cutoff was not checked when v0.4 was written; found 2026-12-08 (CR-01b, VE-03.6b). |
 | Interval semantics | BR-01 unchanged; approval adds no new time semantics except BR-12's `min(...)`. |
 | Use case diagram vs. text | Every OP-01…06 has an actor and a goal in §5.1; every goal has an OP. No orphan. |
-| State diagram vs. text | Every transition in §5.2 appears in BR-09 and in exactly one operation or system rule (BR-06, BR-12). |
+| State diagram vs. text | Every transition in §5.2 appears in BR-09 and is caused by an operation (OP-01…OP-06), a system rule (BR-06, BR-12), or the facility-block action (§9, the → `CANCELLED` edges); the fulfilment edges are outside the baseline. *(Reworded 2026-12-08: it said "in exactly one operation or system rule", which errata (2) had made untrue.)* |
 | **Found — other doors to `CONFIRMED`** | Tracing the code showed the waitlist acceptance created `CONFIRMED` directly and reschedule moved an approved booking. Both would have bypassed approval; REQ-11 and BR-11 close them (`change-c02-impact.md` §3). |
 | Requirement vs. design | Row locks, worker, constraint are design, not requirements (§6, last paragraph). |
 | Uncertainty vs. invented precision | 24 h approval window (A-05) and the separation-of-duties stance (A-06) are labelled assumptions, not facts. |
@@ -545,7 +549,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 
 ## 8. Decisions, assumptions, unknowns
 
-### Decisions (v0.1's D-01…D-09 stand unchanged; D-03 is extended by D-16)
+### Decisions (v0.1's D-01…D-09 stand, except: D-03 is extended by D-16; D-04 holds only for a cancel before `start − 2 h` since v0.4 (CR-01b, VE-03.6b; inside the cutoff the first writer wins); D-09 is scoped to the court's venue by D-21 (v0.3))
 | ID | Decision | Alternative rejected | Why |
 |---|---|---|---|
 | D-10 | Approval is a property of the **Resource** (`requires_approval`), decided at Confirm time | A property of the user, or of the reservation at Create | The change card says "some Resources"; Create stays stable |
@@ -562,7 +566,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 | D-22 *(v0.4)* | The cancellation cutoff binds the player on a `CONFIRMED` booking only; a manager of the venue may cancel until start; no grandfathering of bookings made before the change | Forfeit the payment instead of refusing (option B); a cutoff per venue (option D, deferred); cutoff on `PENDING_APPROVAL` too | B moves risk into refunds without stopping the late cancel; a hold or request is not a commitment yet; bookings are at most 14 days ahead (BR-05), so the effect on old bookings ends after 14 days (`intent-and-change.md` § "C08 / CR-01") |
 | D-21 *(v0.3)* | The approver (and Confirm/Cancel on someone else's behalf) is scoped to the court's **venue**; an Admin covers every venue. D-14 still holds *within* a venue | Keep any manager approving anywhere | D-14's premise "single small venue" no longer holds once courts belong to several venues (ADR-008) |
 
-### Assumptions (A-01…A-04 as in v0.1)
+### Assumptions (A-01…A-03 as in v0.1; A-04 since v0.3: several venues, all in one time zone, Europe/Prague)
 | ID | Assumption | Note |
 |---|---|---|
 | A-05 | Approval window is **24 h**, capped at the slot start | Product value, no external source; tunable (`rules.APPROVAL_WINDOW_HOURS`); to be confirmed with the venue. |
@@ -581,7 +585,7 @@ Each accepted requirement went through the nine questions. Feasibility and consi
 As in v0.1: check-in/completion/no-show; facility blocks (they also cancel `PENDING` holds and `PENDING_APPROVAL` requests they overlap); waitlist (offered after a Cancel, Reject or either expiry; **on an approval-required court an accepted offer becomes `PENDING_APPROVAL`, REQ-11**); rescheduling (**refused for a `CONFIRMED` reservation on an approval-required court, REQ-11**); recurring series (each occurrence is confirmed individually, so each is approved individually); guests, join requests, cost split; reviews, favourites, achievements; calendar export; admin reports; the day-view availability read model (G-01, closed: it now shows facility blocks); the community layer (chat, teams, follows and player profiles, the activity feed, skill ratings, challenges and the leaderboard) and Web Push subscriptions; the UI and i18n. The UI change for C02 (badges, the manager's approval queue, the court flag) is implemented but not specified here. **v0.3:** court pricing (rates by weekday and time, the price quoted when booking — ADR-009) is outside the baseline like the cost split it feeds. So are payments (ADR-010): paying never changes a reservation's state, and a released reservation's online payment is refunded.
 
 ## 10. Verification traceability
-Every `VE-*` is executable: VE-01…VE-04 in `backend/tests/test_spec_baseline.py` (v0.1, still green under v0.2; including VE-03.6b, CR-01b, 2026-12-08), VE-01.10, VE-02.7, VE-03.8, 03.8b, 03.9, 03.10, VE-04.8 and VE-05…VE-08 in `backend/tests/test_approval_api.py`, including the v0.3 examples VE-03.8c, VE-05.9, VE-05.10 and VE-06.6; the v0.3 opening-hours examples VE-01.11, VE-01.12 and VE-02.8 are in `backend/tests/test_opening_hours_api.py`; the v0.4 examples VE-04.9…VE-04.12 are in `backend/tests/test_cancel_cutoff_api.py`. Tests carry the VE id as the start of their name. Two further tests in `test_approval_api.py` are guards rather than examples: the exclusion constraint must block exactly the states in `ACTIVE_RESERVATION_STATUSES` (mechanising known pitfall #4 / driver AD-2), and a `PENDING_APPROVAL` reservation must be `TENTATIVE` in the calendar export. The live run of the operations is recorded in `evidence-and-evolution.md`.
+Every `VE-*` is executable: VE-01…VE-04 in `backend/tests/test_spec_baseline.py` (v0.1, still green under v0.2; including VE-01.2b and VE-03.6b, CR-01b, 2026-12-08), VE-01.10, VE-02.7, VE-03.8, 03.8b, 03.9, 03.10, VE-04.8 and VE-05…VE-08 in `backend/tests/test_approval_api.py`, including the v0.3 examples VE-03.8c, VE-05.9, VE-05.10 and VE-06.6; the v0.3 opening-hours examples VE-01.11, VE-01.12 and VE-02.8 are in `backend/tests/test_opening_hours_api.py`; the v0.4 examples VE-04.9…VE-04.12 are in `backend/tests/test_cancel_cutoff_api.py`. Tests carry the VE id as the start of their name. Two further tests in `test_approval_api.py` are guards rather than examples: the exclusion constraint must block exactly the states in `ACTIVE_RESERVATION_STATUSES` (mechanising known pitfall #4 / driver AD-2), and a `PENDING_APPROVAL` reservation must be `TENTATIVE` in the calendar export. The live run of the operations is recorded in `evidence-and-evolution.md`.
 
 ## 11. Approval
 
@@ -597,6 +601,8 @@ Date of approval: 2026-12-05
 Recorded on 2026-12-05: team member Marek Tyl stated in a Claude Code session that Josef Glogar and Adam Mikoláš had approved v0.4 verbally; their ticks and the date were entered on that statement. No written review comment exists for it.
 
 *Errata 2026-12-08 (CR-01b, the specified race outcome inside the cutoff; code behaviour unchanged):* reviewed and accepted by Adam Vrána on 2026-12-08.
+
+*Errata 2026-12-08 (2) and (3)* (facility-block cancel named on every → `CANCELLED` edge; the clarifications listed in the table at the top; code unchanged): no separate team review recorded.
 
 *Written approval 2026-12-08:* Adam Mikoláš approved v0.4 including the CR-01b errata in writing on PR #100 (comment by M1ko20, 2026-12-08 07:30 UTC, https://github.com/tylmarek1/C01/pull/100#issuecomment-7509612900). Josef Glogar approved the same in writing on PR #100 (comment by Pepanoss, 2026-12-08 08:09 UTC, https://github.com/tylmarek1/C01/pull/100#issuecomment-7510486383). The 2026-12-05 verbal approvals are thereby confirmed in writing; Marek Tyl (author of v0.4) has not separately re-approved the errata.
 

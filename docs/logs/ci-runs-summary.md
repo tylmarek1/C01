@@ -1,6 +1,6 @@
 # CI run excerpts (GitHub Actions, `.github/workflows/ci.yml`)
 
-Exported 2026-12-05 (runs up to the v4.2.3 tag), appended 2026-12-07/08 up to the v4.2.6 tag with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
+Exported 2026-12-05 (runs up to the v4.2.3 tag), appended 2026-12-07/08 up to the v4.2.7 tag (run 48049505026) and the final-submission commit f2e4461 (run 48051596838) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
 
 *(Note 2026-12-08: from 47718827563 on, the frontend and docs lines condense the job output (build time, lint count, docs-job result) rather than quoting log lines verbatim; the backend pytest lines are verbatim. The blocks under "Appended 2026-12-08" at the end were fetched the same way and are verbatim except the docs line, since `gen-code-reference.py --check` prints nothing on success.)*
 
@@ -283,7 +283,7 @@ frontend | Found 6 warnings and 0 errors.
 backend | 515 passed, 2 warnings in 293.81s (0:04:53)
 ```
 
-## 48031258796 — main at 79f1759 (after PR #138)
+## 48031258796 — main at 79f1759 (after PR #138; an earlier position of the final-submission tag)
 
 `79f1759 main push success 2026-12-08T09:37:09Z`
 
@@ -312,5 +312,16 @@ frontend | Found 6 warnings and 0 errors.
 ```
 backend | 563 passed, 2 warnings in 328.51s (0:05:28)
 frontend | ✓ built in 541ms
+frontend | Found 6 warnings and 0 errors.
+```
+
+## 48051596838 — main at f2e4461 (final-submission: v4.2.7 + docs)
+
+`f2e4461 main push success 2026-12-08T11:37:44Z`
+
+```
+backend | 563 passed, 2 warnings in 327.65s (0:05:27)
+frontend | added 431 packages, and audited 432 packages in 6s
+frontend | ✓ built in 528ms
 frontend | Found 6 warnings and 0 errors.
 ```
