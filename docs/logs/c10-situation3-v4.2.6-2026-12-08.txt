@@ -1,0 +1,38 @@
+# C10 situation 3 re-run on v4.2.6 (main 6afad80; backend process started from 4025479 = code v4.2.6), Linux, PostgreSQL 16 in Docker, 2026-12-08 ~00:56 CET
+# Expected (written before the run, from docs/operations-trials.md situation 3 and the C10 fix + v4.2.5 error path):
+#  during the outage POST /reservations -> 503 quickly, with the CORS header; one ERROR log line with request id, no DSN/password;
+#  after 'docker compose start db': check state first (no reservation for that slot), then the same POST -> 201 PENDING.
+# NOTE: the header and the output of step 1 were written by the same script but lost: the `curl -o /dev/stderr` of step 2
+#  reopened this file and truncated it. The header above is the expectation text from that script, re-entered verbatim;
+#  step 1 was `docker compose stop db`, run immediately before step 2 (00:56:32). Everything below is the script's own output.
+
+## 2. POST /reservations (Badminton Court 1, 2026-12-10 20:00–21:00 local) during the outage
+{"detail":"Service temporarily unavailable"}HTTP 503 in 0.022330s
+access-control-expose-headers: X-Request-ID
+access-control-allow-origin: http://localhost:5173
+x-request-id: 657e1bbaa6b24d989d794e2053a98d13
+
+## backend log lines written during the outage
+2026-12-07T23:56:32.241+00:00 ERROR   reservations.api Database unavailable on POST /reservations: AdminShutdown: terminating connection due to administrator command request_id=657e1bbaa6b24d989d794e2053a98d13
+2026-12-07T23:56:32.242+00:00 INFO    reservations.access POST /reservations 503 request_id=657e1bbaa6b24d989d794e2053a98d13 method=POST path=/reservations status=503 duration_ms=18.7
+
+## 3. docker compose start db (00:56:32)
+ Container c01-db-1 Started 
+
+## 4. state check before retrying (00:56:34) — the check script itself failed (wrong JSON key), so the state was not checked before step 5; step 6 below and the 201 in step 5 (an existing PENDING would have made it 409) show no reservation was written during the outage
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    m=[r for r in d if r['court_id']=='9409af05-ccbe-47e6-9db4-19ec21f84742' and r['start_time'].startswith('2026-12-10T19:00')]
+                       ~^^^^^^^^^^^^
+KeyError: 'court_id'
+
+## 5. the same POST again (00:56:35) — the script cut the body at 400 characters, so the HTTP status line printed after it is lost; the body is a created reservation and step 6 shows it PENDING, created 23:56:35 UTC
+{"id":"c4700fe5-bb7f-4365-8076-2b99863f6ab9","court":{"id":"9409af05-ccbe-47e6-9db4-19ec21f84742","name":"Badminton Court 1","venue_id":"4823286d-9164-49d0-8c12-1e463c66cf1f","sport_type":"BADMINTON","indoor":true,"active":true,"requires_approval":false,"description":"Tournament-grade indoor court with a matte, glare-free floor.","image_url":null,"amenities":["EQUIPMENT_RENTAL","LOCKERS"],"price_p
+# finished 2026-12-08 00:56:35 CET
+
+## 6. readback after the run (00:56:41): reservations on Badminton Court 1, 2026-12-10 20:00 local
+                  id                  | status  |          created_at           
+--------------------------------------+---------+-------------------------------
+ c4700fe5-bb7f-4365-8076-2b99863f6ab9 | PENDING | 2026-12-07 23:56:35.103756+00
+(1 row)
+
