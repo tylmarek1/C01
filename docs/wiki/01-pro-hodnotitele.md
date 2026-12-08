@@ -28,8 +28,8 @@ nerozešla se zdrojem.
 | Rozhodnutí D-xx, předpoklady A-xx, neznámé U-xx, co je mimo baseline | [§8](../specification.md#8-decisions-assumptions-unknowns), [§9](../specification.md#9-outside-this-baseline) |
 | Schválení baseline týmem | §11 každé verze specifikace |
 
-**Uzavřeno:** původně slovní souhlasy Josefa Glogara a Adama Mikoláše s v0.4 oba potvrdili 2026-12-08 písemně v PR #100 (bod I-2 v
-[registru](../evidence-and-evolution.md#risk-register-at-v423-2026-12-05--the-one-current-register)).
+**Uzavřeno:** původně slovní souhlasy Josefa Glogara a Adama Mikoláše s v0.4 oba potvrdili 2026-12-08 písemně v PR #100 (bod I-2,
+[Follow-up 2026-12-08 (7)](../evidence-and-evolution.md#follow-up-2026-12-08-7--written-approvals-of-spec-v04-i-2-closed-pr-102-review-posted)).
 
 ### Architecture & Detailed Design (5 b.)
 
@@ -108,7 +108,7 @@ proto vycházejí jen z repozitáře, mají jeden registr a u každého tvrzení
 | C10: čtyři provozní situace s očekáváním zapsaným předem, logy, nalezená a opravená chyba | [`operations-trials.md`](../operations-trials.md), [C10 záznam](../evidence-and-evolution.md#c10--operational-situations-and-logs-executed) |
 | C11: plány A–D | [`validation-plan.md`](../validation-plan.md) |
 | C12: výběr metody a protokol zapsané předem, sada pro data a readback, pilot | [`validation-plan.md` § C12](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30), [`docs/c12/`](../c12/) |
-| C12: sezení metodou A 2026-12-07 a 2026-12-08 s readbackem (A1, A2 úspěšné), zjištění, rozhodnutí, omezení | [`validation-plan.md` § C12, tabulka „Záznam“](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30), [`docs/logs/c12-readback-2026-12-07.txt`](../logs/c12-readback-2026-12-07.txt), další účastníci P4 a P5: [`c12-readback-2026-12-07-p4-p5.txt`](../logs/c12-readback-2026-12-07-p4-p5.txt); P6 na odevzdávané `v4.2.6`: [`c12-readback-2026-12-08-p6.txt`](../logs/c12-readback-2026-12-08-p6.txt) |
+| C12: sezení metodou A 2026-12-07 a 2026-12-08 s readbackem (A1, A2 úspěšné), zjištění, rozhodnutí, omezení | [`validation-plan.md` § C12, tabulka „Záznam“](../validation-plan.md#c12--výběr-metody-a-úpravy-protokolu-zapsáno-před-provedením-2026-11-30), [`docs/logs/c12-readback-2026-12-07.txt`](../logs/c12-readback-2026-12-07.txt), další účastníci P4 a P5: [`c12-readback-2026-12-07-p4-p5.txt`](../logs/c12-readback-2026-12-07-p4-p5.txt); P6 na odevzdávané `v4.2.6`: [`c12-readback-2026-12-08-p6.txt`](../logs/c12-readback-2026-12-08-p6.txt); P7 (s týmem se neznal) na `v4.2.6`: [`c12-readback-2026-12-08-p7.txt`](../logs/c12-readback-2026-12-08-p7.txt) |
 | C12: provedené průzkumné sezení 2026-12-06 se zjištěními, rozhodnutím a omezeními | [`validation-plan.md` § Provedené sezení](../validation-plan.md#provedené-sezení-2026-12-06--průzkumné-odchylka-od-protokolu-zapsáno-2026-12-07) |
 | Registr rizik se skutečným zbytkovým rizikem (NOT VERIFIED tam, kde ošetření nebylo ověřeno) | [Risk register at `v4.2.4`](../evidence-and-evolution.md#risk-register-at-v424-2026-12-07--the-one-current-register) + [změny 2026-12-08](../evidence-and-evolution.md#follow-up-2026-12-08--independent-review-of-the-submission-team-walk-through-on-v425-register-changes) |
 
@@ -124,6 +124,8 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Testy na baseline **před** změnou (TC-C08-01/02) | [C08 evidence](../evidence-and-evolution.md#c08--controlled-change-evidence), [`test_c08_cancel_baseline.py`](../../backend/tests/test_c08_cancel_baseline.py) |
 | Implementace, regrese, release `v4.2.0` | [C09](../evidence-and-evolution.md#c09--cr-01-implemented-integration-ci-and-release-candidate), [`test_cancel_cutoff_api.py`](../../backend/tests/test_cancel_cutoff_api.py) |
 | Co matice dopadů přehlédla (přesun rezervace obcházel lhůtu) a oprava ve `v4.2.3` | [Dodatek CR-01a](../intent-and-change.md#amendment-2026-12-05-cr-01a--the-impact-matrix-missed-reschedule), [`test_reschedule_cutoff.py`](../../backend/tests/test_reschedule_cutoff.py) |
+| Druhý přehlédnutý dopad: souboj Confirm/Approve ‖ Cancel uvnitř lhůty (REQ-07), errata specifikace, test VE-03.6b | [Dodatek CR-01b](../intent-and-change.md#amendment-2026-12-08-cr-01b--the-impact-matrix-missed-the-race-outcomes-req-07), `test_ve_03_6b_*` v [`test_spec_baseline.py`](../../backend/tests/test_spec_baseline.py) |
+| Odpověď týmu na peer review (A-07 = 2 h ponecháno) | [Team response](../intent-and-change.md#team-response-to-the-peer-review-2026-12-08-a-07-kept-at-2-h) |
 
 **Mezera:** peer review Change Card ([PR #100](https://github.com/tylmarek1/C01/pull/100#pullrequestreview-6227259529), Adam Mikoláš) proběhlo až po implementaci; tým námitky k A-07 zodpověděl 2026-12-08 ([komentář](https://github.com/tylmarek1/C01/pull/100#issuecomment-7500501816), 2 h ponecháno s triggerem).
 
@@ -137,7 +139,7 @@ Pilot s AI agentem **není** validace a tak ho také nevydáváme.
 | Identita release včetně sha256 buildů | [Release `v4.2.6`](../evidence-and-evolution.md#release-v426-2026-12-08) (odevzdaná), [`v4.2.5`](../evidence-and-evolution.md#release-v425-2026-12-07), [`v4.2.4`](../evidence-and-evolution.md#release-v424-2026-12-07), [`release-build.sh`](../release-build.sh) |
 | Tagy historických baseline (pro ZIP bez `.git`) | [`git-history.txt`](../git-history.txt), [`CHANGELOG.md`](../../CHANGELOG.md) |
 
-**Uzavřeno 2026-12-08:** Josef Glogar zopakoval čistý checkout s logem na macOS, commit `cedf11a` (kód `v4.2.6`), 562 passed, frontend build prošel ([log](../logs/clean-checkout-josef-2026-12-08.txt)). Dříve: běh 2026-12-07 (558 passed) jen nahlášený bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na commitu `f611852` s kódem `v4.2.6`, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) LOW (2), viz [Follow-up 2026-12-08 (10)](../evidence-and-evolution.md#follow-up-2026-12-08-10--logged-clean-checkout-by-josef-glogar-r-01).
+**Uzavřeno 2026-12-08:** Josef Glogar zopakoval čistý checkout s logem na macOS, commit `cedf11a` (kód `v4.2.6`), 562 passed, frontend build prošel ([log](../logs/clean-checkout-josef-2026-12-08.txt)). Dříve: běh 2026-12-07 (558 passed) jen nahlášený bez logu a commitu ([Follow-up 2026-12-07 (3)](../evidence-and-evolution.md#follow-up-2026-12-07-3--clean-checkout-by-a-member-other-than-the-author-c09-step-5-r-01-i-3)); s úplným logem pak Adam Vrána (není autor CR-01) na commitu `f611852` s kódem `v4.2.6`, 562 passed ([log](../logs/clean-checkout-final-submission-2026-12-08.txt)). R-01 (soustředění znalostí) LOW (2) na základě Josefova logovaného běhu (běh Adama Vrány, hlavního autora, R-01 nesnižuje), viz [Follow-up 2026-12-08 (10)](../evidence-and-evolution.md#follow-up-2026-12-08-10--logged-clean-checkout-by-josef-glogar-r-01).
 
 ### Technická argumentace a zbývající omezení (3 b.)
 

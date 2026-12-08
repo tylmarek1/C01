@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Regenerates docs/git-history.txt, the git history for a ZIP without .git.
 # Run from the repository root before creating the final-submission tag:
-#   sh docs/git-history.sh v4.2.3 > docs/git-history.txt
+#   sh docs/git-history.sh v4.2.6 > docs/git-history.txt
 # The argument is the release whose lockfile hashes are recorded.
 set -eu
 release="${1:?usage: sh docs/git-history.sh <release-tag>}"
@@ -11,7 +11,8 @@ echo "# HEAD is the commit this file was generated on; the final-submission tag 
 echo
 echo "## Tags (name, tag object -> commit, subject)"
 git tag -l --sort=creatordate \
-  --format='%(refname:short)  %(objectname:short) -> %(*objectname:short)  %(contents:subject)'
+  --format='%(refname:short)  %(objectname:short) -> %(*objectname:short)  %(contents:subject)' \
+  | grep -v '^final-submission '
 echo
 echo "## Lockfile sha256 (as stored in git, release $release)"
 for f in backend/uv.lock frontend/package-lock.json; do

@@ -1,6 +1,6 @@
 # CI run excerpts (GitHub Actions, `.github/workflows/ci.yml`)
 
-Exported 2026-12-05 (runs up to the v4.2.3 tag) with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
+Exported 2026-12-05 (runs up to the v4.2.3 tag), appended 2026-12-07/08 up to the v4.2.6 tag with `gh run view <id> --log`, because GitHub deletes Actions logs after 90 days. Each block: run id, commit, trigger, result, and the summary lines of the backend (pytest on PostgreSQL 16) and frontend (`npm ci`, build, lint) jobs. Full logs: `https://github.com/tylmarek1/C01/actions/runs/<id>` while they last.
 
 ## 41367706826 — first CI run (PR #96, R-02 treatment)
 

@@ -548,6 +548,8 @@ def test_ve_05_7b_reschedule_waits_for_a_concurrent_decision_and_sees_its_result
 def test_ve_05_8_approve_racing_cancel_always_ends_cancelled(
     session_factory: sessionmaker,
 ) -> None:
+    """VE-05.8: "always" holds for a slot starting later than CANCEL_CUTOFF (spec v0.4,
+    errata CR-01b); the slot here is days ahead. Inside the cutoff the first writer wins."""
     user_id, token = make_user(session_factory, "player@example.com")
     _, manager = make_user(
         session_factory, "manager@example.com", UserRole.VENUE_MANAGER

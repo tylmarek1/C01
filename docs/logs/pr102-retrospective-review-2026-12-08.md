@@ -4,6 +4,7 @@
 jsem 2026-11-30 sloučil po zeleném CI bez review. Tohle review to dohání; jako komentář v PR #100/#102
 na GitHubu zatím zveřejněné není (text je zde; zveřejnit: `gh pr review 102 --comment --body-file
 docs/logs/pr102-retrospective-review-2026-12-08.md`).
+*Doplněno 2026-12-08: zveřejněno jako review v PR #102 (https://github.com/tylmarek1/C01/pull/102#pullrequestreview-6236047363), text beze změny.*
 
 Prošel jsem zdrojový diff (`lifecycle.py`, `rules.py`, `api/reservations.py`, `db.py`, `main.py`,
 `reservation-card.tsx`, `slots.ts`, lokalizace) proti BR-03 v0.4 a Change Card CR-01.

@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-08, HEAD cf19617)
+# Git history export for a ZIP without .git (generated 2026-12-08, HEAD abb87a0)
 # HEAD is the commit this file was generated on; the final-submission tag points to a later commit, the merge on main that adds this file.
 
 ## Tags (name, tag object -> commit, subject)
@@ -19,14 +19,14 @@ v4.2.3  489c107 -> 7f21029  Release 4.2.3: backend 0.5.3, frontend 4.2.1, schema
 v4.2.4  16fc7fc -> 587e9aa  Release v4.2.4: defects from the code audit; every function documented
 v4.2.5  f358b2d -> a79f133  Release v4.2.5: backend 0.5.5, frontend 4.2.3 (concurrent-session fixes)
 v4.2.6  1ebd0d9 -> 65ce2fe  Release v4.2.6: booking toast fix, VE-03.6b, final review corrections
-final-submission  4e2cced -> c24d422  Final submission (code = v4.2.6)
 
 ## Lockfile sha256 (as stored in git, release v4.2.6)
 908d210d80f77b0ccccd10550cf16f73d688f4008a9f153ffa2e1d117a6d8a40  backend/uv.lock
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
-cf19617 2026-12-08 Vrána  docs: align SUBMISSION/state/wiki with P7 and the logged clean checkout; DD-T traceability
+abb87a0 2026-12-08 Vrána  docs: final grader-round consistency fixes (P7, Josef's log, R-01 reasoning, traceability)
+8f27ad4 2026-12-08 Vrána  Merge pull request #137 from tylmarek1/docs/final-consistency
 c24d422 2026-12-08 Vrána  Merge pull request #136 from tylmarek1/docs/clean-checkout-josef
 9c2fe0a 2026-12-08 Vrána  Merge pull request #135 from tylmarek1/docs/c12-p7
 9d45f82 2026-12-08 Vrána  Merge pull request #134 from tylmarek1/docs/p6-guardian-consent

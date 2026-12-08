@@ -647,6 +647,8 @@ def test_ve_03_5_only_owner_or_manager_may_confirm(
 def test_ve_03_6_confirm_racing_cancel_always_ends_cancelled(
     session_factory: sessionmaker,
 ) -> None:
+    """VE-03.6: "always" holds for a slot starting later than CANCEL_CUTOFF (spec v0.4,
+    errata CR-01b); the slot here is days ahead. Inside the cutoff see VE-03.6b."""
     user_id, token = make_user(session_factory, "u@example.com")
 
     for round_number in range(20):

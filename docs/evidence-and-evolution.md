@@ -719,6 +719,7 @@ Another member restores the same state by running `git checkout 8ee64a2` and the
 
 The Change Card proposes **ACCEPT option A**. Peer review by a team member is
 **PENDING** (PR #100), so the C08 DoD item "peer-reviewed decision" is open.
+*(Later: peer review done 2026-12-07 after implementation, § "Follow-up 2026-12-07 (4)"; answered 2026-12-08, § "Follow-up 2026-12-08 (4)".)*
 
 ## C09 — CR-01 implemented: integration, CI and release candidate
 
@@ -745,6 +746,7 @@ on it (§ "C08 — Controlled Change evidence"). **After:** `d5ae3b7` on branch
 ### Step 3: review and tests
 
 **Code review by a team member:** **PENDING** (PR #102, checklist in the PR).
+*(Later: PR #102 was merged without review; retrospective review 2026-12-08, § "Follow-up 2026-12-08 (5)".)*
 The Change Card's peer review (PR #100) is pending too.
 
 Tests derived from the C08 acceptance conditions; expected written in the card
@@ -775,6 +777,8 @@ The command is the same on a laptop: root `README.md` § "Run". A green CI shows
 only that these checks ran and passed. It is not an approval to release.
 
 ### Step 5: clean checkout by another member
+
+*(Later: run 2026-12-07 and with a log 2026-12-08, § "Follow-up 2026-12-07 (3)" and "Follow-up 2026-12-08 (10)".)*
 
 **NOT RUN.** It needs a team member other than the author to clone `d5ae3b7` into an
 empty directory, follow only `README.md`, and record OS, commands and result.
@@ -1518,7 +1522,7 @@ Top three by actual residual:
 
 | Risk | Category | Initial | Strategy | Treatment carried out (evidence) | Expected residual | Actual residual | Owner, next step | Acceptance & contingency | Trigger |
 |---|---|---|---|---|---|---|---|---|---|
-| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Clean run by a member other than the author: Josef Glogar, new clone on macOS, 558 passed (§ "Follow-up 2026-12-07 (3)"; commit not sent, the count matches `v4.2.4`). The planned dry run by every member was dropped with the oral defence. Commit share (`git shortlog -sn --no-merges v4.2.4`): Adam Vrána 107, Marek Tyl 35 (two identities), Adam Mikoláš 9, Josef Glogar 0 | L=1, I=2 → LOW (2) | **LOW (2)** *(→ MEDIUM (3) on 2026-12-08, § "Follow-up 2026-12-08")* | Marek Tyl. None before submission | Acceptance: Adam Vrána. Contingency: README § "Run" is the reproduction path; an outsider also followed it (C12, 2026-12-06) | a member cannot run the suite from the README |
+| R-01 one member holds most knowledge | People / Resources | HIGH (6) | MITIGATE | Clean run by a member other than the author: Josef Glogar, new clone on macOS, 558 passed (§ "Follow-up 2026-12-07 (3)"; commit not sent, the count matches `v4.2.4`). The planned dry run by every member was dropped with the oral defence. Commit share (`git shortlog -sn --no-merges v4.2.4`): Adam Vrána 107, Marek Tyl 35 (two identities), Adam Mikoláš 9, Josef Glogar 0 | L=1, I=2 → LOW (2) | **LOW (2)** *(→ MEDIUM (3) on 2026-12-08, § "Follow-up 2026-12-08"; → LOW (2) the same day, § "Follow-up 2026-12-08 (10)")* | Marek Tyl. None before submission | Acceptance: Adam Vrána. Contingency: README § "Run" is the reproduction path; an outsider also followed it (C12, 2026-12-06) | a member cannot run the suite from the README |
 | R-02 regression on a reported tag | Release / Operation | HIGH (6) | MITIGATE | CI on every PR, push to `main` and tag; tag CI of `v4.2.4` green, 558 passed (run 47719899687) | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red run on a tag is reported as an open issue, never as Verified | any red run is recorded here, not re-run silently |
 | R-03 clock-dependent tests | Technical / Quality | MEDIUM (4) | MITIGATE | As at `v4.2.3`; it occurred once more in the `v4.2.4` audit and was handled as its contingency says (§ "Release `v4.2.4`") | L=1, I=2 → LOW (2) | **LOW (2)** | Adam Vrána | Acceptance: Adam Vrána. Contingency: a red date-dependent test is fixed like F2, never skipped | a failing test with an empty diff; the DST change 2027-03-28 |
 | R-04 `transition()` relies on the caller's lock | Technical / Quality | MEDIUM (3) | ACCEPT | No new call site in `v4.2.4` (§ "Release `v4.2.4`"). DD-T9 keeps the race test | L=1, I=3 → MEDIUM (3), accepted | **MEDIUM (3)**, accepted | Adam Vrána | Acceptance: Adam Vrána. Contingency: the exclusion constraint still guarantees BR-02 | a diff adds a `transition(` call site |
@@ -1778,3 +1782,7 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
 - **Register.** I-3 (clean checkout by another member without a log) closed. **R-01** (knowledge
   concentrated in one member) **MEDIUM (3) → LOW (2)**: two members other than the author have now
   built and tested the project from a clean clone with logs, on Linux and macOS.
+  *Correction (same day): only Josef Glogar's logged run counts for R-01, because Adam Vrána is the
+  main contributor (see (6)). It removes the "no log" reason for MEDIUM; the concentration of
+  knowledge itself is tracked in I-6. L=1, I=2 rests on a second member being able to build, test
+  and run the project from the README alone.*
