@@ -6,7 +6,7 @@ facilitátor předal, v pořadí, jak přišlo. Výroky účastníka jsou buď d
 nezapisuje. Vyhodnocení: `docs/validation-plan.md` § „C12“, „Sezení metodou A na `v4.2.6`“.
 
 - Účastník **P6**: žák 7. třídy základní školy, mimo tým, Courtly předtím **neviděl**; proxy hráče.
-  Nezletilý: ústní souhlas účastníka („jo“); souhlas zákonného zástupce zapsán není. Nic, podle čeho
+  Nezletilý: ústní souhlas účastníka („jo“); doplněno 2026-12-08: ústní souhlas zákonného zástupce oznámil facilitátor (Adam Vrána) 2026-12-08, písemný záznam neexistuje. Nic, podle čeho
   by šel poznat, se nezapisuje.
 - Prostředí: notebook Adama Vrány (Linux), osobně, anonymní okno prohlížeče, commit `4025479`
   (kód `v4.2.6`), čistá DB, seed, `c12_kit.py prepare 6` (`c12-prepare-2026-12-08-p6.txt`), D = 2026-12-10.

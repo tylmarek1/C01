@@ -1,4 +1,4 @@
-# Git history export for a ZIP without .git (generated 2026-12-08, HEAD 31cdcbe)
+# Git history export for a ZIP without .git (generated 2026-12-08, HEAD d578129)
 # HEAD is the commit this file was generated on; the final-submission tag points to a later commit, the merge on main that adds this file.
 
 ## Tags (name, tag object -> commit, subject)
@@ -19,16 +19,15 @@ v4.2.3  489c107 -> 7f21029  Release 4.2.3: backend 0.5.3, frontend 4.2.1, schema
 v4.2.4  16fc7fc -> 587e9aa  Release v4.2.4: defects from the code audit; every function documented
 v4.2.5  f358b2d -> a79f133  Release v4.2.5: backend 0.5.5, frontend 4.2.3 (concurrent-session fixes)
 v4.2.6  1ebd0d9 -> 65ce2fe  Release v4.2.6: booking toast fix, VE-03.6b, final review corrections
-final-submission  b9dc719 -> d544774  Final submission (SWI, VTG Courts): release v4.2.6 + documentation
+final-submission  9b5fb14 -> cedf11a  Final submission (code = v4.2.6)
 
 ## Lockfile sha256 (as stored in git, release v4.2.6)
 908d210d80f77b0ccccd10550cf16f73d688f4008a9f153ffa2e1d117a6d8a40  backend/uv.lock
 47dc01de54ee3beca94ececcf5124986e662a22eb4c4f80809b145d1342a4757  frontend/package-lock.json
 
 ## main, first-parent (merges = pull requests)
-31cdcbe 2026-12-08 Vrána  docs: record Josef Glogar's written approval of spec v0.4 (I-2 closed)
-afe3c07 2026-12-08 Vrána  docs: regenerate git history
-31b7d27 2026-12-08 Vrána  docs: record Adam Mikoláš's written approval of spec v0.4 (I-2 narrowed)
+d578129 2026-12-08 Vrána  docs: record P6 guardian's verbal consent (as reported by the facilitator)
+cedf11a 2026-12-08 Vrána  Merge pull request #133 from tylmarek1/docs/spec-v04-written-approval
 b146acc 2026-12-08 Vrána  Merge pull request #132 from tylmarek1/docs/pr102-review-posted
 d544774 2026-12-08 Vrána  Merge pull request #131 from tylmarek1/docs/clean-checkout-log
 f611852 2026-12-08 Vrána  Merge pull request #130 from tylmarek1/docs/round5
