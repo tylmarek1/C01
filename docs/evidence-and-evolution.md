@@ -1685,3 +1685,32 @@ the `docs` job green. Summary in `docs/logs/ci-runs-summary.md`.
   JSON key), so the "check before retry" step did not happen as written; the HTTP status line of
   the retry was cut off by the script (the body and the readback show the created reservation);
   the log's header and step 1 output were lost by a file truncation and re-entered verbatim.
+
+### Follow-up 2026-12-08 (4) — A-07 answered; release decision READY
+
+- **What.** The open points of the CR-01 peer review were answered on 2026-12-08 by Adam Vrána as a
+  comment on PR #100 (https://github.com/tylmarek1/C01/pull/100#issuecomment-7500501816); record in `docs/intent-and-change.md` § "Team response to the peer
+  review (2026-12-08)". A-07 (2 h) is kept with a trigger; the reminder firing exactly at the cutoff
+  is accepted as a valid finding.
+- **Register.** New open issues: **I-10** the reminder (`REMINDER_LEAD` = 2 h) arrives when the
+  player can no longer cancel — follow-up: move it before the cutoff; **I-11** the cutoff message
+  says "contact the venue" without a contact — follow-up: show it. Neither is fixed before
+  submission, so that the submitted `v4.2.6` stays the version C12 validated.
+- **Release decision.** The only remaining condition of the CONDITIONAL decision since `v4.2.3`
+  was the open A-07; with it answered the decision for the scope of `SUBMISSION.md` §2 is
+  **READY** (Adam Vrána, who submits for the team), with the limitations listed there.
+
+### Follow-up 2026-12-08 (5) — retrospective code review of PR #102 (C09 step 3)
+
+- **What.** PR #102 (CR-01 implementation, author Marek Tyl) was merged by Adam Vrána on 2026-11-30
+  after green CI **without a review**. Adam Vrána reviewed its source diff on 2026-12-08, after merge
+  and release: `docs/logs/pr102-retrospective-review-2026-12-08.md`. Not posted on GitHub at the time
+  of writing.
+- **Result.** The cutoff boundary (`now >= start - CANCEL_CUTOFF` refused), the manager exemption via
+  `manages_venue`, the frontend mirror and the C10 outage handler match BR-03 v0.4 and the Change
+  Card. Findings: the reschedule bypass (later CR-01a, `v4.2.3`), the race outcome inside the cutoff
+  (CR-01b, `v4.2.6`), the duplicated 2 h constant in `slots.ts` (kept, backend is the enforcement),
+  the reminder at the cutoff (I-10), the cutoff message without a contact (I-11).
+- **What it does not change.** C09 asks for the review before the merge; this one came after it and
+  is recorded as retrospective. Findings 1 and 2 are exactly what a review before merge should have
+  caught.

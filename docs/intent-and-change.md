@@ -235,6 +235,27 @@ Found by a pre-submission review of `v4.2.2`, after CR-01 had shipped in `v4.2.0
   **PASS** (`docs/logs/ac07-ui-check-2026-12-05.txt`, two screenshots). The manager's view inside
   the cutoff was not checked in the browser.
 
+#### Team response to the peer review (2026-12-08): A-07 kept at 2 h
+
+Answered by Adam Vrána (team member, the one who submits) as a comment on PR #100
+(<https://github.com/tylmarek1/C01/pull/100#issuecomment-7500501816>), 2026-12-08:
+
+- **Decision: A-07 = 2 h stays.** 15 min (`MIN_LEAD_MINUTES`, `WAITLIST_OFFER_MINUTES`) is the
+  minimum for *one* re-booking; 2 h leaves room for several waitlist offer rounds before the start.
+  Still an assumption without an external source, so A-07 keeps a trigger: freed slots inside 2 h
+  staying empty, or players asking for exceptions, reopen the value.
+- **Point 1, reminder vs. cutoff (`REMINDER_LEAD` = 2 h): accepted as valid.** The reminder
+  arrives exactly when cancelling stops. The fix is to move the reminder before the cutoff
+  (e.g. 3 h), recorded as follow-up I-10; not done before submission, because a code change after
+  the C12 session on `v4.2.6` would leave the submitted version unvalidated.
+- **Point 2, illness:** the card says "Kontaktujte sportoviště" but gives no contact; recorded as
+  follow-up I-11 with a trigger (the first player who did not know whom to contact).
+- **Point 3, manager exemption for their own booking:** intended (the exemption follows the role,
+  D-22); the venue bears the loss of its own manager's late cancel. Recorded as a decision.
+
+With this the review's open points are answered; A-07 is a **decided assumption** again, with a
+trigger. Behaviour unchanged.
+
 #### Amendment (2026-12-08): CR-01b — the impact matrix missed the race outcomes (REQ-07)
 
 Found by an independent review of the final submission, after CR-01 had shipped in `v4.2.0`.
