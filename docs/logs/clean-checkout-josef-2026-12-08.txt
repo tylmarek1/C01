@@ -1,0 +1,7 @@
+cedf11a
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+562 passed, 2 warnings in 1066.16s (0:17:46)
+dist/assets/index-CkzVziaK.js                      473.04 kB │ gzip: 141.70 kB
+
+✓ built in 869ms

@@ -101,7 +101,7 @@ v0.2") now holds formally, not just behaviourally.
 
 - **Final submission:** only the LMS upload remains (by a team member); the `final-submission` tag is on the commit containing this file and the ZIP is built from it (`SUBMISSION.md` §1).
 - **A-07** challenged by the CR-01 peer review (2026-12-07), answered 2026-12-08: 2 h kept with a trigger; follow-ups I-10 (reminder before the cutoff) and I-11 (venue contact in the cutoff message) after submission.
-- **Risks:** none NOT VERIFIED. R-09 closed by the C12 sessions of 2026-12-07; R-01 MEDIUM (3) (a reported clean run, knowledge still concentrated); highest is R-05 MEDIUM (4); new R-10 LOW (2), accepted (`docs/evidence-and-evolution.md` § "Risk register at `v4.2.4`" + § "Follow-up 2026-12-08").
+- **Risks:** none NOT VERIFIED. R-09 closed by the C12 sessions of 2026-12-07; R-01 LOW (2) since 2026-12-08 (logged clean checkout by Josef Glogar, macOS, 562 passed); highest is R-05 MEDIUM (4); new R-10 LOW (2), accepted (`docs/evidence-and-evolution.md` § "Risk register at `v4.2.4`" + § "Follow-up 2026-12-08").
 - R-07 (deadline guard for `PENDING_APPROVAL`) was treated on 2026-12-05: check
   constraint + migration 0007 + tests, residual LOW (1)
   (`docs/evidence-and-evolution.md` § "Follow-up 2026-12-05 — R-07 treated").
