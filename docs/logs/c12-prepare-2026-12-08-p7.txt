@@ -1,0 +1,6 @@
+-- prepare P7 at 2026-12-08 09:46:17, commit 9d45f82 (code v4.2.6)
+D = 2026-12-10 (Europe/Prague)
+A1 start state: Tennis Court 1 availability on D -> HTTP 200
+{"court_id": "f7105a1a-f71b-4b6a-9bb4-bc76397e8fc6", "date": "2026-12-10", "opens_at": "2026-12-10T07:00:00+01:00", "closes_at": "2026-12-10T22:00:00+01:00", "closed": false, "busy": []}
+A2 seed reservation: 2c65b79f-dc2f-42a2-8dc8-5ff550d4a220 Volleyball Court 2026-12-10T19:00:00Z CONFIRMED
+Participant login: ucastnik7@courtly.app / (password from the card)

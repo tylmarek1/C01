@@ -15,7 +15,7 @@ update this file, the next session will start from a wrong premise.
 
 ## Current phase
 
-**C01–C11: DONE (C07–C08 graded with the final submission; C08 peer review done 2026-12-07, after implementation). C12: DONE — method-A sessions with readback 2026-12-07 (P1, P4, P5 on `v4.2.4`) and 2026-12-08 (P6 on `v4.2.6`; A1, A2 successful), after an exploratory session 2026-12-06 without readback. Final submission: READY — tag `final-submission` on release `v4.2.6` + docs, ZIP per `SUBMISSION.md` §1; upload to LMS by the team** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
+**C01–C11: DONE (C07–C08 graded with the final submission; C08 peer review done 2026-12-07, after implementation). C12: DONE — method-A sessions with readback 2026-12-07 (P1, P4, P5 on `v4.2.4`) and 2026-12-08 (P6 and P7 on `v4.2.6`, P7 a stranger to the team; A1, A2 successful), after an exploratory session 2026-12-06 without readback. Final submission: READY — tag `final-submission` on release `v4.2.6` + docs, ZIP per `SUBMISSION.md` §1; upload to LMS by the team** (`SUBMISSION.md`; CP1 and CP2 are graded from it, no oral defence). **C01: DONE.** **C02: DONE**: the team
 approved specification baselines v0.1, v0.2 and v0.3 on 2026-10-12, which
 was the last open gate. **C03: DONE**: Part A
 (AS-IS trace) and B–M (drivers → ADR-005 → TO-BE views → outbox implementation

@@ -299,8 +299,33 @@ o stavu jsou parafráze facilitátora, ne doslova (označeno).
 | A2: readback | `7dec06eb…` Volleyball Court 20:00–21:00, **`CANCELLED`**, CREATED → CONFIRMED → CANCELLED; dostupnost 2026-12-10 `busy: []` → **úspěch**, shoda (včetně jeho tvrzení, že je termín volný) |
 | B2, B3 | *parafráze:* B2 musí vidět potvrzenou rezervaci v přehledu; B3 čekal by schválení správcem nebo adminem a v přehledu stav jako „waiting / čeká na potvrzení / approving“ (odpovídá `PENDING_APPROVAL`, štítek „Awaiting approval“) |
 | Zjištění | **Podporuje** tvrzení `SUBMISSION.md` §3 na odevzdávané verzi: člověk, který aplikaci neviděl a není z IT, zajistil kurt a zrušil rezervaci bez pomoci a jeho přesvědčení se v obou úlohách shoduje s uloženým stavem; hledaný neúspěch A1 nenastal. Slepá cesta P1 u zrušení (I-7) se u P6 neobjevila. Očekávání u schvalování (B3) odpovídá návrhu. Názor: aplikace se mu líbí (ne důkaz) |
-| Rozhodnutí | **Ponechat** Create/Confirm/Cancel beze změny; I-7 zůstává UX nálezem (1 ze 3 nových uživatelů: P1, P4, P6) |
+| Rozhodnutí | **Ponechat** Create/Confirm/Cancel beze změny; I-7 zůstává UX nálezem (1 ze 3 nových uživatelů: P1, P4, P6; později i P7) |
 | Omezení | doplňkový účastník (hlavní doklad C12 jsou P1, P4, P5): jeden účastník na `v4.2.6`, dítě, ne typický zákazník sportoviště, souhlas zákonného zástupce jen ústní, oznámený facilitátorem (bez písemného záznamu); známý facilitátora; tři výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
+
+**Sezení metodou A na `v4.2.6`, 2026-12-08 (P7), stejný protokol:**
+
+Účastník **P7**: vysokoškolský student jiného oboru, mimo tým, předmět SWI nemá; s facilitátorem
+se předtím **neznali** (oslovený spolužák, viděli se poprvé), Courtly předtím **neviděl**. Jediný
+účastník C12, který není známý žádného člena týmu. Ústní souhlas se zápisem, anonymně; nic
+identifikujícího se nezapisuje. Osobně u notebooku Adama Vrány (Linux), anonymní okno, commit
+`9d45f82` = kód **`v4.2.6`** (odevzdávaná verze). Čistá DB, seed, `c12_kit.py prepare 7`,
+D = 2026-12-10. Facilitátor Adam Vrána psal průběh do Claude Code. Výstupy beze změn:
+`docs/logs/c12-prepare-2026-12-08-p7.txt`, `docs/logs/c12-readback-2026-12-08-p7.txt`; surový zápis
+`docs/logs/c12-session-notes-2026-12-08-p7.md`. Odchylky od protokolu: žádné v úlohách; výroky
+o stavu jsou parafráze facilitátora (kromě „zrušeno“).
+
+| Položka | P7 |
+|---|---|
+| A1: průběh, pomoc, čas | Karta přečtená samostatně; „Reserve slot“ → „Confirm booking“; bez pomoci, bez chyby; 09:47 (asi 17 s) |
+| A1: co si myslí | *parafráze:* má kurt rezervovaný |
+| A1: readback | `0ed537ca…` Tennis Court 1, 2026-12-10 18:00–19:00, **`CONFIRMED`**, CREATED → CONFIRMED (09:54, 7 min po A1) → **úspěch**, shoda |
+| A2: průběh, pomoc, čas | hned „⋯“ (More actions) → Cancel; „zrušeno“; bez pomoci; 09:50 |
+| A2: co si myslí | *parafráze:* rezervace je zrušená a kurt je volný |
+| A2: readback | `2c65b79f…` Volleyball Court 20:00–21:00, **`CANCELLED`**, CREATED → CONFIRMED → CANCELLED; dostupnost 2026-12-10 `busy: []` → **úspěch**, shoda (včetně tvrzení, že je kurt volný) |
+| B2, B3 | *parafráze:* B2 musí vidět potvrzenou rezervaci; B3 čekal by stav „čeká na schválení“ (odpovídá `PENDING_APPROVAL`, štítek „Awaiting approval“) |
+| Zjištění | **Podporuje** tvrzení `SUBMISSION.md` §3 na odevzdávané verzi i u člověka, který není známý týmu: zajistil kurt a zrušil rezervaci bez pomoci a jeho přesvědčení se v obou úlohách shoduje s uloženým stavem; hledaný neúspěch A1 nenastal. Slepá cesta P1 u zrušení (I-7) se neobjevila |
+| Rozhodnutí | **Ponechat** Create/Confirm/Cancel beze změny; I-7 zůstává UX nálezem (1 ze 4 nových uživatelů: P1, P4, P6, P7) |
+| Omezení | jeden cizí účastník; student VŠ, ne typický zákazník sportoviště; výroky jen v parafrázi; časy na minuty; schvalovací cesta (Tennis Court 2) neprobírána |
 
 ### Provedené sezení 2026-12-06 — průzkumné, **odchylka od protokolu** (zapsáno 2026-12-07)
 
