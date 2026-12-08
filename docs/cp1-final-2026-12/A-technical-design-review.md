@@ -19,7 +19,7 @@ uv run pytest -v -k "ve_03 or dd_t or confirm_commits_before or exclusion_constr
   tests/test_push_api.py tests/test_r07_approval_deadline.py tests/test_one_clock.py
 ```
 
-Výsledek na kódu `v4.2.3` je **143 passed** (od `v4.2.6` filtr `ve_03` zachytí i VE-03.6b; odvozený počet 144, samostatně nespuštěno — na `v4.2.6` běží v celé sadě v CI, run 47942686737) (2026-12-05, Windows 11 + PostgreSQL 16), uložený v
+Výsledek na kódu `v4.2.3` je **143 passed** (2026-12-05, Windows 11 + PostgreSQL 16). Od `v4.2.6` filtr `ve_03` zachytí i VE-03.6b (odvozený počet 144, samostatně nespuštěno; celá sada zelená v CI na tagu `v4.2.6`, run 47942686737, a `v4.2.7`, run 48049505026). Běh na `v4.2.3` je uložený v
 `docs/logs/cp1-confirm-thread-v4.2.3.txt`. Stejný výsledek dal i dřívější běh na `v4.2.2`
 (`docs/logs/cp1-confirm-thread-2026-12-05.txt`). Celou sadu pouští CI na každém PR a tagu
 (`docs/logs/ci-runs-summary.md`).

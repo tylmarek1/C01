@@ -549,6 +549,12 @@ cited here and in Part A no longer apply. A refusal is now a
 `TransitionRejected` (still 409) with a reason code. Current design:
 § "C05 Detailed Design"; tests `backend/tests/test_lifecycle.py`.
 
+*(Correction 2026-12-08: the "May only request it" column is incomplete. The `→ CANCELLED` edges,
+including `CHECKED_IN → CANCELLED`, are also requested by facility blocks
+(`api/facility_blocks.py`, without the BR-03 check, spec §9), and the waitlist accept requests
+`PENDING → CONFIRMED` or, via `submit_for_approval`, `PENDING → PENDING_APPROVAL`
+(§ "Amendment (2026-10-08): waitlist accept now goes through the Lifecycle").)*
+
 ### G4. Runtime / deployment mapping
 
 ```mermaid
@@ -627,6 +633,10 @@ sequenceDiagram
         end
     end
 ```
+
+*(Correction 2026-12-08: since v0.3 "each manager" means the managers of the court's venue and
+every admin (`venue_access.venue_staff`, called by `approval_service.notify_approval_requested`;
+VE-03.8c).)*
 
 Every participant is a G2 element (or the actor, the database, or the
 external system), and every call follows a G2 arrow.
@@ -992,7 +1002,7 @@ R6), and overlap (PostgreSQL, R3).
 | D2 | `GUARDS` — data table `(from, to) → (Guard, …)`, ordered; each `Guard` a pure function | Immutable module data. Reads `reservation.hold_expires_at`, `.approval_expires_at`, `court.active`, `court.requires_approval`, plus `now` and `approval_decision` | One row per guarded BR-09 edge, so a guard change touches one row (see "Variation points"). A guard can be tested on its own. |
 | D1+D2 | `check_transition()` — the **policy** operation | None of its own; it only reads | Pure: no session, no writes. Callers can ask before acting, and unit tests need no database. |
 | D3 | `Rejection` (enumeration) + `TransitionRejected` (exception, 409) | `reason`, `detail` | One failure type for the whole unit. A subclass of `HTTPException` because every rule check in this backend fails that way (`rules.py`, `booking_validation.py`). *(Correction 2026-12-08: only `booking_validation.py` raises `HTTPException`; `rules.py` only holds the rule constants, also at tag `c05-detailed-design`.)* A second error mechanism for one module would be a third convention. |
-| D4–D6 | `transition()` — the **command** | Writes `reservation.status`, `.hold_expires_at`, `.approval_expires_at`; adds a `ReservationEvent`; calls `payments.release_for` | All effects of one decision in one function, so they happen together or not at all. This is the only writer of `status` (`tests/test_architecture.py`). |
+| D4–D6 | `transition()` — the **command** | Writes `reservation.status`, `.hold_expires_at`, `.approval_expires_at`; adds a `ReservationEvent`; calls `payments.release_for` | All effects of one decision in one function, so they happen together or not at all. This is the only writer of `status` (`tests/test_architecture.py`). *(Correction 2026-12-08: the test flags `Reservation(status=…)` other than `ReservationStatus.PENDING` and `x.status = ReservationStatus.<member>` outside `lifecycle.py` and `seed.py`; a non-literal `x.status = value`, `setattr` or a bulk `update(Reservation)` is outside its reach. None of these exists in `backend/src` (grep, 2026-12-08); `seed.py` is excluded on purpose and writes demo statuses directly.)* |
 | D7 | `check_cancellable()` | Reads `status`, `start_time`, `now` | Called by the Cancel operation; not a guard on the `→ CANCELLED` edges (see D7). |
 | clock | `now` parameter (default: the system clock) | One instant per decision | The deadline rules are about an instant. The worker passes the instant its sweep selected with. Tests pass a fixed one. |
 | lock, commit | **not** in the unit: the caller (Reservation API `_get_owned_reservation(lock=True)`, Scheduler `FOR UPDATE SKIP LOCKED`, facility blocks `FOR UPDATE`) | Row lock, transaction | R4 is the API's (C03 G2). The unit cannot see the transaction, so it states the lock as a **precondition**. |
@@ -1148,6 +1158,11 @@ sequenceDiagram
         API->>API: COMMIT (lock released)
     end
 ```
+
+*(Correction 2026-12-08: the code calls `approval_deadline(reservation.start_time)` without `now`
+(`approval_service.submit_for_approval`), so the deadline reads the clock itself; that instant
+differs from the guard's `now` by the time between the two calls, and the result is the same for
+BR-12.)*
 
 ### Important methods / operations
 

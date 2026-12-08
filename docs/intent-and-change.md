@@ -253,7 +253,7 @@ Answered by Adam Vrána (team member, the one who submits) as a comment on PR #1
 - **Point 1, reminder vs. cutoff (`REMINDER_LEAD` = 2 h): accepted as valid.** The reminder
   arrives exactly when cancelling stops. The fix is to move the reminder before the cutoff
   (e.g. 3 h), recorded as follow-up I-10; not done before submission, because a code change after
-  the C12 session on `v4.2.6` would leave the submitted version unvalidated.
+  the C12 session on `v4.2.6` would leave the submitted version unvalidated. *(Correction 2026-12-08: the submitted release is `v4.2.7`, which changed only docstrings and tests after `v4.2.6`; the C12 session validated `v4.2.6`, whose behaviour is identical to the submitted `v4.2.7`.)*
 - **Point 2, illness:** the card says "Kontaktujte sportoviště" but gives no contact; recorded as
   follow-up I-11 with a trigger (the first player who did not know whom to contact).
 - **Point 3, manager exemption for their own booking:** intended (the exemption follows the role,
@@ -282,7 +282,7 @@ Found by an independent review of the final submission, after CR-01 had shipped 
 state the race outcome "for a slot starting later than the 2 h cutoff"; inside it the first
 writer wins; new VE-03.6b (`test_ve_03_6b_confirm_racing_cancel_inside_the_cutoff_has_one_consistent_outcome`,
 20 rounds, passes; it would also have passed on `v4.2.0`, because the behaviour did not change).
-*Peer review:* none; recorded here so that it is visible, not as a reviewed decision.
+*Peer review:* none; recorded here so that it is visible, not as a reviewed decision. *(Correction 2026-12-08: no separate review of this amendment exists, but the specification errata it introduced were accepted by Adam Vrána and approved in writing by Adam Mikoláš and Josef Glogar on PR #100 on 2026-12-08 (`specification.md` §11; evidence § "Follow-up 2026-12-08 (7)"); Marek Tyl has not re-approved them.)*
 
 #### Peer review (2026-12-07): CR-01 challenged by Adam Mikoláš — after implementation
 
@@ -309,4 +309,4 @@ is answered.
 
 Status after the review (2026-12-07): the decision ACCEPT A stands; **A-07 is recorded as
 challenged**. Points 1–3 are unanswered and the behaviour is unchanged in `v4.2.4`. Each is
-recorded as an open follow-up, not as accepted.
+recorded as an open follow-up, not as accepted. *(Correction 2026-12-08: answered on 2026-12-08 in § "Team response to the peer review (2026-12-08)" above; A-07 kept at 2 h, points 1–2 became I-10/I-11, point 3 is intended.)*

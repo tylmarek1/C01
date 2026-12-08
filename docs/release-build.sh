@@ -15,6 +15,6 @@ echo "# release build of $(git rev-parse --short "$rev^{commit}") ($rev), SOURCE
 echo "# $(uv --version); node $(node --version); npm $(npm --version)"
 (cd "$work/backend" && uv build --wheel -q -o dist >/dev/null 2>&1 && sha256sum dist/*.whl)
 (cd "$work/frontend" && npm ci --silent >/dev/null 2>&1 && npm run build --silent >/dev/null 2>&1 \
-  && printf '%s  frontend/dist (%s files, sha256 of the sorted file list)\n' \
+  && printf '%s  frontend/dist (%s files, sha256 over sorted per-file sha256sums)\n' \
      "$(cd dist && find . -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)" \
      "$(find dist -type f | wc -l | tr -d ' ')")

@@ -160,7 +160,7 @@ failed before it.
 ## [4.2.3] - 2026-12-05
 
 Backend 0.5.2 -> 0.5.3, frontend 4.2.0 -> 4.2.1; schema head stays `0007`.
-Planned on 2026-12-05 as the release for the final submission; the submitted release is 4.2.6.
+Planned on 2026-12-05 as the release for the final submission; the submitted release is 4.2.7 (behaviour identical to 4.2.6).
 
 ### Fixed
 
