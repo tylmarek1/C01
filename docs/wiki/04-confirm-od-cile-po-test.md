@@ -88,6 +88,7 @@ Co se po C05 změnilo, je zapsané jako dodatky na konci téže sekce, ne přepi
 | Vypršení holdu workerem | `test_ve_03_3_*`, `test_ve_03_7_*` |
 | Kurt se schvalováním, notifikace jen správcům daného areálu, správce za hráče, Confirm není schválení | `test_ve_03_8*`, `test_ve_03_9_*`, `test_ve_03_10_*` v [`test_approval_api.py`](../../backend/tests/test_approval_api.py) |
 | Rozhodovací tabulka Confirm, hranice termínu, postconditions a „vše nebo nic“ | `test_dd_t2_*`, `test_dd_t3_*`, `test_dd_t7_*` v [`test_lifecycle.py`](../../backend/tests/test_lifecycle.py) (DD-T1…T9) |
+| Ostatní testy DD: tabulka hran a absorbující stavy (T1), rozhodnutí správce (T4), storno podle stavu a času (T5), odmítnutí jako 409 (T6), schvalování jen na kurtu se schválením (T8), souběh check-in × cancel (T9) | `test_dd_t1_*`, `test_dd_t4_*`, `test_dd_t5_*`, `test_dd_t6_*`, `test_dd_t8_*`, `test_dd_t9_*` v [`test_lifecycle.py`](../../backend/tests/test_lifecycle.py) |
 | Commit proběhne dřív než jakýkoli pokus o push (ADR-005) | `test_confirm_commits_before_any_push_is_attempted` v [`test_push_api.py`](../../backend/tests/test_push_api.py) |
 | Stav mění jen Lifecycle; push jen z `push_delivery.py` | [`test_architecture.py`](../../backend/tests/test_architecture.py) |
 | Žádost bez termínu databáze neuloží (BR-12, R-07) | [`test_r07_approval_deadline.py`](../../backend/tests/test_r07_approval_deadline.py) |
